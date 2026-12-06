@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · Tracker Admin</title>
+<meta name="theme-color" content="#2f7a4d">
+<script>document.documentElement.dataset.theme = localStorage.getItem("tracker-theme") || "light";</script>
+<link rel="stylesheet" href="assets/admin.css">
+<style>
+  .office-map { position: relative; height: 200px; border-radius: var(--r-md); overflow: hidden; background: #e6ece4; }
+  [data-theme="dark"] .office-map { background: #1d2420; }
+  .office-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .office-map .pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); color: var(--alert-t); }
+  .office-map .pin .ms { font-size: 34px; }
+  .usage { display: flex; height: 12px; border-radius: 99px; overflow: hidden; background: var(--surface-3); }
+  .usage i { display: block; height: 100%; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .savebar { position: fixed; left: 0; right: 0; margin: 0 auto; bottom: 18px; width: min(720px, calc(100vw - 32px)); display: none; }
+  .savebar.show { display: flex; }
+  .lock { color: var(--text-3); font-size: 18px; }
+</style>
+</head>
+<body data-title="Settings" data-crumb="System">
+<main class="content">
+  <div class="page-head">
+    <div class="lead">Settings marked <span class="tag app"><span class="ms" style="font-size:13px">smartphone</span>app</span> are sent to phones; they get them on the next <span class="mono">/me</span> call (within a few minutes). Times are shown in Asia/Kolkata.</div>
+    <div class="actions"><button class="btn btn-ghost" id="hist"><span class="ms">history</span>Change history</button></div>
+  </div>
+
+  <div class="form-layout">
+    <nav class="card snav" aria-label="Settings sections">
+      <a href="#general" class="on"><span class="ms">tune</span>General</a>
+      <a href="#tracking"><span class="ms">my_location</span>Tracking</a>
+      <a href="#attendance"><span class="ms">how_to_reg</span>Attendance & office</a>
+      <a href="#alerts"><span class="ms">notifications_active</span>Alerts</a>
+      <a href="#retention"><span class="ms">auto_delete</span>Data kept</a>
+      <a href="#privacy"><span class="ms">policy</span>Privacy notice</a>
+      <a href="#email"><span class="ms">mail</span>Email</a>
+      <a href="#security"><span class="ms">shield_lock</span>Security</a>
+    </nav>
+
+    <form class="form-sections" id="form" onsubmit="return false">
+      <section class="card" id="general">
+        <div class="sec-title">General</div><div class="sec-sub">Company details on the admin, app and printed reports.</div>
+        <div class="row mt-3" style="gap:16px">
+          <span class="icon-circle dark" style="width:64px;height:64px;border-radius:18px"><span class="ms" style="font-size:30px">explore</span></span>
+          <div><b>Company logo</b><div class="faint" style="font-size:12.5px">PNG or SVG, square, shown on the login page and PDF reports</div><button type="button" class="btn btn-ghost btn-sm mt-1"><span class="ms">upload</span>Change</button></div>
+        </div>
+        <div class="form-grid mt-3">
+          <div class="field"><label>Company name</label><input class="input" value="Volt Mobility Pvt Ltd"></div>
+          <div class="field"><label>Support phone (shown in the app)</label><input class="input" value="+91 20 4000 1234"></div>
+          <div class="field"><label>Time zone</label><div class="row"><input class="input" value="Asia/Kolkata (IST, UTC+5:30)" disabled><span class="ms lock" title="Fixed: stored in UTC, shown in IST">lock</span></div></div>
+          <div class="field"><label>Date format</label><select class="select"><option>06 Dec 2026</option><option>06/12/2026</option><option>2026-12-06</option></select></div>
+        </div>
+      </section>
+
+      <section class="card" id="tracking">
+        <div class="row"><div><div class="sec-title">Tracking <span class="tag app">app</span></div><div class="sec-sub">How often phones record and send location. Lower numbers = better map, more battery.</div></div><span class="spacer"></span><button type="button" class="btn btn-ghost btn-sm" data-reset="tracking"><span class="ms">restart_alt</span>Defaults</button></div>
+        <div class="mt-2" data-rows="tracking"></div>
+      </section>
+
+      <section class="card" id="attendance">
+        <div class="sec-title">Attendance & office <span class="tag app">app</span></div><div class="sec-sub">Check-in rules and the Daily page's late / half-day marks.</div>
+        <div class="grid grid-2 mt-3" style="gap:16px;align-items:start">
+          <div class="office-map"><svg viewBox="0 0 300 200" aria-hidden="true"><path d="M0 120 Q80 100 150 110 T300 90" stroke="#fff" stroke-width="10" fill="none" opacity=".9"/><path d="M120 0 L140 200" stroke="#fff" stroke-width="7" opacity=".9"/><rect x="20" y="20" width="70" height="60" rx="8" fill="#d5ddd2"/><rect x="180" y="130" width="90" height="50" rx="8" fill="#d5ddd2"/><circle cx="150" cy="100" r="62" id="radC" fill="rgba(47,122,77,.15)" stroke="#2f7a4d" stroke-width="2" stroke-dasharray="5 4"/></svg><span class="pin"><span class="ms fill">location_on</span></span></div>
+          <div class="form-grid">
+            <div class="field"><label>Office latitude</label><input class="input" value="18.5204"></div>
+            <div class="field"><label>Office longitude</label><input class="input" value="73.8567"></div>
+            <div class="field full"><label>Check-in radius: <b id="radV">200</b> m</label><input type="range" min="50" max="1000" step="50" value="200" id="rad" style="accent-color:var(--brand)"></div>
+          </div>
+        </div>
+        <div class="mt-2" data-rows="attendance"></div>
+      </section>
+
+      <section class="card" id="alerts">
+        <div class="sec-title">Alerts</div><div class="sec-sub">When the Alerts page and the bell raise an alert.</div>
+        <div class="mt-2" data-rows="alerts"></div>
+        <div class="field mt-2"><label>Email critical alerts to</label><input class="input" value="arjun@tracker.test, meera@tracker.test"><span class="hint">Critical = GPS off, fake GPS, location permission off.</span></div>
+      </section>
+
+      <section class="card" id="retention">
+        <div class="sec-title">Data kept</div><div class="sec-sub">Older data is deleted every night by the scheduler. Daily totals and reports stay.</div>
+        <div class="usage mt-3"><i style="width:46%;background:var(--brand)"></i><i style="width:22%;background:#5b4fb0"></i><i style="width:9%;background:var(--warn)"></i><i style="width:5%;background:var(--text-3)"></i></div>
+        <div class="row wrap mt-2" style="gap:14px;font-size:12.5px"><span class="row" style="gap:6px"><i class="legend-dot" style="background:var(--brand)"></i>Locations 1.9 GB</span><span class="row" style="gap:6px"><i class="legend-dot" style="background:#5b4fb0"></i>Selfies 0.9 GB</span><span class="row" style="gap:6px"><i class="legend-dot" style="background:var(--warn)"></i>Visit photos 0.4 GB</span><span class="row" style="gap:6px"><i class="legend-dot" style="background:var(--text-3)"></i>APKs 0.2 GB</span><span class="faint">of ~4 GB used on hosting</span></div>
+        <div class="mt-2" data-rows="retention"></div>
+      </section>
+
+      <section class="card" id="privacy">
+        <div class="sec-title">Privacy notice <span class="tag app">app</span></div><div class="sec-sub">Phones show the notice and ask for consent again when the version changes.</div>
+        <div class="kv mt-3"><div><span>Current version</span><b id="pv">2026-12-05</b></div><div><span>Employees who accepted it</span><b>11 of 12</b></div><div><span>Public page</span><b><a class="link" href="#">example.com/privacy</a></b></div></div>
+        <div class="row mt-2"><button type="button" class="btn btn-ghost" id="bumpPv"><span class="ms">published_with_changes</span>Publish new version</button><span class="faint" style="font-size:12.5px">Do this after you change the notice text.</span></div>
+      </section>
+
+      <section class="card" id="email">
+        <div class="sec-title">Email</div><div class="sec-sub">Password reset links and alert emails.</div>
+        <div class="form-grid mt-3">
+          <div class="field"><label>From name</label><input class="input" value="Tracker"></div>
+          <div class="field"><label>From address</label><input class="input" value="no-reply@example.com"></div>
+        </div>
+        <div class="set-row"><div class="l"><b>Mail server</b><span>Set in the server's .env (MAIL_*). Not editable here, it holds a password.</span></div><div class="ctl"><span class="badge success"><span class="ms">check</span>Working</span><button type="button" class="btn btn-ghost btn-sm" onclick="Admin.toast('Test email sent to you','mail')">Send test</button></div></div>
+      </section>
+
+      <section class="card" id="security">
+        <div class="sec-title">Security</div><div class="sec-sub">Staff sign-in rules.</div>
+        <div class="mt-2" data-rows="security"></div>
+      </section>
+    </form>
+  </div>
+
+  <div class="savebar" id="savebar"><span class="ms">edit_note</span><span><b id="nChg">0</b> unsaved changes</span><span class="faint" style="font-size:12px" id="appNote"></span><span class="spacer"></span><button type="button" class="btn btn-ghost btn-sm" id="discard">Discard</button><button type="button" class="btn btn-brand btn-sm" id="save"><span class="ms">check</span>Save</button></div>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/admin.js"></script>
+<script>
+  const { toast, modal, drawer, animate, can, $, $$ } = Admin;
+  // [key, label, hint, value, unit | "switch" | "lock", app?]
+  const S = {
+    tracking: [
+      ["interval_moving_sec", "Record every (moving)", "While the phone is moving", 10, "sec"],
+      ["interval_still_sec", "Record every (still)", "Standing still: fewer points, saves battery", 60, "sec"],
+      ["min_distance_m", "Minimum distance", "Skip a point if it moved less than this", 10, "m"],
+      ["max_accuracy_m", "Drop points worse than", "GPS accuracy filter", 30, "m"],
+      ["max_heartbeat_accuracy_m", "Still-point accuracy", "Wi-Fi / cell fixes that keep the map alive", 100, "m"],
+      ["max_speed_kmh", "Drop jumps faster than", "Filters GPS glitches", 150, "km/h"],
+      ["upload_every_min", "Send to server every", "Phones queue points offline and send in batches", 3, "min"],
+      ["max_backlog_days", "Accept offline points up to", "Raise to 30 for remote areas", 7, "days"],
+      ["stop_radius_m", "Stop radius", "Within this distance = same stop", 75, "m"],
+      ["stop_min_minutes", "Stop counts after", "Shorter halts are ignored", 5, "min"],
+    ],
+    attendance: [
+      ["office_required", "Block check-in outside the radius", "Off: check-in allowed anywhere, distance is shown", false, "switch"],
+      ["selfie_on_checkout", "Selfie on check-out", "Decided: check-out with GPS only", false, "lock"],
+      ["checkin_reminder_min", "\"Not checked in\" reminder", "Minutes after duty start", 10, "min"],
+      ["break_reminder_min", "\"Still on break?\" reminder", "Repeats every N minutes", 30, "min"],
+      ["late_grace_min", "Late after", "Minutes after duty start (Daily page)", 15, "min"],
+      ["early_checkout_grace_min", "Early check-out after", "Minutes before duty end", 15, "min"],
+      ["half_day_min", "Half day if worked less than", "240 min = 4 h", 240, "min"],
+    ],
+    alerts: [
+      ["offline_after_min", "Offline after", "No data from the phone", 30, "min"],
+      ["no_location_after_min", "No location after", "Phone online but no GPS points", 20, "min"],
+      ["long_stop_min", "Long stop", "Same place during duty", 60, "min"],
+      ["long_break_min", "Long break", "", 90, "min"],
+      ["not_checked_in_after_min", "Not checked in after", "Minutes after duty start", 30, "min"],
+      ["low_battery_pct", "Low battery below", "", 15, "%"],
+      ["email_critical", "Email critical alerts", "", true, "switch"],
+    ],
+    retention: [
+      ["retention_days", "Raw GPS points", "Map routes older than this are gone; daily km stays", 90, "days"],
+      ["selfie_retention_days", "Check-in selfies", "", 180, "days"],
+      ["alerts_retention_days", "Resolved alerts", "", 180, "days"],
+      ["purge_after_months", "Remove deactivated employees' personal data after", "Name and phone are anonymised, totals stay", 12, "months"],
+    ],
+    security: [
+      ["two_factor", "Two-step sign-in for all staff", "Required by the plan (Step 7)", true, "lock"],
+      ["temp_pw", "Temporary passwords must be changed", "At first sign-in, staff and employees", true, "lock"],
+      ["session_min", "Sign out staff after inactivity", "", 120, "min"],
+      ["login_limit", "Wrong passwords before a 1-minute wait", "", 5, "tries"],
+    ],
+  };
+  const appKeys = ["tracking", "attendance"];
+  const orig = {};
+  Object.entries(S).forEach(([sec, rows]) => {
+    $(`[data-rows="${sec}"]`).innerHTML = rows.map(([k, l, h, v, u]) => {
+      orig[k] = v;
+      const ctl = u === "switch" ? `<label class="switch"><input type="checkbox" data-k="${k}" ${v ? "checked" : ""}><i></i></label>`
+        : u === "lock" ? `<span class="badge ${v ? "success" : "neutral"}">${v ? "On" : "Off"}</span><span class="ms lock" title="Fixed by the plan">lock</span>`
+        : `<span class="with-unit"><input class="input" inputmode="numeric" data-k="${k}" value="${v}"><em>${u}</em></span>`;
+      return `<div class="set-row" data-row="${k}" data-sec="${sec}"><div class="l"><b>${l}</b>${h ? `<span>${h}</span>` : ""}</div><div class="ctl">${ctl}</div></div>`;
+    }).join("");
+  });
+  if (!can("settings.u")) $$("#form input, #form select, #form button").forEach(i => i.disabled = true);
+
+  // change tracking → save bar
+  const bar = $("#savebar");
+  function refresh() {
+    let n = 0, app = false;
+    $$("[data-k]").forEach(i => {
+      const v = i.type === "checkbox" ? i.checked : +i.value, ch = v !== orig[i.dataset.k];
+      const row = i.closest(".set-row"); row.classList.toggle("changed", ch);
+      if (ch) { n++; if (appKeys.includes(row.dataset.sec)) app = true; }
+    });
+    $("#nChg").textContent = n;
+    $("#appNote").textContent = app ? "Phones get it within a few minutes" : "";
+    const was = bar.classList.contains("show");
+    bar.classList.toggle("show", n > 0);
+    if (n && !was) animate(bar, { opacity: [0, 1], y: [30, 0] }, { spring: true, stiffness: 380, damping: 26 });
+  }
+  $("#form").addEventListener("input", refresh);
+  $("#form").addEventListener("change", refresh);
+  $("#discard").onclick = () => { $$("[data-k]").forEach(i => i.type === "checkbox" ? i.checked = orig[i.dataset.k] : i.value = orig[i.dataset.k]); refresh(); };
+  $("#save").onclick = () => { $$("[data-k]").forEach(i => orig[i.dataset.k] = i.type === "checkbox" ? i.checked : +i.value); refresh(); toast("Settings saved", "check_circle"); };
+  $$("[data-reset]").forEach(b => b.onclick = () => { const d = { interval_moving_sec: 10, interval_still_sec: 60, min_distance_m: 10, max_accuracy_m: 30, max_heartbeat_accuracy_m: 100, max_speed_kmh: 150, upload_every_min: 3, max_backlog_days: 7, stop_radius_m: 75, stop_min_minutes: 5 }; $$(`[data-sec="${b.dataset.reset}"] [data-k]`).forEach(i => i.value = d[i.dataset.k]); refresh(); });
+
+  // office radius
+  $("#rad").oninput = e => { $("#radV").textContent = e.target.value; $("#radC").setAttribute("r", 20 + e.target.value * .2); };
+
+  $("#bumpPv").onclick = () => modal({ title: "Publish a new privacy notice version?", ok: "Publish", body: "Every employee sees the notice on their next app open and must accept it before tracking continues.", onOk: () => { $("#pv").textContent = "2026-12-06"; animate($("#pv"), { scale: [1.3, 1] }, { spring: true, stiffness: 400, damping: 14 }); toast("Version 2026-12-06 published", "policy"); } });
+  $("#hist").onclick = () => drawer({ title: "Change history", sub: "Who changed which setting", body: `<div class="timeline">${[["Today, 10:02", "Arjun Mehra", "Alerts · Low battery below: 20 → 15 %"], ["02 Dec, 18:40", "Arjun Mehra", "Tracking · Send to server every: 5 → 3 min"], ["28 Nov, 11:15", "Arjun Mehra", "Attendance · Check-in radius: 300 → 200 m"], ["05 Nov, 09:00", "Arjun Mehra", "Privacy notice · version 2026-11-01 → 2026-12-05"]].map(([t, w, s]) => `<div class="tl-item"><div class="tl-time">${t}</div><div class="tl-title">${s}</div><div class="tl-sub">${w}</div></div>`).join("")}</div>` });
+
+  // section nav
+  const links = $$(".snav a");
+  links.forEach(a => a.onclick = e => { e.preventDefault(); $(a.getAttribute("href")).scrollIntoView({ behavior: "smooth", block: "start" }); });
+  const spy = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + en.target.id)); }), { rootMargin: "-30% 0px -60% 0px" });
+  $$(".form-sections > [id]").forEach(s => spy.observe(s));
+</script>
+</body>
+</html>

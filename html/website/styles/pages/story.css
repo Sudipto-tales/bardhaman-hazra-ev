@@ -1,0 +1,17 @@
+/* our-story.html — cinematic hero only; everything else comes from styles/site.css */
+.shero{position:relative;height:100svh;min-height:560px;overflow:hidden;color:#f3efe7;display:grid;align-items:end;background:#120f0d}
+.shero__media{position:absolute;inset:0;clip-path:inset(calc((1 - var(--p,1))*10%) calc((1 - var(--p,1))*6%) round calc((1 - var(--p,1))*40px));transition:clip-path 1.4s var(--ease)}
+.shero__media video,.shero__media img{width:100%;height:100%;object-fit:cover;transform:scale(calc(1 + var(--sy,0)*.15))}
+.shero__media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0006 0%,transparent 30%,transparent 45%,#000b 100%)}
+html:not(.ready) .shero__media{--p:0}
+.shero__in{position:relative;padding-bottom:clamp(40px,7vw,90px);display:grid;gap:22px}
+.shero h1{font:400 var(--fs-d-mega)/.84 var(--display);text-transform:uppercase;letter-spacing:-.01em}
+.shero h1 .it{color:var(--orange)}
+.shero__row{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.shero__row p{max-width:44ch;font-size:var(--fs-lead);color:#f3efe7cc}
+.shero .kicker{color:#f3efe7b3}
+.shero__scroll{display:inline-flex;gap:10px;align-items:center;font:600 var(--fs-meta) var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.shero__scroll i{width:1px;height:46px;background:#f3efe7;transform-origin:top;animation:drip 2s var(--ease) infinite}
+@keyframes drip{0%{transform:scaleY(0)}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.story-img{position:relative;border-radius:40px;overflow:hidden;aspect-ratio:4/5;background:#120f0d;--bg:var(--paper)}
+.story-img img{position:absolute;inset:-8% 0;width:100%;height:116%;object-fit:cover}

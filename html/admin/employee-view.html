@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Employee · Tracker Admin</title>
+<meta name="theme-color" content="#2f7a4d">
+<script>document.documentElement.dataset.theme = localStorage.getItem("tracker-theme") || "light";</script>
+<link rel="stylesheet" href="assets/admin.css">
+<style>
+  .hero { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .hero h2 { font-size: 24px; }
+  .hero .meta { display: flex; gap: 18px; flex-wrap: wrap; color: var(--text-2); font-size: 13px; margin-top: 6px; }
+  .hero .meta span { display: inline-flex; align-items: center; gap: 5px; }
+  .hero .meta .ms { font-size: 17px; }
+  .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .kpi { background: var(--surface-2); border-radius: 16px; padding: 14px 16px; }
+  .kpi .v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .kpi .l { font-size: 12px; color: var(--text-2); }
+  @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body data-title="Employee" data-crumb="People / Field employees" data-nav="employees.html">
+<main class="content" data-tabs-scope>
+
+  <div class="card sage" id="hero"></div>
+
+  <div class="row" style="margin:22px 0 16px">
+    <div class="tabs">
+      <button class="tab on" data-tab="today">Today</button>
+      <button class="tab" data-tab="att">Attendance</button>
+      <button class="tab" data-tab="visits">Visits</button>
+      <button class="tab" data-tab="phone">Phone</button>
+    </div>
+    <span class="spacer"></span>
+    <input type="date" class="input" value="2026-12-06" aria-label="Day">
+  </div>
+
+  <div data-panel="today">
+    <div class="grid grid-side">
+      <div class="stack">
+        <div class="card">
+          <div class="card-head"><div><div class="title">Day summary</div><div class="sub">From GPS points after filtering · updates every 30 min</div></div></div>
+          <div class="kpis" id="kpis"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><div class="title">Speed through the day</div><div class="sub">km/h, 15-min buckets</div></div><div class="right"><span class="pill"><span class="ms">speed</span>Top 52 km/h</span></div></div>
+          <div id="speed"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><div class="title">Activity timeline</div><div class="sub">Stops are named by visit reports</div></div></div>
+        <div class="timeline" id="tl"></div>
+      </div>
+    </div>
+  </div>
+
+  <div data-panel="att" hidden>
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="card-head"><div><div class="title">December 2026</div><div class="sub">P present · LT late · H half day · A absent · O off · L leave</div></div></div>
+        <div id="attCal" style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><div class="title">This month</div></div></div>
+        <div class="kv">
+          <div><span>Present</span><b>4</b></div><div><span>Late</span><b>1</b></div><div><span>Half days</span><b>0</b></div>
+          <div><span>Absent</span><b>0</b></div><div><span>Leave</span><b>0</b></div><div><span>Worked hours</span><b>41 h 20 m</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div data-panel="visits" hidden><div id="vt"></div></div>
+
+  <div data-panel="phone" hidden>
+    <div class="grid grid-2">
+      <div class="card"><div class="card-head"><div><div class="title">Device</div><div class="sub">From the last heartbeat</div></div></div><div class="kv" id="device"></div></div>
+      <div class="card"><div class="card-head"><div><div class="title">Account</div></div></div>
+        <div class="rows">
+          <div class="lrow" data-perm="employee.u"><span class="icon-circle"><span class="ms">lock_reset</span></span><div><div class="t">Reset password</div><div class="s">Gives a new temporary password</div></div><div class="end"><button class="btn btn-ghost btn-sm" id="resetPw">Reset</button></div></div>
+          <div class="lrow"><span class="icon-circle"><span class="ms">logout</span></span><div><div class="t">Sign out of the app</div><div class="s">Revokes the app's token</div></div><div class="end"><button class="btn btn-ghost btn-sm" onclick="Admin.toast('Signed out on the phone')">Sign out</button></div></div>
+          <div class="lrow" data-perm="employee.u"><span class="icon-circle" style="color:var(--alert-t)"><span class="ms">person_off</span></span><div><div class="t">Deactivate</div><div class="s">Stops login; data purged after 12 months</div></div><div class="end"><button class="btn btn-danger btn-sm" id="deact">Deactivate</button></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/admin.js"></script>
+<script>
+  const { ui, charts, table, modal, toast, $ } = Admin;
+  const id = +(new URLSearchParams(location.search).get("id") || 1);
+  const e = emp(id) || emp(1);
+  document.body.dataset.title = e.name;
+  document.title = e.name + " · Tracker Admin";
+
+  $("#hero").innerHTML = `<div class="hero">
+    ${ui.av(e, "xl")}
+    <div>
+      <div class="row wrap" style="gap:10px"><h2>${e.name}</h2>${ui.status(e)}</div>
+      <div class="meta">
+        <span><span class="ms">badge</span>${e.code}</span>
+        <span><span class="ms">call</span>${e.phone}</span>
+        <span><span class="ms">location_on</span>${e.area}, Pune</span>
+        <span><span class="ms">event</span>Joined ${e.joined}</span>
+        <span><span class="ms">schedule</span>Checked in ${e.check}${e.late ? " (late)" : ""}</span>
+      </div>
+    </div>
+    <div class="row" style="margin-left:auto">
+      <a class="btn btn-ghost" href="live-map.html"><span class="ms">map</span>On map</a>
+      <button class="btn btn-ink" onclick="Admin.toast('Edit form would open here','edit')"><span class="ms">edit</span>Edit</button>
+    </div>
+  </div>`;
+
+  const k = [["Distance", e.km.toFixed(1) + " km"], ["Moving", "3 h 12 m"], ["Stopped", "4 h 05 m"], ["Stops", "9"], ["Longest stop", "48 min"], ["Visits", e.visits]];
+  $("#kpis").innerHTML = k.map(([l, v]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+
+  const sp = [0, 8, 22, 31, 18, 0, 0, 12, 26, 38, 44, 20, 0, 0, 0, 16, 29, 52, 34, 10, 0, 6, 24, 19];
+  charts.line($("#speed"), { labels: sp.map((_, i) => { const m = 9 * 60 + i * 15; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }), values: sp, height: 200, labelEvery: 4, ticks: 3, fmt: v => v + " km/h" });
+
+  const T = [
+    ["visit", "how_to_reg", "09:02", "Checked in", "Selfie taken · Kothrud office"],
+    ["moving", "navigation", "09:05 – 09:38", "Moving · 8.2 km", "Avg 21 km/h"],
+    ["stopped", "pause_circle", "09:38 – 10:00", "Stopped · 22 min", "Paud Road"],
+    ["visit", "storefront", "10:04", "Visit · Shree Ganesh Traders", "Order · ₹43,500 · paid ₹30,000"],
+    ["gap", "signal_disconnected", "10:31 – 10:53", "No data · 22 min", "Phone had no signal (shown dashed on the map)"],
+    ["moving", "navigation", "10:53 – 11:20", "Moving · 6.9 km", "Avg 18 km/h"],
+    ["visit", "storefront", "11:20", "Visit · New India Hardware", "Follow-up next week"],
+    ["stopped", "pause_circle", "12:40 – 13:28", "Stopped · 48 min", "Lunch break"],
+    ["moving", "navigation", "13:28 – now", ui.statusText(e), "Last point just now"],
+  ];
+  $("#tl").innerHTML = T.map(([c, i, t, h, s]) => `<div class="tl-item ${c}"><span class="tl-ic"><span class="ms">${i}</span></span><div class="tl-time">${t}</div><div class="tl-title">${h}</div><div class="tl-sub">${s}</div></div>`).join("");
+
+  // attendance mini calendar (Dec 2026 starts on Tuesday)
+  const days = ["M", "T", "W", "T", "F", "S", "S"];
+  const codes = { 1: "P", 2: "LT", 3: "P", 4: "P", 5: "P", 6: "O" };
+  $("#attCal").innerHTML = days.map(d => `<div class="faint" style="text-align:center;font-size:12px;font-weight:600">${d}</div>`).join("") +
+    "<div></div>" + Array.from({ length: 31 }, (_, i) => {
+      const d = i + 1, c = codes[d] || (d === 25 ? "H" : "");
+      return `<div style="text-align:center;padding:6px 0;border-radius:12px;background:${d === 6 ? "var(--brand-softer)" : "transparent"}"><div style="font-size:12px;color:var(--text-3)">${d}</div>${c ? `<span class="ac ${c}">${c}</span>` : `<span class="ac" style="opacity:.25">·</span>`}</div>`;
+    }).join("");
+
+  table($("#vt"), {
+    rows: DEMO.visits.filter(v => v.emp === e.id).concat(DEMO.visits.filter(v => v.emp !== e.id).slice(0, 3)),
+    onRow: v => location.href = "visit-view.html?id=" + v.id,
+    columns: [
+      { label: "#", render: v => `<span class="faint">#${v.id}</span>` },
+      { label: "Store", render: v => `<b>${cust(v.cust).name}</b>` },
+      { label: "When", key: "time" },
+      { label: "Outcome", render: v => ui.outcome(v.outcome) },
+      { label: "Deal", align: "r", render: v => v.deal ? Admin.fmt.inr(v.deal) : "—" },
+      { label: "Rating", render: v => ui.stars(v.rating) },
+    ],
+  });
+
+  $("#device").innerHTML = [["Battery", ui.battery(e.battery)], ["GPS", e.gps ? "On" : "Off"], ["Location permission", "Allowed (while in use)"], ["App version", e.app], ["Phone", "Samsung Galaxy M34 · Android 14"], ["Last heartbeat", e.seen ? e.seen + " min ago" : "Just now"], ["Consent", "v2 · 12 Jan 2026"]]
+    .map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join("");
+
+  $("#resetPw").onclick = () => modal({ title: "Reset password?", body: `${e.name} will be signed out and must use a new temporary password.`, ok: "Reset", onOk: () => toast("New temporary password: KQ7M-4821", "key") });
+  $("#deact").onclick = () => modal({ title: "Deactivate employee?", body: "They can't sign in any more. Tracking history stays for 12 months, then it's purged.", ok: "Deactivate", danger: true, onOk: () => toast("Employee deactivated", "person_off") });
+</script>
+</body>
+</html>

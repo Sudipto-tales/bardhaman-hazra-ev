@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App releases · Tracker Admin</title>
+<meta name="theme-color" content="#2f7a4d">
+<script>document.documentElement.dataset.theme = localStorage.getItem("tracker-theme") || "light";</script>
+<link rel="stylesheet" href="assets/admin.css">
+<style>
+  .qr { width: 96px; height: 96px; border-radius: 12px; background: #fff; padding: 8px; flex: none; }
+  .vbig { font-family: var(--font-head); font-size: 44px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+  .vbig small { font-size: 14px; font-weight: 600; color: var(--text-2); letter-spacing: 0; }
+  .ver-bars { display: flex; flex-direction: column; gap: 10px; }
+  .ver-bars .row b { font-variant-numeric: tabular-nums; }
+  .check-ok { display: flex; gap: 8px; align-items: center; font-size: 13px; padding: 7px 0; }
+  .check-ok .ms { font-size: 18px; }
+</style>
+</head>
+<body data-title="App releases" data-crumb="System">
+<main class="content">
+  <div class="page-head">
+    <div class="lead">The Android app is not on the Play Store. Staff install the APK from your link. Releases come from GitHub Actions or a manual upload.</div>
+    <div class="actions">
+      <button class="btn btn-ghost" id="copyLink"><span class="ms">link</span>Copy download link</button>
+      <button class="btn btn-ink" id="uploadBtn" data-perm="app_release.c"><span class="ms">upload</span>Upload APK</button>
+    </div>
+  </div>
+
+  <section class="bento">
+    <div class="card mint c-4">
+      <div class="card-head"><span class="icon-circle dark"><span class="ms">android</span></span><div><div class="title">Live version</div><div class="sub">What staff download now</div></div><div class="right"><span class="badge success"><span class="ms">public</span>Live</span></div></div>
+      <div class="row" style="align-items:flex-end;justify-content:space-between">
+        <div><div class="vbig" id="liveV">1.4.2</div><div class="faint mt-1" style="font-size:12.5px" id="liveSub"></div></div>
+        <svg class="qr" id="qr" viewBox="0 0 21 21" aria-label="QR code for the download link"></svg>
+      </div>
+      <div class="code-pill mt-3" style="display:block">https://example.com/storage/app/tracker.apk</div>
+    </div>
+
+    <div class="card lilac c-4">
+      <div class="card-head"><span class="icon-circle"><span class="ms">system_update</span></span><div><div class="title">Force update</div><div class="sub">Minimum version the server accepts</div></div></div>
+      <div class="row" style="gap:10px"><select class="select" id="minSel" style="flex:1" aria-label="Minimum version"></select><button class="btn btn-ink" id="minSave" data-perm="app_release.u">Apply</button></div>
+      <div class="callout warn mt-2" id="minNote"><span class="ms">warning</span><div></div></div>
+      <div class="faint mt-2" style="font-size:12px">Older apps get <b>426 Update required</b> on their next request and show the download button.</div>
+    </div>
+
+    <div class="card c-4">
+      <div class="card-head"><div><div class="title">Phones by version</div><div class="sub">From each phone's last request</div></div><div class="right"><a class="link" style="font-size:13px" href="employees.html">Employees</a></div></div>
+      <div class="ver-bars" id="verBars"></div>
+    </div>
+  </section>
+
+  <div class="grid grid-2 mt-3" style="align-items:start">
+    <div class="card source-card on" data-src="github">
+      <div class="card-head"><span class="icon-circle dark"><span class="ms">bolt</span></span><div><div class="title">Automatic: GitHub Actions</div><div class="sub">Push a tag <span class="code-pill">android-v1.4.3</span> → CI builds, signs and sends the APK here as a draft</div></div><div class="right"><span class="badge success"><span class="ms">link</span>Connected</span></div></div>
+      <div class="pipeline">
+        <span class="p"><span class="ms">sell</span>Tag pushed</span><span class="ms arr">chevron_right</span>
+        <span class="p"><span class="ms">build</span>Build + sign</span><span class="ms arr">chevron_right</span>
+        <span class="p"><span class="ms">science</span>Unit tests</span><span class="ms arr">chevron_right</span>
+        <span class="p"><span class="ms">cloud_upload</span>Upload here</span><span class="ms arr">chevron_right</span>
+        <span class="p"><span class="ms">draft</span>Draft</span>
+      </div>
+      <div class="kv mt-3">
+        <div><span>Repository</span><b>company/tracker</b></div>
+        <div><span>Workflow</span><b class="mono">.github/workflows/android-release.yml</b></div>
+        <div><span>Last run</span><b><span class="badge success"><span class="ms">check</span>#214 · 1.4.3 · today 09:41</span></b></div>
+        <div><span>Upload token</span><b class="row" style="gap:6px"><span class="mono">tr_rel_••••a91f</span><button class="btn btn-ghost btn-sm" data-perm="app_release.u" onclick="Admin.modal({title:'Rotate upload token?',body:'CI stops uploading until you paste the new token into the GitHub secret <b>TRACKER_RELEASE_TOKEN</b>.',ok:'Rotate',danger:true,onOk:()=>Admin.toast('New token copied','key')})">Rotate</button></b></div>
+      </div>
+      <div class="set-row" style="padding-bottom:0">
+        <div class="l"><b>Publish automatically</b><span>Off (recommended): CI builds stay drafts until someone tests them on 1–2 phones.</span></div>
+        <div class="ctl"><label class="switch"><input type="checkbox" id="autoPub"><i></i></label></div>
+      </div>
+    </div>
+
+    <div class="card source-card" data-src="manual">
+      <div class="card-head"><span class="icon-circle"><span class="ms">upload_file</span></span><div><div class="title">Manual: upload an APK</div><div class="sub">Built on your PC with <span class="code-pill">./gradlew assembleRelease</span></div></div></div>
+      <label class="dropzone" id="dz" data-perm="app_release.c"><input type="file" accept=".apk" id="apkIn"><span class="ms">android</span><b>Drop app-release.apk here</b><span>Up to 100 MB (check the host's upload limit, Step 17 §17.3)</span></label>
+      <div class="faint mt-2" style="font-size:12.5px">The server reads the version from the APK and refuses it if:</div>
+      <ul class="plan-list">
+        <li>the package isn't <span class="mono">com.tracker.field</span>,</li>
+        <li>the version code isn't higher than the live one,</li>
+        <li>it's signed with a different key than earlier releases (phones would refuse to update).</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card mt-3">
+    <div class="card-head"><div><div class="title">Releases</div><div class="sub">Newest first. Only one is live. Archived APKs stay for a quick rollback.</div></div><div class="right"><div class="chips" data-single id="relFil"><button class="chip on" data-v="all">All</button><button class="chip" data-v="draft">Drafts</button><button class="chip" data-v="archived">Archived</button></div></div></div>
+    <div id="rels"></div>
+  </div>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/admin.js"></script>
+<script>
+  const { toast, modal, drawer, closeDrawer, animate, can, esc, $, $$ } = Admin;
+  const R = DEMO.releases.map(r => ({ ...r }));
+  let minCode = 41;
+  const live = () => R.find(r => r.status === "live");
+
+  // fake QR (pattern only)
+  (function () {
+    let s = "", seed = 7;
+    const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    const finder = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7" fill="#121614"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" fill="#fff"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" fill="#121614"/>`;
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) { const inF = (x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12); if (!inF && rnd() > .52) s += `<rect x="${x}" y="${y}" width="1" height="1" fill="#121614"/>`; }
+    $("#qr").innerHTML = s + finder(0, 0) + finder(14, 0) + finder(0, 14);
+  })();
+
+  function drawTop() {
+    const L = live();
+    $("#liveV").innerHTML = `${L.name} <small>code ${L.code}</small>`;
+    $("#liveSub").textContent = `Published ${L.at} · ${L.size}`;
+    $("#minSel").innerHTML = `<option value="0">Off (no forced update)</option>` + R.filter(r => r.status !== "draft").map(r => `<option value="${r.code}" ${r.code === minCode ? "selected" : ""}>${r.name} (code ${r.code}) and newer</option>`).join("");
+    minNote();
+    // versions on phones
+    const counts = {};
+    DEMO.employees.forEach(e => counts[e.app] = (counts[e.app] || 0) + 1);
+    const tot = DEMO.employees.length;
+    $("#verBars").innerHTML = Object.entries(counts).sort((a, b) => b[0].localeCompare(a[0], undefined, { numeric: true })).map(([v, n]) => {
+      const rel = R.find(r => r.name === v), code = rel ? rel.code : 0, blocked = minCode && code < minCode;
+      return `<div><div class="row" style="justify-content:space-between;font-size:13px"><span>${v}${rel && rel.status === "live" ? ` <span class="badge success" style="padding:1px 7px">live</span>` : ""}${blocked ? ` <span class="badge alert" style="padding:1px 7px">blocked</span>` : ""}</span><b>${n} phone${n > 1 ? "s" : ""}</b></div><div class="progress thin mt-1"><i style="width:${n / tot * 100}%;${blocked ? "background:var(--alert)" : ""}"></i></div></div>`;
+    }).join("") + `<div class="faint" style="font-size:12px">Below the minimum: <b id="below"></b></div>`;
+    const below = DEMO.employees.filter(e => { const r = R.find(x => x.name === e.app); return minCode && (!r || r.code < minCode); });
+    $("#below").textContent = below.length ? below.map(e => e.name).join(", ") : "nobody";
+  }
+  function minNote() {
+    const v = +$("#minSel").value, n = DEMO.employees.filter(e => { const r = R.find(x => x.name === e.app); return v && (!r || r.code < v); });
+    $("#minNote").className = "callout mt-2 " + (n.length ? "warn" : "ok");
+    $("#minNote .ms").textContent = n.length ? "warning" : "check_circle";
+    $("#minNote div").innerHTML = !v ? "Any app version can log in." : n.length ? `<b>${n.length} phone${n.length > 1 ? "s" : ""}</b> must update before they can send data: ${n.map(e => esc(e.name)).join(", ")}.` : "All phones already meet this version.";
+  }
+  $("#minSel").onchange = minNote;
+  $("#minSave") && ($("#minSave").onclick = () => {
+    const v = +$("#minSel").value;
+    if (v === minCode) return toast("No change", "info");
+    modal({ title: v ? "Raise the minimum version?" : "Turn off forced update?", danger: !!v, ok: "Apply", body: v ? `Phones below code ${v} stop sending locations, check-ins and visits until they update. Raise it only after the release was tested on 1–2 phones.` : "Old app versions will be accepted again.",
+      onOk: () => { minCode = v; drawTop(); animate($("#verBars"), { opacity: [.3, 1] }, { duration: .4 }); toast(v ? "Minimum version set to " + v : "Forced update off", "system_update"); } });
+  });
+  $("#copyLink").onclick = () => { navigator.clipboard && navigator.clipboard.writeText("https://example.com/storage/app/tracker.apk").catch(() => {}); toast("Download link copied", "link"); };
+
+  // releases list
+  const st = { draft: ["warn", "draft", "Draft"], live: ["success", "public", "Live"], archived: ["neutral", "inventory", "Archived"] };
+  function drawRels(f = "all") {
+    $("#rels").innerHTML = R.filter(r => f === "all" || r.status === f).map(r => `
+      <div class="rel ${r.status === "live" ? "live" : ""}" data-code="${r.code}">
+        <div class="vc"><div><b>${r.name}</b><br><small>code ${r.code}</small></div></div>
+        <div>
+          <div class="row wrap" style="gap:8px"><span class="badge ${st[r.status][0]}"><span class="ms">${st[r.status][1]}</span>${st[r.status][2]}</span>${r.source === "github" ? `<span class="badge neutral"><span class="ms">bolt</span>GitHub ${r.run}</span>` : `<span class="badge neutral"><span class="ms">upload_file</span>Manual</span>`}${r.code === minCode ? `<span class="badge alert"><span class="ms">lock</span>Minimum</span>` : ""}</div>
+          <div style="margin-top:6px;font-size:13.5px">${esc(r.notes)}</div>
+          <div class="meta"><span><span class="ms">schedule</span>${r.at}</span><span><span class="ms">person</span>${r.by}</span><span><span class="ms">sd_card</span>${r.size}</span><span><span class="ms" style="color:var(--moving-t)">verified</span>Same signing key</span>${r.installs ? `<span><span class="ms">smartphone</span>${r.installs} phones</span>` : ""}</div>
+        </div>
+        <div class="row" style="gap:6px">${actions(r)}</div>
+      </div>`).join("") || `<div class="empty"><span class="ms">inbox</span>No releases here.</div>`;
+  }
+  function actions(r) {
+    if (!can("app_release.u")) return `<button class="btn btn-ghost btn-sm" data-a="dl"><span class="ms">download</span>APK</button>`;
+    if (r.status === "draft") return `<button class="btn btn-ghost btn-sm" data-a="dl"><span class="ms">download</span>Test APK</button><button class="btn btn-ink btn-sm" data-a="pub"><span class="ms">rocket_launch</span>Publish</button><button class="btn btn-icon btn-sm" data-a="del" aria-label="Delete draft" style="background:transparent"><span class="ms">delete</span></button>`;
+    if (r.status === "live") return `<button class="btn btn-ghost btn-sm" data-a="dl"><span class="ms">download</span>APK</button>`;
+    return `<button class="btn btn-ghost btn-sm" data-a="dl"><span class="ms">download</span>APK</button><button class="btn btn-ghost btn-sm" data-a="back"><span class="ms">history</span>Roll back</button>`;
+  }
+  $("#relFil").addEventListener("chipchange", e => { drawRels(e.detail); animate($$(".rel"), { opacity: [0, 1], y: [10, 0] }, { stagger: .05, duration: .3 }); });
+  $("#rels").addEventListener("click", e => {
+    const b = e.target.closest("[data-a]"); if (!b) return;
+    const r = R.find(x => x.code === +b.closest(".rel").dataset.code);
+    if (b.dataset.a === "dl") toast(`tracker-${r.name}.apk downloading`, "download");
+    if (b.dataset.a === "pub") publish(r);
+    if (b.dataset.a === "del") modal({ title: `Delete draft ${r.name}?`, danger: true, ok: "Delete", body: "The APK file is removed. CI can upload it again from the same tag.", onOk: () => { R.splice(R.indexOf(r), 1); drawRels(); toast("Draft deleted", "delete"); } });
+    if (b.dataset.a === "back") modal({ title: `Roll back to ${r.name}?`, danger: true, ok: "Roll back", body: `Android can't install an older version code over a newer one. Rolling back means: <b>build ${r.name}'s code again with a higher version code</b> (e.g. ${live().code + 1}) and publish that. This button starts that CI run.`, onOk: () => toast("CI run started: rebuild of " + r.name, "bolt") });
+  });
+
+  // publish flow
+  function publish(r) {
+    const L = live();
+    drawer({ title: `Publish ${r.name}`, sub: `Replaces ${L.name} as the live download`, width: 480,
+      body: `<div class="stack" style="gap:14px">
+        <div class="kv"><div><span>Version</span><b>${r.name} (code ${r.code})</b></div><div><span>Package</span><b class="mono">com.tracker.field</b></div><div><span>Signing key</span><b class="mono">${r.sha}</b></div></div>
+        <div><div class="check-ok"><span class="ms fill" style="color:var(--moving-t)">check_circle</span>Version code higher than live (${L.code})</div><div class="check-ok"><span class="ms fill" style="color:var(--moving-t)">check_circle</span>Same signing key as earlier releases</div><div class="check-ok"><span class="ms fill" style="color:var(--moving-t)">check_circle</span>CI tests passed (${r.run || "manual"})</div>
+        <label class="check-ok"><input type="checkbox" class="check" id="tested">I installed it over the old version on 1–2 phones: login, check-in and one visit work</label></div>
+        <div class="field"><label>What's new (shown on the update screen)</label><textarea class="textarea" rows="3">${esc(r.notes)}</textarea></div>
+        <div class="set-row" style="padding:0;border:0"><div class="l"><b>Force update now</b><span>Sets the minimum version to ${r.code}. Old apps stop until updated.</span></div><div class="ctl"><label class="switch"><input type="checkbox" id="force"><i></i></label></div></div>
+        <div class="callout"><span class="ms">info</span><div>The download link stays the same. ${L.name} is kept as <b>tracker-${L.name}.apk</b> for rollback.</div></div>
+      </div>`,
+      foot: `<button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-ink" id="doPub" disabled><span class="ms">rocket_launch</span>Publish</button>` });
+    $("#tested").onchange = e => $("#doPub").disabled = !e.target.checked;
+    $("#doPub").onclick = () => {
+      const force = $("#force").checked;
+      closeDrawer();
+      L.status = "archived"; r.status = "live"; r.by = Admin.role.who.name; r.at = "Just now"; r.installs = 0;
+      if (force) minCode = r.code;
+      drawRels(); drawTop();
+      const el = $(`.rel[data-code="${r.code}"]`);
+      animate(el, { scale: [.96, 1.02, 1] }, { duration: .5 });
+      animate($("#liveV"), { opacity: [0, 1], y: [12, 0] }, { spring: true, stiffness: 300, damping: 18 });
+      toast(`${r.name} is live${force ? " · forced update on" : ""}`, "rocket_launch");
+    };
+  }
+
+  // manual upload
+  function manual(name) {
+    const next = Math.max(...R.map(r => r.code)) + 1;
+    drawer({ title: "Upload APK", sub: name || "app-release.apk", width: 480,
+      body: `<div class="file-row"><span class="ic"><span class="ms" style="color:var(--brand)">android</span></span><div class="grow"><div class="n">${esc(name || "app-release.apk")}</div><div class="s" id="upS">Uploading… 18.7 MB</div><div class="progress thin mt-1"><i id="upBar" style="width:0%;transition:width 1.2s cubic-bezier(.3,1,.5,1)"></i></div></div></div>
+        <div id="parsed" class="stack mt-3" style="gap:12px" hidden>
+          <div class="kv"><div><span>Version name</span><b>1.4.${next - 40}</b></div><div><span>Version code</span><b>${next}</b></div><div><span>Package</span><b class="mono">com.tracker.field</b></div><div><span>Min Android</span><b>8.0 (SDK 26)</b></div></div>
+          <div><div class="check-ok"><span class="ms fill" style="color:var(--moving-t)">check_circle</span>Higher than the live version (${live().code})</div><div class="check-ok"><span class="ms fill" style="color:var(--moving-t)">check_circle</span>Signed with the release key <span class="mono">a3:9f:5c:…:e1:07</span></div></div>
+          <div class="field"><label>What's new</label><textarea class="textarea" rows="3" placeholder="Shown on the phone's update screen"></textarea></div>
+        </div>`,
+      foot: `<button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-ink" id="saveDraft" disabled><span class="ms">draft</span>Save as draft</button>` });
+    requestAnimationFrame(() => requestAnimationFrame(() => $("#upBar").style.width = "100%"));
+    setTimeout(() => {
+      $("#upS").textContent = "18.7 MB · checked";
+      $("#parsed").hidden = false;
+      animate($$("#parsed > *"), { opacity: [0, 1], y: [10, 0] }, { stagger: .06, duration: .3 });
+      $("#saveDraft").disabled = false;
+    }, 1300);
+    $("#saveDraft").onclick = () => {
+      R.unshift({ code: next, name: "1.4." + (next - 40), status: "draft", source: "manual", by: Admin.role.who.name, at: "Just now", size: "18.7 MB", sha: "a3:9f:5c:…:e1:07", notes: $("#parsed textarea").value || "Manual upload." });
+      closeDrawer(); drawRels();
+      animate($(".rel"), { opacity: [0, 1], x: [-20, 0] }, { spring: true, stiffness: 300, damping: 22 });
+      toast("Draft saved. Test it, then publish.", "draft");
+    };
+  }
+  $("#uploadBtn") && ($("#uploadBtn").onclick = () => manual());
+  const dz = $("#dz");
+  if (dz) {
+    ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("over"); }));
+    ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("over"); }));
+    dz.addEventListener("drop", e => manual(e.dataTransfer.files[0] && e.dataTransfer.files[0].name));
+    $("#apkIn").onchange = e => { manual(e.target.files[0] && e.target.files[0].name); e.target.value = ""; };
+  }
+  $("#autoPub").onchange = e => toast(e.target.checked ? "CI builds will go live without a test" : "CI builds stay drafts", e.target.checked ? "warning" : "draft");
+  $$(".source-card").forEach(c => c.addEventListener("click", e => { if (e.target.closest("button, input, label, a")) return; $$(".source-card").forEach(x => x.classList.toggle("on", x === c)); }));
+
+  drawTop(); drawRels();
+</script>
+</body>
+</html>

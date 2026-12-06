@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offline · Tracker Admin</title>
+<meta name="theme-color" content="#2f7a4d">
+<script>document.documentElement.dataset.theme = localStorage.getItem("tracker-theme") || "light";</script>
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body class="ready">
+<div class="center-page">
+  <div class="card sage" style="max-width:420px;text-align:center;padding:40px 32px" id="box">
+    <span class="icon-circle dark" style="width:72px;height:72px;margin:0 auto" id="ic"><span class="ms" style="font-size:34px">cloud_off</span></span>
+    <h1 class="mt-3" style="font-size:24px">You're offline</h1>
+    <p class="muted mt-1">The admin panel needs internet for live data. We'll reload as soon as you're back.</p>
+    <button class="btn btn-ink mt-3" onclick="location.reload()"><span class="ms">refresh</span>Try again</button>
+    <div class="faint mt-3" style="font-size:12px">Last data you saw is not stored on this device.</div>
+  </div>
+</div>
+<script src="assets/admin.js"></script>
+<script>
+  document.addEventListener("admin:ready", () => {
+    Admin.animate(Admin.$("#box"), { opacity: [0, 1], y: [30, 0], scale: [.95, 1] }, { spring: true, stiffness: 200, damping: 20 });
+    Admin.$("#ic").animate([{ transform: "translateY(0)" }, { transform: "translateY(-6px)" }, { transform: "translateY(0)" }], { duration: 2600, iterations: Infinity, easing: "ease-in-out" });
+  });
+  window.addEventListener("online", () => location.reload());
+</script>
+</body>
+</html>

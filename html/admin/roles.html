@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roles · Tracker Admin</title>
+<meta name="theme-color" content="#2f7a4d">
+<script>document.documentElement.dataset.theme = localStorage.getItem("tracker-theme") || "light";</script>
+<link rel="stylesheet" href="assets/admin.css">
+<style>
+  .role-card { cursor: pointer; }
+  .role-card.on { box-shadow: 0 0 0 2px var(--brand), var(--sh-card); }
+</style>
+</head>
+<body data-title="Roles & permissions" data-crumb="People">
+<main class="content">
+
+  <div class="page-head">
+    <div class="lead">Super Admin can create custom roles. Each role is a set of permissions per page.</div>
+    <div class="actions"><button class="btn btn-ink" onclick="Admin.toast('New role form','add')"><span class="ms">add</span>New role</button></div>
+  </div>
+
+  <div class="grid grid-side">
+    <div class="card table-card">
+      <div class="toolbar">
+        <div><div style="font-family:var(--font-head);font-weight:700;font-size:16px" id="roleTitle">Manager</div><div class="faint" style="font-size:12px" id="roleDesc"></div></div>
+        <span class="spacer"></span>
+        <span id="tryRole"></span>
+        <button class="btn btn-ink btn-sm" onclick="Admin.toast('Permissions saved')"><span class="ms">check</span>Save</button>
+      </div>
+      <div class="table-wrap"><table class="tbl perm"><thead><tr><th>Page</th><th class="c">View</th><th class="c">Create</th><th class="c">Edit</th><th class="c">Delete</th><th class="c">Export</th></tr></thead><tbody id="perm"></tbody></table></div>
+    </div>
+    <div class="stack" id="roles"></div>
+  </div>
+
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/admin.js"></script>
+<script>
+  const { $, $$, animate } = Admin;
+  // One source of truth: the role matrix in assets/admin.js (Admin.ROLES / Admin.MODULES)
+  const letters = { view: "v", create: "c", edit: "u", delete: "d", export: "e" };
+  const grants = Object.fromEntries(DEMO.roles.map(r => [r.name, (m, a) => {
+    const R = Admin.ROLES[r.key];
+    return R.all || (R.p[m] || "").includes(letters[a]);
+  }]));
+  const acts = Object.keys(letters);
+  const tryBtn = name => { const r = DEMO.roles.find(x => x.name === name); return `<button class="btn btn-ghost btn-sm" onclick="Admin.setRole('${r.key}')"><span class="ms">visibility</span>View panel as ${name}</button>`; };
+  $("#roles").innerHTML = DEMO.roles.map((r, i) => `
+    <div class="card role-card ${i === 1 ? "on" : ""} ${["mint", "", "lilac", "", "sage"][i]}" data-r="${r.name}">
+      <div class="row"><span class="icon-circle ${i === 0 ? "dark" : ""}"><span class="ms">${i === 0 ? "key" : "shield_person"}</span></span>
+        <div><div style="font-weight:700">${r.name}</div><div class="faint" style="font-size:12px">${r.users} user${r.users > 1 ? "s" : ""}${r.system ? " · built-in" : ""}</div></div></div>
+      <div class="muted mt-2" style="font-size:13px">${r.desc}</div>
+    </div>`).join("");
+  function show(name) {
+    $("#roleTitle").textContent = name;
+    $("#roleDesc").textContent = DEMO.roles.find(r => r.name === name).desc;
+    const g = grants[name], locked = name === "Super Admin";
+    $("#perm").innerHTML = Admin.MODULES.map(([k, m]) => `<tr><td class="mod">${m}</td>${acts.map(a => `<td class="c"><input type="checkbox" class="check" aria-label="${m} ${a}" ${g(k, a) ? "checked" : ""} ${locked ? "disabled" : ""}></td>`).join("")}</tr>`).join("");
+    $("#tryRole").innerHTML = tryBtn(name);
+    animate($$("#perm tr"), { opacity: [0, 1], x: [-8, 0] }, { stagger: .025, duration: .3 });
+  }
+  $$(".role-card").forEach(c => c.onclick = () => {
+    $$(".role-card").forEach(x => x.classList.toggle("on", x === c));
+    animate(c, { scale: [.97, 1] }, { spring: true, stiffness: 500, damping: 20 });
+    show(c.dataset.r);
+  });
+  show("Manager");
+</script>
+</body>
+</html>

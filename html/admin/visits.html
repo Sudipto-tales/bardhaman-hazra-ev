@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visit reports · Tracker Admin</title>
+<meta name="theme-color" content="#2f7a4d">
+<script>document.documentElement.dataset.theme = localStorage.getItem("tracker-theme") || "light";</script>
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body data-title="Visit reports" data-crumb="Sales">
+<main class="content" data-tabs-scope>
+
+  <div class="page-head">
+    <div class="lead">Store → Deal → Proof reports sent from the app. Group by employee for "sales by employee".</div>
+    <div class="actions">
+      <div class="tabs"><button class="tab on" data-g="">List</button><button class="tab" data-g="emp">By employee</button><button class="tab" data-g="outcome">By outcome</button></div>
+    </div>
+  </div>
+
+  <div class="stat-strip">
+    <div class="stat-mini"><span class="icon-circle"><span class="ms">storefront</span></span><div><div class="v" data-count="14">14</div><div class="l">Visits (period)</div></div></div>
+    <div class="stat-mini"><span class="icon-circle"><span class="ms">shopping_bag</span></span><div><div class="v" data-count="9">9</div><div class="l">Orders</div></div></div>
+    <div class="stat-mini"><span class="icon-circle"><span class="ms">currency_rupee</span></span><div><div class="v" id="dealV">—</div><div class="l">Deal value</div></div></div>
+    <div class="stat-mini"><span class="icon-circle" style="background:var(--warn-c);color:var(--warn)"><span class="ms">pending</span></span><div><div class="v" id="pendV">—</div><div class="l">Pending payment</div></div></div>
+    <div class="stat-mini"><span class="icon-circle" style="background:var(--info-c);color:var(--info)"><span class="ms">wrong_location</span></span><div><div class="v" data-count="2">2</div><div class="l">Sent &gt; 100 m from store</div></div></div>
+  </div>
+
+  <div id="tbl"></div>
+
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/admin.js"></script>
+<script>
+  const { ui, table, fmt, $, $$ } = Admin;
+  const V = DEMO.visits;
+  const sum = (r, k) => r.reduce((a, v) => a + v[k], 0);
+  $("#dealV").textContent = fmt.inr(sum(V, "deal"), true);
+  $("#pendV").textContent = fmt.inr(sum(V, "deal") - sum(V, "paid"), true);
+
+  const cfg = {
+    rows: V,
+    searchText: v => emp(v.emp).name + cust(v.cust).name + v.id,
+    searchPlaceholder: "Search store, employee, #id…",
+    filters: [
+      { label: "Employee", options: DEMO.employees.filter(e => e.visits).map(e => [e.id, e.name]), test: (v, x) => v.emp === +x },
+      { label: "Outcome", options: Object.entries(DEMO.outcomes).map(([k, o]) => [k, o[0]]), test: (v, x) => v.outcome === x },
+      { label: "Date", options: [["Today", "Today"], ["Yesterday", "Yesterday"]], test: (v, x) => v.time.startsWith(x) },
+    ],
+    toolbarRight: `<button class="btn btn-ghost btn-sm"><span class="ms">download</span>Excel</button>`,
+    onRow: v => location.href = "visit-view.html?id=" + v.id,
+    footer: r => `<tr><td colspan="4">Total · ${r.length} visits</td><td class="r">${fmt.inr(sum(r, "deal"))}</td><td class="r">${fmt.inr(sum(r, "paid"))}</td><td class="r">${fmt.inr(sum(r, "deal") - sum(r, "paid"))}</td><td colspan="2">avg ★ ${(sum(r, "rating") / r.length).toFixed(1)}</td></tr>`,
+    columns: [
+      { label: "#", sort: v => v.id, render: v => `<span class="faint">#${v.id}</span>` },
+      { label: "Store", sort: v => cust(v.cust).name, render: v => `<div><b>${cust(v.cust).name}</b><div class="faint" style="font-size:12px">${cust(v.cust).area}</div></div>` },
+      { label: "Employee", sort: v => emp(v.emp).name, render: v => ui.user(emp(v.emp)) },
+      { label: "Outcome", sort: v => v.outcome, render: v => ui.outcome(v.outcome) + (v.far ? ` <span class="badge info" title="Sent more than 100 m from the store"><span class="ms">wrong_location</span>Far</span>` : "") },
+      { label: "Deal", align: "r", sort: v => v.deal, render: v => v.deal ? fmt.inr(v.deal) : "—" },
+      { label: "Paid", align: "r", sort: v => v.paid, render: v => v.paid ? fmt.inr(v.paid) : "—" },
+      { label: "Pending", align: "r", sort: v => v.deal - v.paid, render: v => v.deal - v.paid ? `<b style="color:var(--warn)">${fmt.inr(v.deal - v.paid)}</b>` : "—" },
+      { label: "Rating", sort: v => v.rating, render: v => ui.stars(v.rating) },
+      { label: "When", sort: v => v.id, render: v => `<span class="faint">${v.time}</span>` },
+    ],
+    defaultSort: 0, defaultDir: -1,
+  };
+  const t = table($("#tbl"), cfg);
+  $(".tabs").addEventListener("tabchange", () => {
+    const g = $(".tab.on").dataset.g;
+    cfg.groupBy = g === "emp" ? v => emp(v.emp).name : g === "outcome" ? v => DEMO.outcomes[v.outcome][0] : null;
+    t.state.sort = g === "emp" ? 2 : g === "outcome" ? 3 : 0;
+    t.state.dir = g ? 1 : -1;
+    t.render(true);
+  });
+</script>
+</body>
+</html>

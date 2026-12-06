@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holidays & leave · Tracker Admin</title>
+<meta name="theme-color" content="#2f7a4d">
+<script>document.documentElement.dataset.theme = localStorage.getItem("tracker-theme") || "light";</script>
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body data-title="Holidays & leave" data-crumb="Attendance">
+<main class="content">
+  <div class="page-head">
+    <div class="lead">A holiday for everyone, or leave for one employee (leave = a holiday for one person). Sundays are off by default.</div>
+    <div class="actions"><button class="btn btn-ink" id="newBtn" data-perm="holiday.c"><span class="ms">add</span>Add holiday / leave</button></div>
+  </div>
+
+  <div class="grid grid-3" style="margin-bottom:18px">
+    <div class="card mint"><div class="stat-label">Next holiday</div><div class="stat-value" style="font-size:24px">Christmas</div><div class="stat-cap">Fri, 25 Dec 2026</div></div>
+    <div class="card lilac"><div class="stat-label">On leave this week</div><div class="stat-value" data-count="2">2</div><div class="stat-cap">Rohit Mehta, Kavita Nair</div></div>
+    <div class="card sage"><div class="stat-label">Company holidays in 2026</div><div class="stat-value" data-count="14">14</div><div class="stat-cap">3 left this year</div></div>
+  </div>
+
+  <div id="tbl"></div>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/admin.js"></script>
+<script>
+  const { table, drawer, closeDrawer, toast, $ } = Admin;
+  table($("#tbl"), {
+    rows: DEMO.holidays,
+    searchText: h => h.name + h.scope,
+    filters: [{ label: "Type", options: [["Holiday", "Holiday"], ["Leave", "Leave"]], test: (h, v) => h.type === v }],
+    columns: [
+      { label: "Date", render: h => `<b class="tnum">${h.date}</b> <span class="faint">${h.day}</span>` },
+      { label: "Name", key: "name" },
+      { label: "Type", render: h => h.type === "Leave" ? `<span class="badge warn"><span class="ms">person</span>Leave</span>` : `<span class="badge info"><span class="ms">celebration</span>Holiday</span>` },
+      { label: "Applies to", key: "scope" },
+      { label: "", align: "r", render: () => `<button class="btn btn-ghost btn-sm btn-icon" aria-label="Delete" onclick="Admin.modal({title:'Delete this entry?',body:'Attendance marks for that day are recalculated.',ok:'Delete',danger:true,onOk:()=>Admin.toast('Deleted','delete')})"><span class="ms">delete</span></button>` },
+    ],
+  });
+  $("#newBtn").onclick = () => {
+    drawer({
+      title: "Add holiday or leave",
+      body: `<div class="tabs" style="margin-bottom:18px"><button class="tab on">Holiday (everyone)</button><button class="tab">Leave (one employee)</button></div>
+        <div class="form-grid">
+          <div class="field full"><label>Name</label><input class="input" placeholder="e.g. Makar Sankranti"></div>
+          <div class="field"><label>From</label><input class="input" type="date" value="2027-01-14"></div>
+          <div class="field"><label>To</label><input class="input" type="date" value="2027-01-14"></div>
+          <div class="field full"><label>Employee (for leave)</label><select class="select"><option>All employees</option>${DEMO.employees.map(e => `<option>${e.name}</option>`).join("")}</select></div>
+        </div>`,
+      foot: `<button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-ink" id="save">Save</button>`,
+    });
+    $("#save").onclick = () => { closeDrawer(); toast("Saved"); };
+  };
+</script>
+</body>
+</html>

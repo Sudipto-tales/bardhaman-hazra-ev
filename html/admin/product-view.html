@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product · Tracker Admin</title>
+<meta name="theme-color" content="#2f7a4d">
+<script>document.documentElement.dataset.theme = localStorage.getItem("tracker-theme") || "light";</script>
+<link rel="stylesheet" href="assets/admin.css">
+<style>
+  .hero-img { aspect-ratio: 16 / 10; }
+  .hero-img .ms { font-size: 90px; }
+  .thumbs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 8px; }
+  .thumbs .pimg { aspect-ratio: 1; cursor: pointer; opacity: .75; }
+  .thumbs .pimg .ms { font-size: 24px; }
+  .thumbs .pimg.on { opacity: 1; box-shadow: 0 0 0 2px var(--ink); }
+  .phone { width: 260px; margin: 0 auto; border-radius: 34px; background: #121614; padding: 10px; box-shadow: var(--sh-pop); }
+  .phone .scr { border-radius: 26px; background: #f6f7f5; color: #121614; overflow: hidden; min-height: 440px; }
+  .phone .bar { padding: 14px 16px 10px; font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .phone .item { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-top: 1px solid #e4e7e3; font-size: 12.5px; }
+  .phone .item .thumb { width: 42px; height: 42px; border-radius: 10px; display: grid; place-items: center; color: #fff; }
+  .phone .item.on { background: #e3f1e7; }
+  .check-list { display: flex; flex-direction: column; gap: 6px; }
+  .check-list div { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+  .check-list .ms { font-size: 18px; }
+  .spec-group + .spec-group { margin-top: 16px; }
+  .spec-group h4 { font-size: 13px; color: var(--text-2); margin-bottom: 8px; }
+</style>
+</head>
+<body data-title="Product" data-crumb="Sales / Products" data-nav="products.html">
+<main class="content" data-tabs-scope>
+  <div class="page-head">
+    <div class="row wrap" style="gap:10px"><a class="btn btn-ghost btn-sm" href="products.html"><span class="ms">arrow_back</span>Products</a><span id="badges" class="row" style="gap:6px"></span></div>
+    <div class="actions">
+      <button class="btn btn-ghost" data-perm="product.c" id="dupBtn"><span class="ms">content_copy</span>Duplicate</button>
+      <button class="btn btn-danger" data-perm="product.d" id="delBtn"><span class="ms">delete</span>Delete</button>
+      <a class="btn btn-ink" data-perm="product.u" id="editBtn" href="product-form.html"><span class="ms">edit</span>Edit</a>
+    </div>
+  </div>
+
+  <div class="grid grid-side">
+    <div class="stack">
+      <div class="card">
+        <div class="grid grid-2" style="gap:20px;align-items:start">
+          <div><div class="pimg hero-img" id="hero"></div><div class="thumbs" id="thumbs"></div></div>
+          <div>
+            <div class="faint" style="font-size:12.5px" id="skuLine"></div>
+            <h2 style="font-size:28px;letter-spacing:-.02em;margin-top:4px" id="pName"></h2>
+            <p class="muted mt-1" id="pShort"></p>
+            <div class="mt-3" id="colourBox"></div>
+            <div class="kv mt-3" id="quick"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tabs"><button class="tab on" data-tab="specs">Specs</button><button class="tab" data-tab="media">Photos & brochure</button><button class="tab" data-tab="app">In the app</button><button class="tab" data-tab="visits">Visits</button><button class="tab" data-tab="web">Website <span class="tag web">Step 16</span></button><button class="tab" data-tab="hist">History</button></div>
+        <div class="mt-3" data-panel="specs" id="specs"></div>
+        <div class="mt-3" data-panel="media" hidden>
+          <div class="media-grid" id="media"></div>
+          <div class="file-row mt-3" id="brochure"></div>
+        </div>
+        <div class="mt-3" data-panel="app" hidden>
+          <div class="grid grid-2" style="align-items:center">
+            <div class="phone"><div class="scr" id="phone"></div></div>
+            <div>
+              <div class="sec-title">What field staff see</div>
+              <ul class="plan-list">
+                <li>Picker in the visit form <b>Deal</b> step: photo, name, SKU, category.</li>
+                <li>Tap → product sheet: photos, short description, specs, brochure PDF.</li>
+                <li><b>No price</b> in the app. Staff type the deal amount.</li>
+                <li>Hidden products disappear on the next catalogue sync. Old reports keep the name.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="mt-3" data-panel="visits" hidden>
+          <div class="chart" id="vBars" data-anim-chart></div>
+          <div class="table-wrap mt-2"><table class="tbl"><thead><tr><th>Visit</th><th>Employee</th><th>Store</th><th class="r">Qty</th><th class="r">Deal</th></tr></thead><tbody id="vRows"></tbody></table></div>
+        </div>
+        <div class="mt-3" data-panel="web" hidden>
+          <div class="callout"><span class="ms">info</span><div>Website product page fields are planned for Step 16 (on hold). The form already has empty sections for them, so nothing changes for the app.</div></div>
+          <div class="grid grid-2 mt-3" id="webGroups"></div>
+        </div>
+        <div class="mt-3" data-panel="hist" hidden><div class="timeline" id="hist"></div></div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card mint">
+        <div class="card-head"><div><div class="title">In the app</div><div class="sub">Visit report product list</div></div><div class="right" id="activeCtl"></div></div>
+        <div class="kv"><div><span>Sort order</span><b id="sortNo"></b></div><div><span>Catalogue sync</span><b>On next app open</b></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><div class="title">This month</div><div class="sub">From visit reports</div></div></div>
+        <div class="grid grid-2" style="gap:10px">
+          <div class="stat-mini"><div class="stat-label">Visits</div><div class="stat-value" style="font-size:26px" id="sV"></div></div>
+          <div class="stat-mini"><div class="stat-label">Quantity</div><div class="stat-value" style="font-size:26px" id="sQ"></div></div>
+        </div>
+        <div class="kv mt-2"><div><span>Deal value</span><b id="sD"></b></div><div><span>Collected</span><b id="sP"></b></div></div>
+        <a class="btn btn-ghost btn-block mt-2" href="reports-products.html" data-perm="report_sales.v"><span class="ms">bar_chart</span>Sales by product</a>
+      </div>
+      <div class="card lilac">
+        <div class="card-head"><div><div class="title">Complete?</div><div class="sub">What staff need on the phone</div></div><div class="right"><b id="pct"></b></div></div>
+        <div class="check-list" id="checks"></div>
+      </div>
+      <div class="card">
+        <div class="kv" id="meta"></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/admin.js"></script>
+<script>
+  const { fmt, toast, modal, charts, can, animate, $, $$ } = Admin;
+  const id = +new URLSearchParams(location.search).get("id") || 1;
+  const p = DEMO.products.find(x => x.id === id) || DEMO.products[0];
+  const ci = DEMO.catInfo[p.cat];
+  document.title = p.name + " · Tracker Admin";
+  document.body.dataset.title = p.name;
+  $("#editBtn").href = "product-form.html?id=" + p.id;
+  $("#badges").innerHTML = (p.active ? `<span class="badge success"><span class="ms">visibility</span>Shown in app</span>` : `<span class="badge neutral"><span class="ms">visibility_off</span>Hidden in app</span>`) + `<span class="badge brand"><span class="ms">${ci.icon}</span>${p.cat}</span>`;
+  $("#skuLine").textContent = `${p.sku} · ${p.cat}`;
+  $("#pName").textContent = p.name;
+  $("#pShort").textContent = p.short;
+
+  // gallery
+  const shots = Math.max(p.imgs, 1), angles = ["Front", "Side", "Rear", "Dashboard", "Battery", "Detail", "Lifestyle", "Box"];
+  const tile = (i, big) => `<span class="ms">${ci.icon}</span><small style="position:absolute;left:10px;bottom:8px;font-size:${big ? 12 : 9.5}px;font-weight:600">${p.imgs ? angles[i] : "No photo yet"}</small>`;
+  $("#hero").style.background = ci.bg; $("#hero").innerHTML = tile(0, true);
+  $("#thumbs").innerHTML = p.imgs ? Array.from({ length: Math.min(shots, 5) }, (_, i) => `<div class="pimg ${i ? "" : "on"}" data-i="${i}" style="background:${ci.bg};filter:hue-rotate(${i * 14}deg)"><span class="ms">${ci.icon}</span></div>`).join("") : "";
+  $$("#thumbs .pimg").forEach(t => t.onclick = () => {
+    $$("#thumbs .pimg").forEach(x => x.classList.toggle("on", x === t));
+    $("#hero").style.filter = t.style.filter; $("#hero").innerHTML = tile(+t.dataset.i, true);
+    animate($("#hero"), { opacity: [.4, 1], scale: [.98, 1] }, { duration: .35 });
+  });
+  $("#colourBox").innerHTML = p.colours.length ? `<div class="stat-label">Colours</div><div class="row mt-1" style="gap:8px">${p.colours.map(c => `<span class="swatch" style="background:${c}" title="${c}"></span>`).join("")}</div>` : "";
+  $("#quick").innerHTML = (p.cat === "Scooters"
+    ? [["Claimed range", p.id === 2 ? "150 km" : p.id === 3 ? "80 km" : "120 km"], ["Top speed", p.id === 3 ? "25 km/h" : "70 km/h"], ["Battery", p.id === 2 ? "Graphene 72V 40Ah" : "Lithium 60V 30Ah"]]
+    : [["Warranty", p.cat === "Batteries" ? "2 years" : "1 year"], ["Fits", "Volt X1, X1 Pro"]])
+    .concat([["Starting price (website)", fmt.inr(p.mrp)]]).map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("");
+
+  // specs grouped (v1 stores flat label → value; Step 16 groups them)
+  const groups = p.cat === "Scooters" ? {
+    "Performance": [["Motor", "1500 W BLDC hub"], ["Peak power", "2.4 kW"], ["Top speed", "70 km/h"], ["Riding modes", "Eco / Sport / Hyper"]],
+    "Battery & charging": [["Battery", "Lithium 60V 30Ah"], ["Charging time", "4–5 h"], ["Range (claimed)", "120 km"]],
+    "Chassis & brakes": [["Brakes", "Front disc / rear drum"], ["Tyres", "10\" tubeless"], ["Load", "150 kg"]],
+    "Dimensions": [["Weight", "92 kg"], ["Seat height", "760 mm"], ["Ground clearance", "160 mm"]],
+  } : { "Specs": [["Voltage", "60 V"], ["Capacity", "30 Ah"], ["Warranty", "2 years"], ["Weight", "11 kg"]].slice(0, Math.max(p.specs, 0) ? 4 : 0) };
+  const sg = Object.entries(groups).filter(([, v]) => v.length);
+  $("#specs").innerHTML = sg.length ? `<div class="grid grid-2" style="align-items:start">${sg.map(([g, rows]) => `<div class="spec-group"><h4>${g}</h4><div class="kv">${rows.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("")}</div></div>`).join("")}</div>`
+    : `<div class="empty"><span class="ms">list_alt</span>No specs yet.${can("product.u") ? ` <a class="link" href="product-form.html?id=${p.id}#specs">Add specs</a>` : ""}</div>`;
+
+  $("#media").innerHTML = p.imgs ? Array.from({ length: p.imgs }, (_, i) => `<div class="pimg" style="background:${ci.bg};filter:hue-rotate(${i * 14}deg)"><span class="ms">${ci.icon}</span>${i === 0 ? `<span class="badge neutral cover">Cover</span>` : ""}<small style="position:absolute;left:8px;bottom:6px;font-size:10.5px;font-weight:600">${angles[i]}</small></div>`).join("")
+    : `<div class="empty" style="grid-column:1/-1"><span class="ms">hide_image</span>No photos. Field staff see a plain icon.</div>`;
+  $("#brochure").innerHTML = p.brochure ? `<span class="ic"><span class="ms" style="color:var(--alert-t)">picture_as_pdf</span></span><div class="grow"><div class="n">${p.sku.toLowerCase()}-brochure.pdf</div><div class="s">2.1 MB · staff can share it on WhatsApp from the app</div></div><button class="btn btn-ghost btn-sm" onclick="Admin.toast('Download started','download')"><span class="ms">download</span>Download</button>`
+    : `<span class="ic"><span class="ms">description</span></span><div class="grow"><div class="n">No brochure</div><div class="s">Optional PDF, up to 10 MB</div></div>`;
+
+  // phone preview
+  const th = x => `<span class="thumb" style="background:${DEMO.catInfo[x.cat].bg}"><span class="ms" style="font-size:20px">${DEMO.catInfo[x.cat].icon}</span></span>`;
+  $("#phone").innerHTML = `<div class="bar"><span class="ms">arrow_back</span>Add product</div>
+    <div style="margin:0 14px 10px;padding:8px 12px;border-radius:12px;background:#fff;font-size:12px;color:#7a807b;display:flex;gap:6px;align-items:center"><span class="ms" style="font-size:16px">search</span>Search products</div>
+    ${DEMO.products.filter(x => x.active).slice(0, 6).map(x => `<div class="item ${x.id === p.id ? "on" : ""}">${th(x)}<div style="flex:1"><b>${x.name}</b><div style="color:#7a807b;font-size:11px">${x.sku} · ${x.cat}</div></div>${x.id === p.id ? `<span class="ms" style="color:#2f7a4d">check_circle</span>` : ""}</div>`).join("")}`;
+
+  // visits
+  charts.bars($("#vBars"), { data: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map((l, i) => ({ l, v: Math.round(p.visits * [0.4, 0.55, 0.7, 0.8, 1, 0.35][i]) })), height: 150, barWidth: 26, cap: true, fmt: v => v + " visits" });
+  $("#vRows").innerHTML = DEMO.visits.filter(v => v.deal).slice(0, 6).map((v, i) => { const e = emp(v.emp), c = cust(v.cust); return `<tr class="clickable" onclick="location.href='visit-view.html?id=${v.id}'"><td>#${v.id}<div class="faint" style="font-size:11.5px">${v.time}</div></td><td>${e.name}</td><td>${c.name}</td><td class="r">${1 + (i % 3)}</td><td class="r">${fmt.inr(Math.round(p.mrp * (1 + (i % 3)) * .92))}</td></tr>`; }).join("");
+
+  // website groups (Step 16)
+  $("#webGroups").innerHTML = [["Basic", "Tagline, long description, New badge", 1], ["Hero stats", "Power, range, top speed, selling points", 0], ["Colours", "Name, swatch, images per colour", p.colours.length ? 1 : 0], ["Feature highlights", "Usually 6 cards", 0], ["Riding modes", "Eco / Sport / Hyper", 0], ["Battery options", "Chemistry, warranty, price", 0], ["Story sections", "Feature cards, care, BMS", 0], ["SEO", "Meta title, description, OG image", 0]]
+    .map(([t, s, ok]) => `<div class="file-row"><span class="ic"><span class="ms" style="color:${ok ? "var(--moving-t)" : "var(--text-3)"}">${ok ? "check_circle" : "radio_button_unchecked"}</span></span><div class="grow"><div class="n">${t}</div><div class="s">${s}</div></div></div>`).join("");
+
+  $("#hist").innerHTML = [[p.updated, `${p.by} edited specs and photos`], ["20 Nov 2026", "Arjun Mehra hid it in the app, then showed it again"], ["03 Oct 2026", `Imported from products.xlsx (row ${p.id + 1})`]]
+    .map(([t, s]) => `<div class="tl-item"><div class="tl-time">${t}</div><div class="tl-title">${s}</div></div>`).join("");
+
+  // side
+  $("#activeCtl").innerHTML = can("product.u") ? `<label class="switch"><input type="checkbox" id="act" ${p.active ? "checked" : ""}><i></i></label>` : (p.active ? `<span class="badge success">On</span>` : `<span class="badge neutral">Off</span>`);
+  $("#act") && ($("#act").onchange = e => toast(e.target.checked ? "Shown in the app" : "Hidden in the app", e.target.checked ? "visibility" : "visibility_off"));
+  $("#sortNo").textContent = p.sort;
+  $("#sV").textContent = p.visits; $("#sQ").textContent = p.qty;
+  $("#sD").textContent = fmt.inr(p.deal); $("#sP").textContent = fmt.inr(p.paid);
+  const checks = [["Photos", p.imgs > 0], ["Short description", !!p.short], ["Specs", p.specs > 0], ["Brochure (scooters)", p.brochure || p.cat !== "Scooters"], ["Category", true]];
+  $("#pct").textContent = Math.round(checks.filter(c => c[1]).length / checks.length * 100) + "%";
+  $("#checks").innerHTML = checks.map(([t, ok]) => `<div><span class="ms fill" style="color:${ok ? "var(--moving-t)" : "var(--warn)"}">${ok ? "check_circle" : "error"}</span>${t}</div>`).join("");
+  $("#meta").innerHTML = [["Product ID", "#" + p.id], ["Created", "03 Oct 2026"], ["Last edit", `${p.updated} · ${p.by}`], ["Slug (website)", p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")]].map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("");
+
+  // actions
+  $("#dupBtn") && ($("#dupBtn").onclick = () => modal({ title: `Duplicate ${p.name}?`, body: "Makes a hidden copy with the same specs and category. Photos are copied too. Change the name and SKU before showing it in the app.", ok: "Duplicate", onOk: () => { toast("Copy created (hidden)", "content_copy"); setTimeout(() => location.href = "product-form.html?id=" + p.id + "&copy=1", 700); } }));
+  $("#delBtn") && ($("#delBtn").onclick = () => modal({ title: `Delete ${p.name}?`, danger: true, ok: p.visits ? "Archive" : "Delete",
+    body: p.visits ? `It is on <b>${p.visits} visit reports</b>, so it will be <b>archived</b>: hidden from the app and website, old reports keep the name. You can restore it from the Archived filter.` : "Never used in a visit. It will be deleted for good, with photos and brochure.",
+    onOk: () => { toast(p.visits ? "Archived" : "Deleted", "delete"); setTimeout(() => location.href = "products.html", 700); } }));
+</script>
+</body>
+</html>

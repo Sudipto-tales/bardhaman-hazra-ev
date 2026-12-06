@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alerts · Tracker Admin</title>
+<meta name="theme-color" content="#2f7a4d">
+<script>document.documentElement.dataset.theme = localStorage.getItem("tracker-theme") || "light";</script>
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body data-title="Alerts" data-crumb="Monitoring">
+<main class="content">
+
+  <div class="page-head">
+    <div class="lead">Raised by the server from uploads, heartbeats and time checks (cron). Most resolve themselves when the problem stops.</div>
+    <div class="actions"><div class="chips" data-single id="chips">
+      <button class="chip on" data-v="open">Open <span class="n">5</span></button>
+      <button class="chip" data-v="resolved">Resolved <span class="n">4</span></button>
+      <button class="chip" data-v="all">All</button>
+    </div></div>
+  </div>
+
+  <div class="grid grid-4" style="margin-bottom:18px">
+    <div class="card lilac"><div class="row" style="justify-content:space-between"><span class="stat-label">High</span><span class="badge alert"><span class="ms">error</span>Act now</span></div><div class="stat-value lg mt-2" data-count="2">2</div><div class="stat-cap">Fake GPS, GPS off</div></div>
+    <div class="card mint"><div class="row" style="justify-content:space-between"><span class="stat-label">Medium</span><span class="badge warn"><span class="ms">warning</span>Watch</span></div><div class="stat-value lg mt-2" data-count="2">2</div><div class="stat-cap">No contact, low battery</div></div>
+    <div class="card sage"><div class="row" style="justify-content:space-between"><span class="stat-label">Low</span><span class="badge info"><span class="ms">info</span>FYI</span></div><div class="stat-value lg mt-2" data-count="1">1</div><div class="stat-cap">Visit far from store</div></div>
+    <div class="card"><div class="stat-label">Alerts this week</div><div id="spark" class="mt-1"></div><div class="stat-cap">31 total · ↓ 18% vs last week</div></div>
+  </div>
+
+  <div class="card" style="padding:12px" id="list"></div>
+
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/admin.js"></script>
+<script>
+  const { ui, animate, toast, $, $$ } = Admin;
+  const sevOrder = { High: 0, Medium: 1, Low: 2 };
+  let mode = "open";
+  Admin.charts.spark($("#spark"), [6, 4, 7, 3, 5, 4, 2], { height: 56, fmt: v => v + " alerts" });
+
+  function render() {
+    const rows = DEMO.alerts.filter(a => mode === "all" || (mode === "open") === a.open).sort((a, b) => (b.open - a.open) || sevOrder[a.sev] - sevOrder[b.sev]);
+    $("#list").innerHTML = rows.map(a => {
+      const t = DEMO.alertTypes[a.type], e = emp(a.emp), k = t[2];
+      return `<div class="lrow plain" data-id="${a.id}" style="padding:14px 10px">
+        <span class="icon-circle" style="background:var(--${k}-c);color:var(--${k === "alert" ? "alert-t" : k});border:0"><span class="ms fill">${t[1]}</span></span>
+        <div style="min-width:0"><div class="t">${t[0]}</div><div class="s">${e.name} · ${e.area} · ${a.at}</div></div>
+        <div class="end">
+          <span class="badge ${k}">${a.sev}</span>
+          ${a.open ? `<span class="faint hide-sm" style="font-size:12px">${a.ago}</span>
+            <a class="btn btn-ghost btn-sm" href="employee-view.html?id=${e.id}">View</a>
+            <button class="btn btn-ink btn-sm" data-resolve="${a.id}" ${Admin.can("alert.u") ? "" : "hidden"}><span class="ms">done</span>Resolve</button>`
+          : `<span class="badge success"><span class="ms">check_circle</span>Resolved</span>`}
+        </div></div>`;
+    }).join("") || `<div class="empty"><span class="ms">notifications_off</span>No alerts here. All quiet.</div>`;
+    animate($$("#list .lrow"), { opacity: [0, 1], y: [12, 0] }, { stagger: .04, duration: .35 });
+  }
+  $("#chips").addEventListener("chipchange", e => { mode = e.detail; render(); });
+  $("#list").addEventListener("click", ev => {
+    const b = ev.target.closest("[data-resolve]"); if (!b) return;
+    const row = b.closest(".lrow"), a = DEMO.alerts.find(x => x.id === +b.dataset.resolve);
+    animate(row, { opacity: [1, 0], x: [0, 60], height: [row.offsetHeight + "px", "0px"] }, { duration: .4 }).then(() => { a.open = false; render(); toast("Alert resolved"); });
+  });
+  render();
+</script>
+</body>
+</html>

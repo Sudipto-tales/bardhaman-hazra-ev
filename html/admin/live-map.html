@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live map · Tracker Admin</title>
+<meta name="theme-color" content="#2f7a4d">
+<script>document.documentElement.dataset.theme = localStorage.getItem("tracker-theme") || "light";</script>
+<link rel="stylesheet" href="assets/admin.css">
+<style>
+  .side { display: flex; flex-direction: column; gap: 14px; max-height: calc(100vh - var(--topbar-h) - 150px); min-height: 560px; }
+  .side .card { padding: 16px; }
+  .side-list { flex: 1; overflow-y: auto; padding: 6px; }
+  .emp-row { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 16px; cursor: pointer; transition: background-color .2s; }
+  .emp-row:hover { background: var(--surface-2); }
+  .emp-row.sel { background: var(--g-mint); }
+  .emp-row .t { font-weight: 600; font-size: 13.5px; }
+  .emp-row .s { font-size: 12px; color: var(--text-3); }
+  .emp-row .age { margin-left: auto; font-size: 11.5px; color: var(--text-3); text-align: right; white-space: nowrap; }
+  .detail { display: none; }
+  .detail.show { display: block; }
+  .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+  .mini-stats > div { background: var(--surface-2); border-radius: 12px; padding: 10px; }
+  .mini-stats b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
+  .mini-stats span { font-size: 11.5px; color: var(--text-3); }
+  .map-shell.dragging .map-canvas { transition: none; cursor: grabbing; }
+  .route-layer path, .route-layer circle { opacity: 0; }
+</style>
+</head>
+<body data-title="Live map" data-crumb="Overview">
+<main class="content">
+
+  <div class="page-head">
+    <div class="lead">Last known position of every employee. Ages show how fresh each point is.</div>
+    <div class="actions">
+      <span class="updated"><span class="live-dot"></span>Updated <b id="updAt">--:--</b> · polls every 30 s</span>
+      <button class="btn btn-ghost" id="refresh"><span class="ms">refresh</span>Refresh</button>
+    </div>
+  </div>
+
+  <div class="grid grid-side">
+    <div class="map-shell" id="mapShell">
+      <div class="map-canvas" id="canvas">
+        <svg class="base" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" id="base"></svg>
+        <div id="markers" style="position:absolute;inset:0"></div>
+      </div>
+      <div class="map-chips"><div class="chips" data-single id="chips"></div></div>
+      <div class="map-ctrl">
+        <button class="icon-btn" id="zin" aria-label="Zoom in"><span class="ms">add</span></button>
+        <button class="icon-btn" id="zout" aria-label="Zoom out"><span class="ms">remove</span></button>
+        <button class="icon-btn" id="zfit" aria-label="Fit all"><span class="ms">fit_screen</span></button>
+      </div>
+      <div class="map-legend">
+        <span><i></i>Moving</span>
+        <span><i style="border-color:var(--stopped)"></i>Stopped</span>
+        <span><i style="border-style:dashed;border-color:var(--offline)"></i>Offline</span>
+        <span><i style="border-color:var(--alert)"></i>Alert</span>
+        <span><i style="border-width:2px;border-color:var(--offduty);opacity:.6"></i>Off duty</span>
+        <span><svg width="26" height="6"><line x1="1" y1="3" x2="25" y2="3" stroke="var(--offline)" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/></svg>No data</span>
+      </div>
+      <div class="map-note">Demo map (static drawing)</div>
+    </div>
+
+    <div class="side">
+      <div class="card detail" id="detail"></div>
+      <div class="card pad-0" style="flex:1;display:flex;flex-direction:column;min-height:0">
+        <div style="padding:14px 14px 6px">
+          <label class="search" style="width:100%;background:var(--surface-2);border-color:transparent;height:38px"><span class="ms">search</span><input id="q" type="search" placeholder="Find an employee" aria-label="Find an employee"></label>
+        </div>
+        <div class="side-list" id="list" aria-label="Employees (list view of the map)"></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/admin.js"></script>
+<script>
+  const { ui, fmt, animate, $, $$ } = Admin;
+  const E = DEMO.employees;
+  const order = { alert: 0, offline: 1, stopped: 2, moving: 3, offduty: 4 };
+  let filter = "all", selected = null, q = "";
+
+  /* ---------- draw the static base map ---------- */
+  (function drawBase() {
+    let s = `<rect class="m-land" width="1000" height="640"/>`;
+    // blocks
+    let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    for (let x = 0; x < 1000; x += 62) for (let y = 0; y < 640; y += 54) {
+      if (rnd() < .82) s += `<rect class="m-block" x="${x + 6}" y="${y + 6}" width="${50 - rnd() * 14}" height="${42 - rnd() * 12}" rx="6"/>`;
+    }
+    // parks
+    [[120, 380, 110, 70], [560, 120, 90, 80], [760, 470, 130, 64], [330, 520, 80, 60], [430, 260, 70, 50]].forEach(([x, y, w, h]) => s += `<rect class="m-park" x="${x}" y="${y}" width="${w}" height="${h}" rx="16"/>`);
+    // river
+    s += `<path class="m-water" d="M-20,250 C120,220 220,300 340,280 C470,258 520,190 640,200 C760,210 820,300 1020,270 L1020,300 C820,330 760,240 640,232 C520,222 480,290 340,312 C220,332 120,252 -20,282 Z"/>`;
+    // roads: grid
+    for (let x = 0; x <= 1000; x += 124) s += `<path class="m-road-edge" stroke-width="9" d="M${x},0 L${x + 40},640"/><path class="m-road" stroke-width="6" d="M${x},0 L${x + 40},640"/>`;
+    for (let y = 30; y <= 640; y += 108) s += `<path class="m-road-edge" stroke-width="9" d="M0,${y} L1000,${y - 30}"/><path class="m-road" stroke-width="6" d="M0,${y} L1000,${y - 30}"/>`;
+    // major roads
+    const major = ["M-10,590 C200,520 300,420 500,400 C700,380 820,300 1010,120", "M80,-10 C150,200 260,330 300,650", "M520,-10 C540,180 600,420 680,650", "M-10,120 C300,140 600,90 1010,60"];
+    major.forEach(d => s += `<path class="m-road-edge" stroke-width="16" d="${d}"/><path class="m-road major" stroke-width="12" d="${d}"/>`);
+    // labels
+    const seen = new Set();
+    E.forEach(e => { if (seen.has(e.area)) return; seen.add(e.area); s += `<text class="m-label" x="${e.x * 10 + 30}" y="${e.y * 6.4 - 30}">${e.area}</text>`; });
+    s += `<g class="route-layer" id="routeLayer"></g>`;
+    $("#base").innerHTML = s;
+  })();
+
+  /* ---------- markers ---------- */
+  function markerHTML(e) {
+    return `<div class="marker ${e.status}" data-id="${e.id}" style="left:${e.x}%;top:${e.y}%;opacity:0" role="button" tabindex="0" aria-label="${e.name}, ${ui.statusText(e)}">
+      <span class="pulse"></span>
+      ${e.status === "moving" ? `<span class="head" style="transform:rotate(${e.heading}deg)"></span>` : ""}
+      <div class="ring">${ui.av(e)}</div>
+      ${e.status === "alert" ? '<span class="bang">!</span>' : ""}
+      <span class="lbl">${e.name.split(" ")[0]}</span>
+    </div>`;
+  }
+  $("#markers").innerHTML = E.map(markerHTML).join("");
+  $$(".marker").forEach(m => {
+    m.addEventListener("click", ev => { ev.stopPropagation(); select(+m.dataset.id); });
+    m.addEventListener("keydown", ev => { if (ev.key === "Enter") select(+m.dataset.id); });
+  });
+
+  /* ---------- chips ---------- */
+  const cnt = s => E.filter(e => e.status === s).length;
+  $("#chips").innerHTML = [["all", "All", E.length], ["moving", "Moving", cnt("moving")], ["stopped", "Stopped", cnt("stopped")], ["offline", "Offline", cnt("offline")], ["alert", "Alert", cnt("alert")]]
+    .map(([v, l, n]) => `<button class="chip ${v === "all" ? "on" : ""}" data-v="${v}">${l} <span class="n">${n}</span></button>`).join("");
+  $("#chips").addEventListener("chipchange", e => { filter = e.detail; apply(); });
+  $("#q").addEventListener("input", e => { q = e.target.value.toLowerCase(); renderList(); });
+
+  function visible(e) { return filter === "all" || e.status === filter; }
+  function apply() {
+    $$(".marker").forEach(m => {
+      const e = E.find(x => x.id === +m.dataset.id), show = visible(e);
+      if (show && m.style.display === "none") { m.style.display = ""; animate(m, { scale: [0, 1], opacity: [0, 1] }, { spring: true, stiffness: 400, damping: 20 }); }
+      else if (!show && m.style.display !== "none") animate(m, { scale: [1, 0], opacity: [1, 0] }, { duration: .2 }).then(() => (m.style.display = "none"));
+    });
+    renderList(true);
+  }
+
+  function age(e) { return e.status === "offduty" ? "—" : e.seen === 0 ? "now" : `${e.seen} min ago`; }
+  function renderList(anim) {
+    const rows = E.filter(visible).filter(e => !q || e.name.toLowerCase().includes(q) || e.area.toLowerCase().includes(q))
+      .sort((a, b) => order[a.status] - order[b.status]);
+    $("#list").innerHTML = rows.map(e => `
+      <div class="emp-row ${selected === e.id ? "sel" : ""}" data-id="${e.id}" tabindex="0">
+        ${ui.av(e)}
+        <div style="min-width:0"><div class="t">${e.name}</div><div class="s">${ui.badge(e.status, ui.statusText(e))}</div></div>
+        <div class="age">${age(e)}<br><span style="font-size:11px">${e.area}</span></div>
+      </div>`).join("") || `<div class="empty"><span class="ms">person_off</span>No one matches.</div>`;
+    $$(".emp-row").forEach(r => r.onclick = () => select(+r.dataset.id));
+    if (anim) animate($$(".emp-row"), { opacity: [0, 1], x: [10, 0] }, { stagger: .03, duration: .3 });
+  }
+
+  /* ---------- selection: detail card + today's route ---------- */
+  function routeFor(e) {
+    // fake path ending at the employee's position (map units 1000x640)
+    const ex = e.x * 10, ey = e.y * 6.4, pts = [];
+    let x = ex - 260 + (e.id % 3) * 60, y = ey + 140 - (e.id % 4) * 50;
+    for (let i = 0; i < 7; i++) { pts.push([x, y]); x += (ex - x) / (7 - i) + Math.sin(i + e.id) * 26; y += (ey - y) / (7 - i) + Math.cos(i * 1.3) * 22; }
+    pts.push([ex, ey]);
+    return pts;
+  }
+  function select(id) {
+    selected = id;
+    const e = E.find(x => x.id === id);
+    $$(".marker").forEach(m => m.classList.toggle("sel", +m.dataset.id === id));
+    renderList();
+    const d = $("#detail");
+    d.innerHTML = `
+      <div class="row">${ui.av(e, "lg")}
+        <div><div style="font-family:var(--font-head);font-weight:700;font-size:16px">${e.name}</div><div class="faint" style="font-size:12px">${e.code} · ${e.phone}</div></div>
+        <button class="more-btn" style="margin-left:auto" id="closeDet" aria-label="Close"><span class="ms">close</span></button>
+      </div>
+      <div class="mt-2">${ui.status(e)}</div>
+      <div class="faint mt-1" style="font-size:12px">Last point ${age(e)} · ${e.area}${e.status === "offline" ? " · shown at last known place" : ""}</div>
+      <div class="mini-stats">
+        <div><b>${e.km}</b><span>km today</span></div>
+        <div><b>${e.visits}</b><span>visits</span></div>
+        <div><b>${e.battery}%</b><span>battery</span></div>
+      </div>
+      <div class="row">
+        <a class="btn btn-ink btn-sm" href="employee-view.html?id=${e.id}"><span class="ms">timeline</span>Day timeline</a>
+        <a class="btn btn-ghost btn-sm" href="tel:${e.phone.replace(/\s/g, "")}"><span class="ms">call</span>Call</a>
+      </div>`;
+    if (!d.classList.contains("show")) { d.classList.add("show"); animate(d, { opacity: [0, 1], y: [-12, 0], scale: [.97, 1] }, { spring: true, stiffness: 320, damping: 26 }); }
+    else animate($$("#detail > *"), { opacity: [0, 1], y: [6, 0] }, { stagger: .03, duration: .3 });
+    $("#closeDet").onclick = () => { selected = null; d.classList.remove("show"); $("#routeLayer").innerHTML = ""; $$(".marker").forEach(m => m.classList.remove("sel")); renderList(); };
+
+    // route: solid, with a dashed "no data" gap between points 3 and 5
+    if (e.status === "offduty") { $("#routeLayer").innerHTML = ""; return; }
+    const p = routeFor(e), L = a => a.map((q, i) => (i ? "L" : "M") + q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" ");
+    $("#routeLayer").innerHTML = `
+      <path class="route" d="${L(p.slice(0, 4))}"/>
+      <path class="route gap" d="${L(p.slice(3, 6))}"/>
+      <path class="route" d="${L(p.slice(5))}"/>
+      <circle class="stop-dot" r="7" cx="${p[2][0]}" cy="${p[2][1]}"/>
+      <circle class="visit-dot" r="7" cx="${p[6][0]}" cy="${p[6][1]}"/>`;
+    $$("#routeLayer path").forEach((path, i) => {
+      const len = path.getTotalLength();
+      path.style.opacity = 1;
+      if (!path.classList.contains("gap")) {
+        path.style.strokeDasharray = len;
+        path.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 700, delay: i * 500, easing: "ease-out", fill: "both" });
+      } else path.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 500, fill: "both" });
+    });
+    $$("#routeLayer circle").forEach((c, i) => { c.style.transformBox = "fill-box"; c.style.transformOrigin = "center"; c.animate([{ opacity: 0, transform: "scale(0)" }, { opacity: 1, transform: "scale(1)" }], { duration: 400, delay: 800 + i * 600, easing: "cubic-bezier(.3,1.5,.5,1)", fill: "both" }); });
+  }
+
+  /* ---------- zoom / pan ---------- */
+  const view = { s: 1, x: 0, y: 0 };
+  const canvas = $("#canvas"), shell = $("#mapShell");
+  const setView = () => canvas.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.s})`;
+  $("#zin").onclick = () => { view.s = Math.min(2.4, view.s * 1.3); setView(); };
+  $("#zout").onclick = () => { view.s = Math.max(1, view.s / 1.3); if (view.s === 1) view.x = view.y = 0; setView(); };
+  $("#zfit").onclick = () => { view.s = 1; view.x = view.y = 0; setView(); };
+  let drag = null;
+  canvas.addEventListener("pointerdown", e => { if (e.target.closest(".marker")) return; drag = { x: e.clientX - view.x, y: e.clientY - view.y }; shell.classList.add("dragging"); canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointermove", e => { if (!drag) return; view.x = e.clientX - drag.x; view.y = e.clientY - drag.y; setView(); });
+  canvas.addEventListener("pointerup", () => { drag = null; shell.classList.remove("dragging"); });
+
+  /* ---------- polling simulation: moving markers glide + pulse once ---------- */
+  function poll() {
+    $("#updAt").textContent = fmt.time();
+    E.filter(e => e.status === "moving").forEach(e => {
+      const rad = (e.heading - 90) * Math.PI / 180;
+      e.x = Math.max(4, Math.min(96, e.x + Math.cos(rad) * 1.4));
+      e.y = Math.max(6, Math.min(94, e.y + Math.sin(rad) * 1.8));
+      e.km = +(e.km + 0.3).toFixed(1);
+      const m = $(`.marker[data-id="${e.id}"]`);
+      if (!m) return;
+      animate(m, { left: e.x + "%", top: e.y + "%" }, { duration: 1.6, ease: [.4, 0, .2, 1] });
+      animate($(".pulse", m), { opacity: [.9, 0], scale: [1, 1.9] }, { duration: 1.1, delay: 1.4 });
+    });
+    if (selected) { const e = E.find(x => x.id === selected); if (e.status === "moving") select(selected); }
+  }
+  $("#refresh").onclick = () => { poll(); Admin.toast("Positions refreshed", "sync"); };
+  setInterval(poll, 8000); // demo: faster than the real 30 s
+
+  $("#updAt").textContent = fmt.time();
+  renderList();
+  document.addEventListener("admin:ready", () => {
+    animate($$(".marker"), { scale: [0, 1], opacity: [0, 1] }, { spring: true, stiffness: 380, damping: 18, stagger: .05, delay: .3 });
+    const first = E.find(e => e.status === "alert");
+    setTimeout(() => select(first.id), 900);
+  });
+</script>
+</body>
+</html>

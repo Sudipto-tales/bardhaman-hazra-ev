@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Products · Tracker Admin</title>
+<meta name="theme-color" content="#2f7a4d">
+<script>document.documentElement.dataset.theme = localStorage.getItem("tracker-theme") || "light";</script>
+<link rel="stylesheet" href="assets/admin.css">
+<style>
+  .thumb { width: 52px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: #fff; flex: none; }
+  .thumb .ms { font-size: 22px; }
+  .seg { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+  .seg button { border: 0; background: none; width: 36px; height: 32px; border-radius: 999px; display: grid; place-items: center; color: var(--text-2); cursor: pointer; }
+  .seg button.on { background: var(--ink); color: var(--on-ink); }
+  .row-acts { display: inline-flex; gap: 2px; }
+  .row-acts .btn { width: 34px; height: 34px; padding: 0; justify-content: center; background: transparent; }
+  .row-acts .btn:hover { background: var(--surface-2); }
+  .grid-host { padding: 4px 18px 18px; }
+  .fill-dots { display: inline-flex; gap: 3px; }
+  .fill-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--surface-3); }
+  .fill-dots i.on { background: var(--brand); }
+</style>
+</head>
+<body data-title="Products" data-crumb="Sales">
+<main class="content" data-tabs-scope>
+  <div class="page-head">
+    <div class="lead">The product list the app uses in visit reports. Website fields come with Step 16. Hidden products stay in old reports.</div>
+    <div class="actions">
+      <div class="tabs"><button class="tab on" data-tab="p">Products</button><button class="tab" data-tab="c">Categories</button></div>
+      <button class="btn btn-ghost" data-perm="product.e" onclick="Admin.toast('products-2026-12-06.xlsx downloaded','download')"><span class="ms">download</span>Export</button>
+      <a class="btn btn-ghost" data-perm="product.c" href="products-import.html"><span class="ms">upload_file</span>Bulk upload</a>
+      <a class="btn btn-ink" data-perm="product.c" href="product-form.html"><span class="ms">add</span>New product</a>
+    </div>
+  </div>
+
+  <div data-panel="p">
+    <div class="stat-strip" style="margin-bottom:18px">
+      <div class="card mint"><div class="stat-label">Products</div><div class="stat-value" data-count="8">8</div><div class="stat-cap">4 categories</div></div>
+      <div class="card"><div class="stat-label">Shown in the app</div><div class="stat-value" data-count="7">7</div><div class="stat-cap">1 hidden</div></div>
+      <div class="card lilac"><div class="stat-label">Missing photos or specs</div><div class="stat-value" data-count="3">3</div><div class="stat-cap">Field staff can't show these well</div></div>
+      <div class="card"><div class="stat-label">Used in visits this month</div><div class="stat-value" data-count="244">244</div><div class="stat-cap">deal lines</div></div>
+    </div>
+    <div id="tbl"></div>
+  </div>
+
+  <div data-panel="c" hidden>
+    <div class="row" style="justify-content:flex-end;margin-bottom:14px" data-perm="product.c"><button class="btn btn-ink" id="newCat"><span class="ms">add</span>New category</button></div>
+    <div class="grid grid-4" id="cats"></div>
+  </div>
+</main>
+
+<div class="bulkbar" id="bulk" role="toolbar" aria-label="Selected products">
+  <span><b id="selN">0</b> selected</span>
+  <button class="btn btn-sm" data-b="on" data-perm="product.u"><span class="ms">visibility</span>Show in app</button>
+  <button class="btn btn-sm" data-b="off" data-perm="product.u"><span class="ms">visibility_off</span>Hide</button>
+  <button class="btn btn-sm" data-b="cat" data-perm="product.u"><span class="ms">category</span>Category</button>
+  <button class="btn btn-sm" data-b="exp" data-perm="product.e"><span class="ms">download</span>Export</button>
+  <button class="btn btn-sm del" data-b="del" data-perm="product.d"><span class="ms">delete</span>Delete</button>
+  <button class="btn btn-sm btn-icon" data-b="clear" aria-label="Clear selection"><span class="ms">close</span></button>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/admin.js"></script>
+<script>
+  const { table, fmt, drawer, closeDrawer, toast, modal, animate, can, $, $$ } = Admin;
+  const CI = DEMO.catInfo;
+  const rows = DEMO.products.map(p => ({ ...p, archived: false }));
+  const canSel = can("product.u|product.d|product.e");
+  const sel = new Set();
+  let view = "table";
+
+  const thumb = p => `<span class="thumb" style="background:${CI[p.cat].bg}"><span class="ms">${CI[p.cat].icon}</span></span>`;
+  const completeness = p => { const parts = [p.imgs > 0, p.specs > 0, p.brochure || p.cat !== "Scooters", !!p.short]; return `<span class="fill-dots" title="${parts.filter(Boolean).length} of 4: photos, specs, brochure, description">${parts.map(x => `<i class="${x ? "on" : ""}"></i>`).join("")}</span>`; };
+  const status = p => p.archived ? `<span class="badge neutral"><span class="ms">inventory</span>Archived</span>`
+    : can("product.u") ? `<label class="switch" onclick="event.stopPropagation()" title="Show in the app"><input type="checkbox" ${p.active ? "checked" : ""} data-act="${p.id}"><i></i></label>`
+    : p.active ? `<span class="badge success"><span class="ms">visibility</span>In app</span>` : `<span class="badge neutral"><span class="ms">visibility_off</span>Hidden</span>`;
+
+  const cols = [
+    ...(canSel ? [{ label: `<input type="checkbox" class="check" id="selAll" aria-label="Select all on this page">`, render: p => `<input type="checkbox" class="check" data-sel="${p.id}" ${sel.has(p.id) ? "checked" : ""} aria-label="Select ${p.name}">` }] : []),
+    { label: "Product", sort: p => p.name, render: p => `<div class="cell-user">${thumb(p)}<div><div class="n">${p.name}</div><div class="s">${p.sku} · ${p.short}</div></div></div>` },
+    { label: "Category", key: "cat", sort: true },
+    { label: "Starting price <span class='tag web'>web</span>", align: "r", sort: p => p.mrp, render: p => fmt.inr(p.mrp) },
+    { label: "Details", render: completeness },
+    { label: "Visits", align: "r", key: "visits", sort: true },
+    { label: "In app", align: "c", render: status },
+    { label: "Updated", sort: p => p.id, render: p => `<div style="font-size:13px">${p.updated}</div><div class="faint" style="font-size:11.5px">${p.by}</div>` },
+    { label: "", align: "r", render: p => `<span class="row-acts">
+        <a class="btn" href="product-view.html?id=${p.id}" title="View" aria-label="View"><span class="ms">visibility</span></a>
+        ${can("product.u") ? `<a class="btn" href="product-form.html?id=${p.id}" title="Edit" aria-label="Edit"><span class="ms">edit</span></a>` : ""}
+        ${can("product.d") ? `<button class="btn" data-del="${p.id}" title="Delete" aria-label="Delete"><span class="ms" style="color:var(--alert-t)">delete</span></button>` : ""}</span>` },
+  ];
+
+  const T = table($("#tbl"), {
+    rows,
+    searchText: p => p.name + p.sku + p.short,
+    searchPlaceholder: "Search name, SKU…",
+    filters: [
+      { label: "Category", options: DEMO.categories.map(c => [c, c]), test: (p, v) => p.cat === v },
+      { label: "Status", options: [["on", "In app"], ["off", "Hidden"], ["arch", "Archived"]], test: (p, v) => v === "arch" ? p.archived : !p.archived && (v === "on") === p.active },
+      { label: "Missing", options: [["img", "No photos"], ["spec", "No specs"]], test: (p, v) => v === "img" ? !p.imgs : !p.specs },
+    ],
+    toolbarRight: `<div class="seg" role="group" aria-label="View"><button class="on" data-view="table" aria-label="Table view"><span class="ms">table_rows</span></button><button data-view="grid" aria-label="Grid view"><span class="ms">grid_view</span></button></div>`,
+    onRow: p => location.href = "product-view.html?id=" + p.id,
+    columns: cols,
+  });
+
+  // grid view shares the table's search / filters
+  const host = $("#tbl");
+  const gridHost = document.createElement("div");
+  gridHost.className = "grid-host"; gridHost.hidden = true;
+  $(".toolbar", host).after(gridHost);
+  function renderGrid(list) {
+    gridHost.innerHTML = list.length ? `<div class="prod-grid">${list.map(p => `
+      <div class="card flat prod-card hover ${sel.has(p.id) ? "sel" : ""}" data-go="${p.id}">
+        ${canSel ? `<input type="checkbox" class="check" data-sel="${p.id}" ${sel.has(p.id) ? "checked" : ""} aria-label="Select ${p.name}">` : ""}
+        <div class="pimg" style="background:${CI[p.cat].bg}"><span class="ms">${CI[p.cat].icon}</span>${p.imgs ? `<span class="badge neutral" style="position:absolute;right:8px;bottom:8px"><span class="ms">photo_library</span>${p.imgs}</span>` : `<span class="badge warn" style="position:absolute;right:8px;bottom:8px"><span class="ms">hide_image</span>No photos</span>`}</div>
+        <div><div class="t">${p.name}</div><div class="s">${p.sku} · ${p.cat}</div></div>
+        <div class="row" style="justify-content:space-between">${p.colours.length ? `<span class="row" style="gap:4px">${p.colours.map(c => `<span class="swatch" style="background:${c};width:18px;height:18px"></span>`).join("")}</span>` : `<span class="faint" style="font-size:12px">No colours</span>`}${p.archived ? `<span class="badge neutral">Archived</span>` : p.active ? `<span class="badge success"><span class="ms">visibility</span>In app</span>` : `<span class="badge neutral"><span class="ms">visibility_off</span>Hidden</span>`}</div>
+      </div>`).join("")}</div>` : `<div class="empty"><span class="ms">search_off</span>Nothing matches these filters.</div>`;
+    if (view === "grid") animate($$(".prod-card", gridHost), { opacity: [0, 1], y: [14, 0], scale: [.97, 1] }, { stagger: .04, spring: true, stiffness: 260, damping: 24 });
+  }
+  host.addEventListener("rendered", e => {
+    renderGrid(e.detail);
+    $$("tbody tr", host).forEach(tr => { const c = $("[data-sel]", tr); tr.classList.toggle("sel", !!(c && c.checked)); });
+    const all = $("#selAll"), boxes = $$("tbody [data-sel]", host);
+    if (all) all.checked = boxes.length > 0 && boxes.every(b => b.checked);
+  });
+  T.render(false);
+  $$(".seg button", host).forEach(b => b.onclick = () => {
+    view = b.dataset.view;
+    $$(".seg button", host).forEach(x => x.classList.toggle("on", x === b));
+    gridHost.hidden = view !== "grid";
+    $(".table-wrap", host).hidden = $(".table-foot", host).hidden = view === "grid";
+    T.render(true);
+  });
+  gridHost.addEventListener("click", e => {
+    const c = e.target.closest(".prod-card");
+    if (c && !e.target.closest("input")) location.href = "product-view.html?id=" + c.dataset.go;
+  });
+
+  // selection + bulk bar
+  const bar = $("#bulk");
+  function syncBar() {
+    $("#selN").textContent = sel.size;
+    const show = sel.size > 0, was = bar.classList.contains("show");
+    bar.classList.toggle("show", show);
+    if (show && !was) animate(bar, { opacity: [0, 1], y: [30, 0] }, { spring: true, stiffness: 380, damping: 26 });
+    $$("[data-sel]").forEach(b => { b.checked = sel.has(+b.dataset.sel); const tr = b.closest("tr, .prod-card"); tr && tr.classList.toggle("sel", b.checked); });
+  }
+  document.addEventListener("change", e => {
+    const b = e.target;
+    if (b.matches("[data-sel]")) { b.checked ? sel.add(+b.dataset.sel) : sel.delete(+b.dataset.sel); syncBar(); const all = $("#selAll"); if (all) all.checked = $$("tbody [data-sel]", host).every(x => x.checked); }
+    if (b.id === "selAll") { $$("tbody [data-sel]", host).forEach(x => b.checked ? sel.add(+x.dataset.sel) : sel.delete(+x.dataset.sel)); syncBar(); }
+    if (b.matches("[data-act]")) { const p = rows.find(r => r.id === +b.dataset.act); p.active = b.checked; toast(b.checked ? `${p.name} is shown in the app` : `${p.name} is hidden in the app`, b.checked ? "visibility" : "visibility_off"); }
+  });
+
+  // delete = archive when the product is on visit reports (history stays correct)
+  function askDelete(list) {
+    const used = list.filter(p => p.visits > 0), unused = list.filter(p => !p.visits);
+    const one = list.length === 1 ? list[0] : null;
+    modal({
+      title: one ? `Delete ${one.name}?` : `Delete ${list.length} products?`,
+      danger: true,
+      ok: used.length && !unused.length ? "Archive" : "Delete",
+      body: (used.length ? `<p>${one ? `It is on <b>${one.visits} visit reports</b>` : `<b>${used.length}</b> of them are on visit reports`}, so ${one ? "it" : "they"} will be <b>archived</b>, not erased: hidden from the app and website, old reports keep the name. You can restore from <i>Status: Archived</i>.</p>` : "") +
+        (unused.length ? `<p class="mt-1">${unused.length === list.length ? "Never used in a visit, so it is deleted for good" : `${unused.length} never used → deleted for good`}, with photos and brochure.</p>` : ""),
+      onOk: () => {
+        used.forEach(p => { p.archived = true; p.active = false; });
+        unused.forEach(p => rows.splice(rows.indexOf(p), 1));
+        list.forEach(p => sel.delete(p.id));
+        syncBar(); T.render(true);
+        toast(used.length ? `${used.length} archived${unused.length ? `, ${unused.length} deleted` : ""}` : `${unused.length} deleted`, "delete");
+      },
+    });
+  }
+  host.addEventListener("click", e => {
+    const d = e.target.closest("[data-del]");
+    if (d) { e.stopPropagation(); askDelete([rows.find(r => r.id === +d.dataset.del)]); }
+  });
+  $$("[data-b]", bar).forEach(b => b.onclick = () => {
+    const list = rows.filter(r => sel.has(r.id));
+    const k = b.dataset.b;
+    if (k === "clear") { sel.clear(); syncBar(); return; }
+    if (k === "del") return askDelete(list);
+    if (k === "exp") return toast(`${list.length} products exported`, "download");
+    if (k === "cat") return modal({ title: `Move ${list.length} products`, body: `<div class="field mt-2"><label>New category</label><select class="select" id="mvCat">${DEMO.categories.map(c => `<option>${c}</option>`).join("")}</select></div>`, ok: "Move", onOk: () => { const v = $("#mvCat").value; list.forEach(p => p.cat = v); T.render(true); toast(`Moved to ${v}`); } });
+    list.forEach(p => { if (!p.archived) p.active = k === "on"; });
+    T.render(true); toast(k === "on" ? `${list.length} shown in the app` : `${list.length} hidden in the app`, k === "on" ? "visibility" : "visibility_off");
+  });
+
+  // categories
+  function renderCats() {
+    $("#cats").innerHTML = DEMO.categories.map((c, i) => {
+      const n = rows.filter(p => p.cat === c).length;
+      return `<div class="card ${["mint", "lilac", "sage", "lilac-r"][i % 4]} hover">
+        <div class="row" style="justify-content:space-between"><span class="icon-circle" style="border:0;background:${CI[c].bg};color:#fff"><span class="ms">${CI[c].icon}</span></span>
+          <span class="row-acts">${can("product.u") ? `<button class="btn" data-ecat="${c}" aria-label="Edit"><span class="ms">edit</span></button>` : ""}${can("product.d") ? `<button class="btn" data-dcat="${c}" data-n="${n}" aria-label="Delete"><span class="ms">delete</span></button>` : ""}</span></div>
+        <div class="stat-label mt-3">${c}</div><div class="stat-value">${n}<span class="unit">products</span></div>
+        <div class="stat-cap">/${CI[c].slug} · shown in app</div></div>`;
+    }).join("");
+  }
+  renderCats();
+  function catForm(name) {
+    drawer({ title: name ? "Edit category" : "New category", body: `<div class="form-grid">
+      <div class="field full"><label>Name</label><input class="input" value="${name || ""}" placeholder="e.g. Scooters"></div>
+      <div class="field"><label>Slug</label><input class="input" value="${name ? CI[name].slug : ""}" placeholder="auto from name"><span class="hint">Used in website links (Step 16)</span></div>
+      <div class="field"><label>Sort order</label><input class="input" inputmode="numeric" value="1"></div>
+      <div class="field"><label>Icon</label><select class="select"><option>electric_scooter</option><option>battery_charging_full</option><option>electrical_services</option><option>sports_motorsports</option></select></div>
+      <div class="field"><label>Shown in the app</label><label class="switch"><input type="checkbox" checked><i></i></label></div></div>`,
+      foot: `<button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-ink" id="saveCat">${name ? "Save" : "Create"}</button>` });
+    $("#saveCat").onclick = () => { closeDrawer(); toast(name ? "Category saved" : "Category created"); };
+  }
+  $("#newCat") && ($("#newCat").onclick = () => catForm());
+  $("#cats").addEventListener("click", e => {
+    const ed = e.target.closest("[data-ecat]"), dl = e.target.closest("[data-dcat]");
+    if (ed) catForm(ed.dataset.ecat);
+    if (dl) +dl.dataset.n
+      ? modal({ title: `Can't delete ${dl.dataset.dcat} yet`, body: `It still has <b>${dl.dataset.n} products</b>. Move them to another category first (select them in the list → <b>Category</b>), or hide the category instead.`, ok: "Show its products", onOk: () => $(".tab[data-tab=p]").click() })
+      : modal({ title: `Delete ${dl.dataset.dcat}?`, danger: true, ok: "Delete", body: "It has no products.", onOk: () => toast("Category deleted", "delete") });
+  });
+</script>
+</body>
+</html>

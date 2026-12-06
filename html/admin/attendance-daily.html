@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily attendance · Tracker Admin</title>
+<meta name="theme-color" content="#2f7a4d">
+<script>document.documentElement.dataset.theme = localStorage.getItem("tracker-theme") || "light";</script>
+<link rel="stylesheet" href="assets/admin.css">
+<style>
+  .selfie { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; color: #fff; border: 0; }
+  .selfie .ms { font-size: 18px; }
+</style>
+</head>
+<body data-title="Daily attendance" data-crumb="Attendance">
+<main class="content">
+
+  <div class="page-head">
+    <div class="lead">Who checked in today, when, and from where. Duty 09:00 – 18:00; late after 09:15.</div>
+    <div class="actions">
+      <button class="btn btn-ghost btn-icon" aria-label="Previous day"><span class="ms">chevron_left</span></button>
+      <input type="date" class="input" value="2026-12-06" aria-label="Day">
+      <button class="btn btn-ghost btn-icon" aria-label="Next day"><span class="ms">chevron_right</span></button>
+    </div>
+  </div>
+
+  <div class="stat-strip">
+    <div class="stat-mini"><span class="ac P">P</span><div><div class="v" data-count="8">8</div><div class="l">Present on time</div></div></div>
+    <div class="stat-mini"><span class="ac LT">LT</span><div><div class="v" data-count="3">3</div><div class="l">Late</div></div></div>
+    <div class="stat-mini"><span class="ac L">L</span><div><div class="v" data-count="1">1</div><div class="l">On leave</div></div></div>
+    <div class="stat-mini"><span class="ac A">A</span><div><div class="v" data-count="0">0</div><div class="l">Absent</div></div></div>
+    <div class="stat-mini"><span class="ac AC">AC</span><div><div class="v">—</div><div class="l">Auto check-out (midnight)</div></div></div>
+  </div>
+
+  <div id="tbl"></div>
+
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/admin.js"></script>
+<script>
+  const { ui, table, drawer, $ } = Admin;
+  const rows = DEMO.employees.map(e => ({
+    e,
+    code: e.leave ? "L" : e.late ? "LT" : "P",
+    in: e.check, out: e.status === "offduty" ? "—" : "On duty",
+    breaks: e.leave ? "—" : ["1 · 32 min", "1 · 45 min", "2 · 50 min", "—"][e.id % 4],
+    hours: e.leave ? "—" : (4 + (e.id % 3) * 0.4).toFixed(1) + " h so far",
+  }));
+  const label = { P: "Present", LT: "Late", L: "Leave", A: "Absent", H: "Half day", AC: "Auto check-out" };
+  table($("#tbl"), {
+    rows,
+    searchText: r => r.e.name,
+    filters: [{ label: "Mark", options: Object.entries(label), test: (r, v) => r.code === v }],
+    toolbarRight: `<a class="btn btn-ghost btn-sm" href="attendance-sheet.html"><span class="ms">calendar_month</span>Monthly sheet</a>`,
+    columns: [
+      { label: "Employee", sort: r => r.e.name, render: r => ui.user(r.e, r.e.code) },
+      { label: "Mark", sort: r => r.code, render: r => `<div class="row" style="gap:8px"><span class="ac ${r.code}">${r.code}</span><span class="muted">${label[r.code]}</span></div>` },
+      { label: "Check-in", sort: r => r.in, render: r => r.in === "—" ? "—" : `<b class="tnum">${r.in}</b>` },
+      { label: "Selfie", render: r => r.in === "—" ? "—" : `<button class="selfie" style="background:${r.e.color}" data-selfie="${r.e.id}" aria-label="View selfie"><span class="ms">face</span></button>` },
+      { label: "Check-in place", render: r => r.in === "—" ? "—" : `<span class="faint">${r.e.area} office</span>` },
+      { label: "Breaks", key: "breaks" },
+      { label: "Check-out", render: r => r.out === "On duty" ? `<span class="badge moving"><span class="ms">work</span>On duty</span>` : r.out },
+      { label: "Worked", align: "r", key: "hours" },
+    ],
+  });
+  document.addEventListener("click", ev => {
+    const b = ev.target.closest("[data-selfie]"); if (!b) return;
+    const e = emp(+b.dataset.selfie);
+    drawer({
+      title: "Check-in selfie", sub: `${e.name} · ${e.check} · Sat 6 Dec`,
+      body: `<div class="photo" style="aspect-ratio:3/4;background:linear-gradient(160deg,${e.color},#121614)"><span class="ms" style="font-size:80px">face</span><small>Taken in app camera · ${e.check}</small></div>
+        <div class="kv mt-3"><div><span>Location</span><b>${e.area} office · ±12 m</b></div><div><span>Phone time vs server</span><b>+3 s (ok)</b></div><div><span>Mark</span><b>${e.late ? "Late" : "Present"}</b></div></div>`,
+    });
+  });
+</script>
+</body>
+</html>

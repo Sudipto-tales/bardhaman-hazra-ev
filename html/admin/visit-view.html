@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visit report · Tracker Admin</title>
+<meta name="theme-color" content="#2f7a4d">
+<script>document.documentElement.dataset.theme = localStorage.getItem("tracker-theme") || "light";</script>
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body data-title="Visit report" data-crumb="Sales / Visit reports" data-nav="visits.html">
+<main class="content">
+
+  <div class="page-head">
+    <div id="headInfo"></div>
+    <div class="actions">
+      <a class="btn btn-ghost" href="visits.html"><span class="ms">arrow_back</span>All visits</a>
+      <button class="btn btn-ink" onclick="window.print()"><span class="ms">print</span>Print</button>
+    </div>
+  </div>
+
+  <div class="steps" style="margin-bottom:18px">
+    <div><span class="n">1</span><div><b>Store</b><div class="faint" style="font-size:12px">Who was visited</div></div></div>
+    <div><span class="n">2</span><div><b>Deal</b><div class="faint" style="font-size:12px">Outcome, products, payment</div></div></div>
+    <div><span class="n">3</span><div><b>Proof</b><div class="faint" style="font-size:12px">Photos, notes, rating</div></div></div>
+  </div>
+
+  <div class="grid grid-side">
+    <div class="stack">
+      <div class="card" id="deal"></div>
+      <div class="card" id="proof"></div>
+    </div>
+    <div class="stack">
+      <div class="card sage" id="store"></div>
+      <div class="card" id="where"></div>
+    </div>
+  </div>
+
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/admin.js"></script>
+<script>
+  const { ui, fmt, $ } = Admin;
+  const id = +(new URLSearchParams(location.search).get("id") || 2041);
+  const v = DEMO.visits.find(x => x.id === id) || DEMO.visits[0];
+  const e = emp(v.emp), c = cust(v.cust);
+  document.body.dataset.title = "Visit #" + v.id;
+
+  $("#headInfo").innerHTML = `<div class="row wrap">${ui.outcome(v.outcome)}<span class="muted">${v.time} · by <b>${e.name}</b></span>${v.far ? `<span class="badge info"><span class="ms">wrong_location</span>Sent 240 m from the store</span>` : ""}</div>`;
+
+  $("#store").innerHTML = `
+    <div class="card-head"><span class="icon-circle dark"><span class="ms">storefront</span></span><div><div class="title">${c.name}</div><div class="sub">${c.area}, ${c.city}</div></div></div>
+    <div class="kv"><div><span>Owner</span><b>${c.owner}</b></div><div><span>Phone</span><b>${c.phone}</b></div><div><span>Contact person</span><b>${c.owner.split(" ")[0]} (owner)</b></div><div><span>Visits so far</span><b>${c.visits}</b></div></div>
+    <a class="btn btn-ghost btn-block mt-2" href="customers.html">Open customer</a>`;
+
+  const items = v.deal ? [[DEMO.products[4], 1, 29000], [DEMO.products[6], 2, 14500]].map(([p, q, a]) => ({ p, q, a: Math.round(a * v.deal / 43500) })) : [];
+  $("#deal").innerHTML = `
+    <div class="card-head"><div><div class="title">Deal</div><div class="sub">Amounts typed by the employee (no price list shown in the app)</div></div><div class="right">${ui.outcome(v.outcome)}</div></div>
+    ${items.length ? `<div class="table-wrap"><table class="tbl"><thead><tr><th>Product</th><th class="r">Qty</th><th class="r">Deal amount</th></tr></thead><tbody>
+      ${items.map(i => `<tr><td><b>${i.p.name}</b><div class="faint" style="font-size:12px">${i.p.sku}</div></td><td class="r">${i.q}</td><td class="r">${fmt.inr(i.a)}</td></tr>`).join("")}
+      </tbody><tfoot><tr><td>Total</td><td></td><td class="r">${fmt.inr(v.deal)}</td></tr></tfoot></table></div>
+      <div class="grid grid-3 mt-3">
+        <div class="kv"><div><span>Paid</span><b>${fmt.inr(v.paid)}</b></div></div>
+        <div class="kv"><div><span>Pending</span><b style="color:var(--warn)">${fmt.inr(v.deal - v.paid)}</b></div></div>
+        <div class="kv"><div><span>Mode</span><b>${v.mode}</b></div></div>
+      </div>
+      <div class="mt-3"><div class="row" style="justify-content:space-between;font-size:12px" class="muted"><span>Paid ${Math.round(v.paid / v.deal * 100)}%</span><span class="faint">of deal value</span></div><div class="progress mt-1"><i style="width:${Math.round(v.paid / v.deal * 100)}%"></i></div></div>`
+    : `<div class="empty"><span class="ms">remove_shopping_cart</span>No products on this visit.</div>`}`;
+
+  const shades = ["#2f7a4d", "#5b4fb0", "#3a7d7a"];
+  $("#proof").innerHTML = `
+    <div class="card-head"><div><div class="title">Proof</div><div class="sub">Camera photos only (no gallery)</div></div><div class="right">${ui.stars(v.rating)}</div></div>
+    <div class="photos">${Array.from({ length: v.photos }, (_, i) => `<div class="photo" style="background:linear-gradient(150deg,${shades[i % 3]},#121614)"><span class="ms">${["storefront", "receipt_long", "inventory_2"][i % 3]}</span><small>${["Shop front", "Order slip", "Stock"][i % 3]}</small></div>`).join("")}</div>
+    <div class="mt-3"><div class="stat-label">Notes</div><p style="margin:4px 0 0">${v.outcome === "order" ? "Owner wants delivery by Tuesday. Pays balance on delivery." : v.outcome === "follow" ? "Interested in solar combo. Call back next week." : v.outcome === "closed" ? "Shutter down, neighbour says closed for a wedding." : "Already has a supplier."}</p></div>`;
+
+  $("#where").innerHTML = `
+    <div class="card-head"><div><div class="title">Where & when</div><div class="sub">GPS + time at form open and at submit</div></div></div>
+    <div class="timeline">
+      <div class="tl-item moving"><span class="tl-ic"><span class="ms">edit_note</span></span><div class="tl-time">${v.time.split(", ")[1] || ""} −12 min</div><div class="tl-title">Form opened</div><div class="tl-sub">18 m from the store · ±9 m</div></div>
+      <div class="tl-item ${v.far ? "alert" : "visit"}"><span class="tl-ic"><span class="ms">send</span></span><div class="tl-time">${v.time.split(", ")[1] || ""}</div><div class="tl-title">Submitted</div><div class="tl-sub">${v.far ? "240 m from the store — flagged" : "22 m from the store"}</div></div>
+      <div class="tl-item"><span class="tl-ic"><span class="ms">cloud_done</span></span><div class="tl-time">+2 min</div><div class="tl-title">Received by server</div><div class="tl-sub">Uploaded from the offline queue</div></div>
+    </div>`;
+</script>
+</body>
+</html>

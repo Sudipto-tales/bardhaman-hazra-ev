@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attendance sheet · Tracker Admin</title>
+<meta name="theme-color" content="#2f7a4d">
+<script>document.documentElement.dataset.theme = localStorage.getItem("tracker-theme") || "light";</script>
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body data-title="Monthly attendance sheet" data-crumb="Attendance / Reports">
+<main class="content">
+
+  <div class="page-head no-print">
+    <div class="lead">Same rules as the Daily page. Days before joining or after leaving are blank, not absent.</div>
+    <div class="actions">
+      <select class="select pillish" aria-label="Month"><option selected>November 2026</option><option>December 2026</option></select>
+      <button class="btn btn-ghost"><span class="ms">download</span>Excel</button>
+      <button class="btn btn-ink" onclick="window.print()"><span class="ms">print</span>Print / Save as PDF</button>
+    </div>
+  </div>
+
+  <div class="card no-print" style="padding:14px 18px">
+    <div class="row wrap" style="gap:16px;font-size:12.5px">
+      <span class="row" style="gap:6px"><span class="ac P">P</span>Present</span>
+      <span class="row" style="gap:6px"><span class="ac LT">LT</span>Late</span>
+      <span class="row" style="gap:6px"><span class="ac H">H</span>Half day</span>
+      <span class="row" style="gap:6px"><span class="ac AC">AC</span>Auto check-out</span>
+      <span class="row" style="gap:6px"><span class="ac A">A</span>Absent</span>
+      <span class="row" style="gap:6px"><span class="ac O">O</span>Off / holiday</span>
+      <span class="row" style="gap:6px"><span class="ac L">L</span>Leave</span>
+    </div>
+  </div>
+
+  <div class="card table-card">
+    <div class="print-head" style="padding:0 0 8px"><b style="font-size:14px">Attendance sheet — November 2026</b> · Tracker · printed <span id="pdate"></span></div>
+    <div class="table-wrap"><table class="sheet" id="sheet"></table></div>
+  </div>
+
+  <div class="sign-row"><div>Prepared by (HR)</div><div>Checked by (Manager)</div><div>Approved by</div></div>
+
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/admin.js"></script>
+<script>
+  const { $ } = Admin;
+  $("#pdate").textContent = new Date().toLocaleDateString("en-GB");
+  // November 2026: 30 days, Nov 1 = Sunday
+  const N = 30, dow = d => (d - 1) % 7; // 0 = Sun
+  const W = ["S", "M", "T", "W", "T", "F", "S"];
+  const holiday = new Set([11]); // Diwali
+  let head = `<thead><tr><th class="name">Employee</th>` + Array.from({ length: N }, (_, i) => `<th class="${dow(i + 1) === 0 ? "wk" : ""}">${i + 1}<br>${W[dow(i + 1)]}</th>`).join("") +
+    ["P", "LT", "H", "A", "O", "L", "Hrs"].map(t => `<th class="tot">${t}</th>`).join("") + `</tr></thead>`;
+  let body = "<tbody>";
+  DEMO.employees.forEach((e, ei) => {
+    const tot = { P: 0, LT: 0, H: 0, A: 0, O: 0, L: 0 };
+    let cells = "";
+    for (let d = 1; d <= N; d++) {
+      let c;
+      if (ei === 10 && d < 9) { cells += "<td></td>"; continue; } // joined later
+      if (dow(d) === 0 || holiday.has(d)) c = "O";
+      else if (ei === 8 && (d === 17 || d === 18)) c = "L";
+      else if ((d * 7 + ei * 3) % 23 === 0) c = "A";
+      else if ((d + ei) % 9 === 0) c = "LT";
+      else if ((d * ei) % 29 === 5) c = "H";
+      else if (d === 20 && ei === 4) c = "AC";
+      else c = "P";
+      if (tot[c] !== undefined) tot[c]++; else tot.P++;
+      cells += `<td><span class="ac ${c}">${c}</span></td>`;
+    }
+    const hrs = ((tot.P + tot.LT) * 8.6 + tot.H * 4.2).toFixed(0);
+    body += `<tr><td class="name">${e.name}<div class="faint" style="font-weight:500;font-size:11px">${e.code}</div></td>${cells}${["P", "LT", "H", "A", "O", "L"].map(k => `<td class="tot">${tot[k]}</td>`).join("")}<td class="tot">${hrs}</td></tr>`;
+  });
+  $("#sheet").innerHTML = head + body + "</tbody>";
+  document.addEventListener("admin:ready", () => {
+    Admin.animate(Admin.$$("#sheet tbody tr"), { opacity: [0, 1], y: [10, 0] }, { stagger: .04, duration: .35, delay: .2 });
+  });
+</script>
+</body>
+</html>

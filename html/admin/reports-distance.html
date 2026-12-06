@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distance & time · Tracker Admin</title>
+<meta name="theme-color" content="#2f7a4d">
+<script>document.documentElement.dataset.theme = localStorage.getItem("tracker-theme") || "light";</script>
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body data-title="Distance & time" data-crumb="Reports">
+<main class="content">
+
+  <div class="page-head">
+    <div class="lead">One row per employee per day, from the nightly summary. Week and month = the date filter.</div>
+    <div class="actions">
+      <input type="date" class="input" value="2026-11-30" aria-label="From"><span class="faint">to</span><input type="date" class="input" value="2026-12-06" aria-label="To">
+      <label class="row" style="gap:8px;font-size:13px;font-weight:600"><label class="switch"><input type="checkbox" id="grp"><i></i></label>Group by employee</label>
+    </div>
+  </div>
+
+  <div class="grid grid-3" style="margin-bottom:18px">
+    <div class="card mint"><div class="stat-label">Team distance</div><div class="stat-value lg"><span data-count="2543" data-inr>2,543</span><span class="unit">km</span></div><div class="stat-cap">7 days · ↑ 4.1%</div></div>
+    <div class="card lilac"><div class="stat-label">Moving vs stopped</div><div class="row mt-2" style="gap:14px"><div id="mvDonut"></div><div class="legend"><span><i></i>Moving <b>42%</b></span><span><i class="l2"></i>Stopped 58%</span></div></div></div>
+    <div class="card"><div class="card-head" style="margin-bottom:0"><div><div class="title">Km per day</div></div></div><div id="kmBars"></div></div>
+  </div>
+
+  <div id="tbl"></div>
+
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/admin.js"></script>
+<script>
+  const { ui, table, charts, $ } = Admin;
+  charts.donut($("#mvDonut"), 42, { size: 70, stroke: 12 });
+  charts.bars($("#kmBars"), { data: DEMO.kmWeek, height: 120, barWidth: 22, fmt: v => v + " km" });
+
+  const days = ["06 Dec", "05 Dec", "04 Dec", "03 Dec", "02 Dec"];
+  const rows = [];
+  days.forEach((d, di) => DEMO.employees.filter(e => e.km).forEach(e => {
+    const km = +(e.km * (0.8 + ((e.id * 7 + di * 3) % 5) / 10)).toFixed(1);
+    rows.push({ d, e, km, mv: 150 + ((e.id * 13 + di * 7) % 90), st: 210 + ((e.id * 11 + di * 5) % 80), stops: 6 + ((e.id + di) % 6), longest: 25 + ((e.id * 3 + di) % 40), top: 38 + ((e.id * 5 + di * 2) % 25), first: "09:0" + (e.id % 9), last: "18:" + String(10 + e.id * 3).padStart(2, "0"), fake: e.id === 11 && di === 0 ? 14 : 0 });
+  }));
+  const hm = m => Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0") + " m";
+  const cfg = {
+    rows, pageSize: 12,
+    searchText: r => r.e.name,
+    filters: [{ label: "Employee", options: DEMO.employees.filter(e => e.km).map(e => [e.id, e.name]), test: (r, v) => r.e.id === +v }],
+    toolbarRight: `<button class="btn btn-ink btn-sm" onclick="Admin.toast('distance-time.xlsx downloading','download')"><span class="ms">download</span>Excel</button>`,
+    footer: r => `<tr><td colspan="2">Total · ${r.length} days</td><td class="r">${r.reduce((a, x) => a + x.km, 0).toFixed(1)} km</td><td class="r">${hm(r.reduce((a, x) => a + x.mv, 0))}</td><td class="r">${hm(r.reduce((a, x) => a + x.st, 0))}</td><td class="r">${r.reduce((a, x) => a + x.stops, 0)}</td><td colspan="5"></td></tr>`,
+    columns: [
+      { label: "Date", key: "d" },
+      { label: "Employee", sort: r => r.e.name, render: r => ui.user(r.e) },
+      { label: "Distance", align: "r", sort: r => r.km, render: r => `<b>${r.km.toFixed(1)}</b> km` },
+      { label: "Moving", align: "r", sort: r => r.mv, render: r => hm(r.mv) },
+      { label: "Stopped", align: "r", sort: r => r.st, render: r => hm(r.st) },
+      { label: "Stops", align: "r", key: "stops", sort: true },
+      { label: "Longest stop", align: "r", render: r => r.longest + " min" },
+      { label: "Top speed", align: "r", render: r => r.top + " km/h" },
+      { label: "First", render: r => r.first },
+      { label: "Last", render: r => r.last },
+      { label: "Fake GPS pts", align: "r", render: r => r.fake ? `<span class="badge alert"><span class="ms">wrong_location</span>${r.fake}</span>` : "0" },
+    ],
+  };
+  const t = table($("#tbl"), cfg);
+  $("#grp").onchange = e => { cfg.groupBy = e.target.checked ? r => r.e.name : null; t.state.sort = e.target.checked ? 1 : null; t.render(true); };
+</script>
+</body>
+</html>

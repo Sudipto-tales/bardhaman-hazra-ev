@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales by product · Tracker Admin</title>
+<meta name="theme-color" content="#2f7a4d">
+<script>document.documentElement.dataset.theme = localStorage.getItem("tracker-theme") || "light";</script>
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body data-title="Sales by product" data-crumb="Reports">
+<main class="content">
+
+  <div class="page-head">
+    <div class="lead">Per product: visits, quantity, deal total, paid and pending — from visit reports.</div>
+    <div class="actions">
+      <select class="select pillish" aria-label="Period"><option>This month</option><option>Last month</option><option>This week</option></select>
+      <button class="btn btn-ink" onclick="Admin.toast('product-sales.xlsx downloading','download')"><span class="ms">download</span>Excel</button>
+    </div>
+  </div>
+
+  <div class="grid grid-2" style="margin-bottom:18px">
+    <div class="card">
+      <div class="card-head"><div><div class="title">Deal value by product</div><div class="sub">₹ lakh, this month</div></div><div class="right"><span class="stat-value" style="font-size:24px" id="tot"></span></div></div>
+      <div id="bars"></div>
+    </div>
+    <div class="card sage">
+      <div class="card-head"><div><div class="title">Top sellers</div><div class="sub">By quantity</div></div></div>
+      <div class="rows" id="top"></div>
+    </div>
+  </div>
+
+  <div id="tbl"></div>
+
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/admin.js"></script>
+<script>
+  const { table, charts, fmt, $ } = Admin;
+  const P = DEMO.products;
+  const sum = (r, k) => r.reduce((a, p) => a + p[k], 0);
+  $("#tot").textContent = fmt.inr(sum(P, "deal"), true);
+  charts.bars($("#bars"), { data: P.map(p => ({ l: p.sku.split("-")[1], v: +(p.deal / 100000).toFixed(2) })), height: 200, barWidth: 30, cap: true, fmt: v => "₹" + v + " L" });
+  const maxQ = Math.max(...P.map(p => p.qty));
+  $("#top").innerHTML = P.slice().sort((a, b) => b.qty - a.qty).slice(0, 4).map(p => `
+    <div class="lrow" style="background:rgba(255,255,255,.55)"><div style="flex:1"><div class="row" style="justify-content:space-between"><span class="t">${p.name}</span><b class="tnum">${p.qty}</b></div><div class="progress thin mt-1"><i style="width:${p.qty / maxQ * 100}%"></i></div></div></div>`).join("");
+
+  table($("#tbl"), {
+    rows: P,
+    searchText: p => p.name + p.sku,
+    filters: [{ label: "Category", options: DEMO.categories.map(c => [c, c]), test: (p, v) => p.cat === v }],
+    defaultSort: 4, defaultDir: -1,
+    footer: r => `<tr><td colspan="2">Total</td><td class="r">${sum(r, "visits")}</td><td class="r">${sum(r, "qty")}</td><td class="r">${fmt.inr(sum(r, "deal"))}</td><td class="r">${fmt.inr(sum(r, "paid"))}</td><td class="r">${fmt.inr(sum(r, "deal") - sum(r, "paid"))}</td></tr>`,
+    columns: [
+      { label: "Product", sort: p => p.name, render: p => `<b>${p.name}</b><div class="faint" style="font-size:12px">${p.sku}</div>` },
+      { label: "Category", key: "cat", sort: true },
+      { label: "Visits", align: "r", key: "visits", sort: true },
+      { label: "Quantity", align: "r", key: "qty", sort: true },
+      { label: "Deal total", align: "r", sort: p => p.deal, render: p => fmt.inr(p.deal) },
+      { label: "Paid", align: "r", sort: p => p.paid, render: p => fmt.inr(p.paid) },
+      { label: "Pending", align: "r", sort: p => p.deal - p.paid, render: p => p.deal - p.paid ? `<b style="color:var(--warn)">${fmt.inr(p.deal - p.paid)}</b>` : "—" },
+    ],
+  });
+</script>
+</body>
+</html>

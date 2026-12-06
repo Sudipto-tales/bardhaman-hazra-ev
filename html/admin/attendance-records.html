@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attendance records · Tracker Admin</title>
+<meta name="theme-color" content="#2f7a4d">
+<script>document.documentElement.dataset.theme = localStorage.getItem("tracker-theme") || "light";</script>
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body data-title="All attendance records" data-crumb="Attendance">
+<main class="content">
+  <div class="page-head">
+    <div class="lead">Every check-in and check-out event. Auto check-outs happen at midnight IST.</div>
+    <div class="actions">
+      <input type="date" class="input" value="2026-12-01" aria-label="From"><span class="faint">to</span><input type="date" class="input" value="2026-12-06" aria-label="To">
+    </div>
+  </div>
+  <div id="tbl"></div>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/admin.js"></script>
+<script>
+  const { ui, table, $ } = Admin;
+  const days = ["Sat 6 Dec", "Fri 5 Dec", "Thu 4 Dec", "Wed 3 Dec", "Tue 2 Dec", "Mon 1 Dec"];
+  const rows = [];
+  days.forEach((d, di) => DEMO.employees.slice(0, 8).forEach(e => {
+    const late = (e.id + di) % 5 === 0, auto = di === 3 && e.id === 5;
+    const inT = late ? "09:" + (20 + e.id) : "08:" + (50 + (e.id % 9));
+    rows.push({ d, di, e, type: "Check-in", time: inT, src: "App · selfie", flag: late ? "late" : "" });
+    if (di > 0) rows.push({ d, di, e, type: "Check-out", time: auto ? "23:59" : "18:" + String(5 + e.id * 3).padStart(2, "0"), src: auto ? "System (midnight)" : "App", flag: auto ? "auto" : "" });
+  }));
+  table($("#tbl"), {
+    rows, pageSize: 14,
+    searchText: r => r.e.name + r.d,
+    filters: [
+      { label: "Employee", options: DEMO.employees.slice(0, 8).map(e => [e.id, e.name]), test: (r, v) => r.e.id === +v },
+      { label: "Type", options: [["Check-in", "Check-in"], ["Check-out", "Check-out"]], test: (r, v) => r.type === v },
+      { label: "Flag", options: [["late", "Late"], ["auto", "Auto check-out"]], test: (r, v) => r.flag === v },
+    ],
+    toolbarRight: `<button class="btn btn-ghost btn-sm"><span class="ms">download</span>Excel</button>`,
+    groupBy: r => r.d,
+    columns: [
+      { label: "Employee", render: r => ui.user(r.e, r.e.code) },
+      { label: "Event", render: r => r.type === "Check-in" ? `<span class="badge brand"><span class="ms">login</span>Check-in</span>` : `<span class="badge neutral"><span class="ms">logout</span>Check-out</span>` },
+      { label: "Time", render: r => `<b class="tnum">${r.time}</b>` },
+      { label: "Source", key: "src" },
+      { label: "Place", render: r => `<span class="faint">${r.e.area}</span>` },
+      { label: "Flag", render: r => r.flag === "late" ? `<span class="ac LT">LT</span>` : r.flag === "auto" ? `<span class="ac AC">AC</span>` : "" },
+    ],
+  });
+</script>
+</body>
+</html>

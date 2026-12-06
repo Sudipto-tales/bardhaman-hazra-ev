@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin plan · Tracker Admin</title>
+<meta name="theme-color" content="#2f7a4d">
+<script>document.documentElement.dataset.theme = localStorage.getItem("tracker-theme") || "light";</script>
+<link rel="stylesheet" href="assets/admin.css">
+<style>
+  .plan h3 { font-family: var(--font-head); font-size: 15px; margin: 18px 0 6px; }
+  .plan p { font-size: 13.5px; color: var(--text-2); line-height: 1.55; }
+  .plan .tbl td, .plan .tbl th { font-size: 13px; }
+  .role-tile .t { font-weight: 700; }
+  .role-tile ul { margin: 8px 0 0 16px; font-size: 12.5px; color: var(--text-2); display: flex; flex-direction: column; gap: 3px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .flow .p { padding: 6px 12px; border-radius: 999px; background: var(--surface-2); font-size: 12.5px; font-weight: 600; }
+  .flow .ms { color: var(--text-3); font-size: 18px; }
+  pre.code { background: var(--ink); color: var(--on-ink); border-radius: var(--r-md); padding: 14px; overflow: auto; font-size: 12px; line-height: 1.5; }
+  .decide li { margin-bottom: 6px; }
+</style>
+</head>
+<body data-title="Admin plan" data-crumb="Account / Demo">
+<main class="content plan">
+  <div class="page-head">
+    <div class="lead">Plan for: role-based views, products (create / edit / delete / bulk upload), app releases, settings, password reset and profile. Click any page link to see its demo.</div>
+    <div class="actions"><button class="btn btn-ghost" onclick="window.print()"><span class="ms">print</span>Print</button></div>
+  </div>
+
+  <div class="card lilac" id="decide">
+    <div class="card-head"><span class="icon-circle dark"><span class="ms">rule</span></span><div><div class="title">To confirm (changes to the docs)</div><div class="sub">These pages go beyond what Steps 03, 04, 07, 16 and 17 say today</div></div></div>
+    <ol class="plan-list decide">
+      <li><b>Settings in the database.</b> Tracking, attendance and alert values are in <span class="mono">config/*.php</span> and <span class="mono">.env</span> now. An editable Settings page needs a <span class="mono">settings</span> table (key → value) read over the config defaults. Mail password and API keys stay in <span class="mono">.env</span>.</li>
+      <li><b>App releases from the admin.</b> Step 17 §17.8 uploads the APK by <span class="mono">scp</span> and forces updates through the <span class="mono">MIN_APP_VERSION</span> variable plus a redeploy. The plan here: an <span class="mono">app_releases</span> table, upload by CI or by hand, and the minimum version stored as a setting (no redeploy).</li>
+      <li><b>Product bulk upload.</b> Step 16 §16.3 says CSV import is "likely not needed". The demo adds it for the v1 fields (name, SKU, category, short description, specs, photos, brochure).</li>
+      <li><b>Product delete.</b> Step 03 says products are never hard-deleted. Plan: <i>Delete</i> archives a product that is on any visit report; it erases it only when never used.</li>
+      <li><b>New permissions</b> <span class="mono">app_release</span> and <span class="mono">settings</span>, Super Admin only by default.</li>
+      <li><b>Demo catalogue</b> is now electric scooters, batteries, chargers and accessories, to match Step 16 (the demo had batteries / inverters before).</li>
+    </ol>
+  </div>
+
+  <!-- ROLES -->
+  <div class="card mt-3" id="roles">
+    <div class="card-head"><span class="icon-circle"><span class="ms">shield_person</span></span><div><div class="title">1. What each role sees</div><div class="sub">Same matrix the demo uses (<span class="mono">assets/admin.js → ROLES</span>). Based on Step 07 §7.8.</div></div></div>
+    <p>One panel for everyone. The menu only lists pages the role can open; other pages' addresses return 403. Buttons for actions a role can't do (New, Edit, Delete, Import, Export) are hidden, not greyed. The dashboard shows only the cards the role has data for. Try it: <b>user menu (top right) → View the panel as</b>.</p>
+    <div class="table-wrap mt-2"><table class="tbl plan-matrix"><thead id="mxH"></thead><tbody id="mxB"></tbody></table></div>
+    <div class="row wrap mt-2" style="gap:12px;font-size:12px"><span><span class="lv full plan-matrix" style="display:inline-flex;padding:2px 6px;border-radius:8px;background:var(--brand);color:#fff;font-weight:700">All</span> everything</span><span><span style="display:inline-flex;padding:2px 6px;border-radius:8px;background:var(--brand-soft);color:var(--brand-strong);font-weight:700;font-size:11px">V C E</span> view, create, edit, D delete, X export</span><span><span style="display:inline-flex;padding:2px 6px;border-radius:8px;background:var(--info-c);color:var(--info);font-weight:700;font-size:11px">V</span> view only</span></div>
+    <h3>Dashboard per role</h3>
+    <div class="grid grid-3" id="roleTiles"></div>
+  </div>
+
+  <!-- PRODUCTS -->
+  <div class="card mt-3" id="product">
+    <div class="card-head"><span class="icon-circle"><span class="ms">inventory_2</span></span><div><div class="title">2. Products</div><div class="sub">Pages: <a class="link" href="products.html">list</a> · <a class="link" href="product-view.html?id=1">detail</a> · <a class="link" href="product-form.html?id=1">edit</a> · <a class="link" href="product-form.html">create</a> · <a class="link" href="products-import.html">bulk upload</a></div></div></div>
+
+    <h3>List page</h3>
+    <ul class="plan-list">
+      <li><b>Columns:</b> photo + name + SKU + short description, category, starting price (website, Step 16), details complete (photos / specs / brochure / description dots), visits this month, shown in app (switch), last edit + who, row actions (view, edit, delete).</li>
+      <li><b>Filters:</b> search (name, SKU), category, status (in app / hidden / archived), missing (no photos / no specs). <b>Table or grid</b> view.</li>
+      <li><b>Bulk actions</b> (tick rows): show in app, hide, change category, export, delete.</li>
+      <li><b>Top buttons:</b> New product, Bulk upload, Export (.xlsx). Categories tab: count per category, add / edit, delete only when empty.</li>
+    </ul>
+
+    <h3>Detail page</h3>
+    <ul class="plan-list">
+      <li>Gallery (cover + angles), name, SKU, category, short description, colours, key facts.</li>
+      <li>Tabs: <b>Specs</b> (grouped), <b>Photos & brochure</b>, <b>In the app</b> (phone preview of the product picker), <b>Visits</b> (monthly chart + recent deal lines), <b>Website</b> (Step 16 checklist), <b>History</b>.</li>
+      <li>Side: shown-in-app switch, sort order, this month's visits / quantity / deal / collected, "Complete?" checklist, IDs and slug.</li>
+      <li>Actions: Edit, Duplicate (makes a hidden copy), Delete.</li>
+    </ul>
+
+    <h3>Form fields</h3>
+    <div class="table-wrap"><table class="tbl"><thead><tr><th>Field</th><th>Rules</th><th>Used by</th><th>When</th></tr></thead><tbody>
+      <tr><td><b>Name</b> *</td><td>max 120</td><td><span class="tag app">app</span> <span class="tag web">web</span></td><td>v1</td></tr>
+      <tr><td><b>SKU / model code</b> *</td><td>unique, upper case; key for bulk upload</td><td><span class="tag app">app</span></td><td>v1</td></tr>
+      <tr><td><b>Category</b> *</td><td>existing category</td><td><span class="tag app">app</span> <span class="tag web">web</span></td><td>v1</td></tr>
+      <tr><td>Short description</td><td>max 160</td><td><span class="tag app">app</span></td><td>v1</td></tr>
+      <tr><td>Photos</td><td>JPG/PNG/WebP ≤ 5 MB, max 10, saved as WebP, first = cover, drag to reorder</td><td><span class="tag app">app</span> <span class="tag web">web</span></td><td>v1</td></tr>
+      <tr><td>Specs</td><td>groups → label / value rows; app gets "Group · Label"</td><td><span class="tag app">app</span> <span class="tag web">web</span></td><td>v1 flat → grouped in 16</td></tr>
+      <tr><td>Brochure</td><td>PDF ≤ 10 MB</td><td><span class="tag app">app</span></td><td>v1</td></tr>
+      <tr><td>Shown in app, sort order</td><td>switch, number</td><td><span class="tag app">app</span></td><td>v1</td></tr>
+      <tr><td>Tagline, long description, vehicle type, starting price + show price, New badge, featured</td><td>price never sent to the app</td><td><span class="tag web">web</span></td><td>Step 16</td></tr>
+      <tr><td>Hero stats, colours, highlights, riding modes, battery options, story sections, media, calculator, related</td><td>repeaters (JSON)</td><td><span class="tag web">web</span></td><td>Step 16</td></tr>
+      <tr><td>SEO: meta title (60), description (160), OG image</td><td>live Google preview</td><td><span class="tag web">web</span></td><td>Step 16</td></tr>
+    </tbody></table></div>
+    <p class="mt-2">The website sections are already in the form (folded, marked <span class="tag web">Step 16</span>), so the form layout won't change later.</p>
+
+    <h3>Delete</h3>
+    <ul class="plan-list">
+      <li>On any visit report → <b>archive</b>: hidden from app + website, kept for reports, restore from the Archived filter.</li>
+      <li>Never used → <b>deleted</b> with its files, after a confirm.</li>
+      <li>Category: delete only when empty; otherwise "move its products first".</li>
+    </ul>
+
+    <h3>Bulk upload</h3>
+    <div class="flow"><span class="p">1 Upload .xlsx / .csv (+ photos ZIP)</span><span class="ms">chevron_right</span><span class="p">2 Match columns</span><span class="ms">chevron_right</span><span class="p">3 Check rows (new / update / error)</span><span class="ms">chevron_right</span><span class="p">4 Import in the background</span></div>
+    <ul class="plan-list mt-2">
+      <li>Template: <span class="mono">sku*, name*, category*, short_description, sort_order, show_in_app, spec: Group: Label …, photos, brochure</span>.</li>
+      <li>Modes: add + update (match on SKU), add only, update only. Option: new products start hidden.</li>
+      <li>Errors per cell: unknown category (with "did you mean"), duplicate SKU in the file, text too long, photo missing from ZIP. Error rows are skipped; download an error report.</li>
+      <li>Empty cell keeps the old value; <b>-</b> clears it. Import never deletes products.</li>
+      <li>Limits for shared hosting: 500 rows, ZIP ≤ 20 MB. Runs as a queued job via cron <span class="mono">schedule:run</span>; bell notification when done. Matching is remembered.</li>
+      <li>Library: <span class="mono">openspout/openspout</span> (streams .xlsx/.csv, low memory). Needs your OK (new dependency).</li>
+    </ul>
+  </div>
+
+  <!-- RELEASES -->
+  <div class="card mt-3" id="releases">
+    <div class="card-head"><span class="icon-circle"><span class="ms">system_update</span></span><div><div class="title">3. App releases</div><div class="sub">Page: <a class="link" href="app-releases.html">app-releases.html</a></div></div></div>
+    <div class="grid grid-2" style="align-items:start">
+      <div>
+        <h3>Automatic (GitHub Actions)</h3>
+        <div class="flow"><span class="p">push tag android-v1.4.3</span><span class="ms">chevron_right</span><span class="p">build + sign</span><span class="ms">chevron_right</span><span class="p">tests</span><span class="ms">chevron_right</span><span class="p">POST APK to admin</span><span class="ms">chevron_right</span><span class="p">Draft</span></div>
+        <p class="mt-2">Keystore and the upload token are GitHub secrets. "Publish automatically" is off by default so someone tests the draft on 1–2 phones first (Step 17's rule).</p>
+<pre class="code mt-2"># .github/workflows/android-release.yml (sketch)
+on: { push: { tags: ['android-v*'] } }
+jobs:
+  release:
+    steps:
+      - ./gradlew testDebugUnitTest assembleRelease
+      - curl -f -H "Authorization: Bearer $TRACKER_RELEASE_TOKEN" \
+          -F apk=@app/build/outputs/apk/release/app-release.apk \
+          -F notes="$(git tag -l --format='%(contents)' $TAG)" \
+          https://admin.example.com/releases/upload</pre>
+      </div>
+      <div>
+        <h3>Manual upload</h3>
+        <p>Drop <span class="mono">app-release.apk</span>. The server reads package, version name / code and the signing certificate from the APK and refuses it when the package is wrong, the version code isn't higher than the live one, or the key differs.</p>
+        <h3>Statuses</h3>
+        <div class="flow"><span class="p">Draft</span><span class="ms">chevron_right</span><span class="p">Live (only one)</span><span class="ms">chevron_right</span><span class="p">Archived</span></div>
+        <ul class="plan-list mt-2">
+          <li><b>Publish:</b> copies the APK to the fixed download link (<span class="mono">/storage/app/tracker.apk</span>), keeps the old one as <span class="mono">tracker-1.4.2.apk</span>, saves "what's new" for the update screen. Optional: force update now.</li>
+          <li><b>Force update:</b> minimum version code stored as a setting; API returns 426 below it (Step 04 logic, value from the DB instead of <span class="mono">.env</span>). Page shows which phones would be blocked.</li>
+          <li><b>Roll back:</b> Android won't install a lower version code, so rollback = rebuild the old code with a higher code (button starts the CI run).</li>
+          <li>Page also shows phones per version (from <span class="mono">X-App-Version</span> on each request) and a QR code for the link.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="card mt-3" id="settings">
+    <div class="card-head"><span class="icon-circle"><span class="ms">settings</span></span><div><div class="title">4. Settings</div><div class="sub">Page: <a class="link" href="settings.html">settings.html</a></div></div></div>
+    <div class="table-wrap"><table class="tbl"><thead><tr><th>Section</th><th>What</th><th>Today in</th><th>Sent to app</th></tr></thead><tbody>
+      <tr><td><b>General</b></td><td>Company name, logo, support phone, date format (time zone fixed: Asia/Kolkata)</td><td>new</td><td>support phone</td></tr>
+      <tr><td><b>Tracking</b></td><td>Intervals, min distance, accuracy filters, max speed, upload every, backlog days, stop radius / minutes</td><td><span class="mono">config/tracker.php</span></td><td>yes</td></tr>
+      <tr><td><b>Attendance</b></td><td>Office location + radius, block outside, reminders, late / early grace, half day</td><td><span class="mono">config/attendance.php</span> + env</td><td>yes</td></tr>
+      <tr><td><b>Alerts</b></td><td>Offline / no location / long stop / long break / not checked in / low battery, email critical + recipients</td><td><span class="mono">config/alerts.php</span></td><td>no</td></tr>
+      <tr><td><b>Data kept</b></td><td>GPS points 90 d, selfies 180 d, alerts 180 d, purge deactivated after 12 months; storage use</td><td>config</td><td>no</td></tr>
+      <tr><td><b>Privacy notice</b></td><td>Version + "publish new version" (phones ask for consent again)</td><td><span class="mono">PRIVACY_VERSION</span></td><td>yes</td></tr>
+      <tr><td><b>Email</b></td><td>From name / address, send test (server details stay in .env)</td><td>.env</td><td>no</td></tr>
+      <tr><td><b>Security</b></td><td>2FA required and temp-password change (locked on), inactivity sign-out, login attempts</td><td>code</td><td>no</td></tr>
+    </tbody></table></div>
+    <p class="mt-2">Changes show a save bar with the number of edits; app-bound changes say "phones get it within a few minutes". Every change is logged (who, old → new).</p>
+  </div>
+
+  <!-- ACCOUNT -->
+  <div class="card mt-3" id="account">
+    <div class="card-head"><span class="icon-circle"><span class="ms">account_circle</span></span><div><div class="title">5. Password reset and profile</div><div class="sub">Pages: <a class="link" href="password-reset.html">password-reset.html</a> · <a class="link" href="profile.html">profile.html</a></div></div></div>
+    <div class="grid grid-2" style="align-items:start">
+      <div>
+        <h3>Password reset (staff only)</h3>
+        <div class="flow"><span class="p">Email</span><span class="ms">chevron_right</span><span class="p">Check your email</span><span class="ms">chevron_right</span><span class="p">New password</span><span class="ms">chevron_right</span><span class="p">Done → sign in + 2FA</span></div>
+        <ul class="plan-list mt-2">
+          <li>Same answer whether the email exists or not; link works once, 60 minutes; max 3 emails an hour; resend after 60 s.</li>
+          <li>Rules: 10+ characters, number, upper + lower case, not a recent one. Strength meter. Other sessions signed out.</li>
+          <li>Expired-link screen. Field employees can't reset themselves: manager / HR sets a temporary password (Step 07).</li>
+          <li>Filament: built-in <span class="mono">->passwordReset()</span>, restyled.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>My profile (every staff role)</h3>
+        <ul class="plan-list">
+          <li>Details: photo, name, mobile, email (change needs confirming the new address).</li>
+          <li>Password change with the same rules; option to sign out other devices.</li>
+          <li>Two-step sign-in: always on; move to a new phone; recovery codes (show after password, make new).</li>
+          <li>Signed-in devices with sign out per device / all others.</li>
+          <li>Preferences: theme, start page (only pages the role can open), alert emails and bell sound (alert roles), rows per page.</li>
+          <li>My access: read-only view of the role's permissions.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/admin.js"></script>
+<script>
+  const { ROLES, MODULES, NAV, PAGE_PERM, $ } = Admin;
+  const L = { v: "V", c: "C", u: "E", d: "D", e: "X" };
+  const keys = Object.keys(ROLES);
+  $("#mxH").innerHTML = `<tr><th>Page / data</th>${keys.map(k => `<th class="c">${ROLES[k].name}</th>`).join("")}</tr>`;
+  $("#mxB").innerHTML = MODULES.map(([m, label]) => `<tr><td><b>${label}</b></td>${keys.map(k => {
+    const R = ROLES[k], p = R.all ? "vcude" : (R.p[m] || "");
+    const cls = !p ? "none" : p === "vcude" ? "full" : p === "v" ? "view" : "some";
+    return `<td class="c"><span class="lv ${cls}">${!p ? "—" : p === "vcude" ? "All" : p.split("").map(x => L[x]).join(" ")}</span></td>`;
+  }).join("")}</tr>`).join("");
+
+  const dash = {
+    super_admin: ["Everything on the dashboard", "System: app releases, settings"],
+    manager: ["On duty, live status + alerts, field team", "Attendance, late check-ins, distance", "Sales snapshot, order value, visits, collected"],
+    hr: ["On duty, attendance today, late check-ins", "Distance overview, next holiday", "Add an employee"],
+    sales_coordinator: ["Sales snapshot, order value", "Visits this week, collected today", "Most used products"],
+    website_editor: ["Products in the app + completeness", "Needs work (missing photos / specs)", "Quick actions: new product, bulk upload", "Most used products, recently edited"],
+  };
+  $("#roleTiles").innerHTML = keys.map((k, i) => {
+    const R = ROLES[k];
+    const menu = NAV.flatMap(g => g.items).filter(([h]) => !PAGE_PERM[h] || R.all || PAGE_PERM[h].split("|").some(s => { const [m, a] = s.split("."); return (R.p[m] || "").includes(a); })).map(x => x[2]);
+    return `<div class="card ${["mint", "", "lilac", "", "sage"][i]} role-tile">
+      <div class="row"><span class="av sm" style="background:${R.who.color}">${R.who.initials}</span><div><div class="t">${R.name}</div><div class="faint" style="font-size:12px">${R.note}</div></div></div>
+      <ul>${dash[k].map(x => `<li>${x}</li>`).join("")}</ul>
+      <div class="faint mt-2" style="font-size:12px"><b>Menu (${menu.length}):</b> ${menu.join(", ")}</div>
+      <button class="btn btn-ink btn-sm mt-2" onclick="Admin.setRole('${k}')"><span class="ms">visibility</span>View as ${R.name}</button>
+    </div>`;
+  }).join("");
+</script>
+</body>
+</html>

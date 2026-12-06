@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customers · Tracker Admin</title>
+<meta name="theme-color" content="#2f7a4d">
+<script>document.documentElement.dataset.theme = localStorage.getItem("tracker-theme") || "light";</script>
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body data-title="Customers" data-crumb="Sales">
+<main class="content">
+  <div class="page-head">
+    <div class="lead">Stores created by employees in the app (name + phone required). Duplicates are avoided by the nearby search.</div>
+    <div class="actions"><button class="btn btn-ink" id="newBtn" data-perm="customer.c"><span class="ms">add_business</span>New customer</button></div>
+  </div>
+  <div id="tbl"></div>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/admin.js"></script>
+<script>
+  const { ui, table, fmt, drawer, closeDrawer, toast, $ } = Admin;
+  table($("#tbl"), {
+    rows: DEMO.customers,
+    searchText: c => c.name + c.owner + c.phone + c.area,
+    filters: [{ label: "Area", options: [...new Set(DEMO.customers.map(c => c.area))].map(a => [a, a]), test: (c, v) => c.area === v }],
+    toolbarRight: `<button class="btn btn-ghost btn-sm"><span class="ms">download</span>Excel</button>`,
+    onRow: open,
+    columns: [
+      { label: "Store", sort: c => c.name, render: c => `<div class="cell-user"><span class="icon-circle" style="background:var(--g-mint);border:0;color:var(--brand-strong)"><span class="ms">storefront</span></span><div><div class="n">${c.name}</div><div class="s">${c.area}, ${c.city}</div></div></div>` },
+      { label: "Owner", key: "owner", sort: true },
+      { label: "Phone", key: "phone" },
+      { label: "Visits", align: "r", key: "visits", sort: true },
+      { label: "Deal value", align: "r", sort: c => c.deal, render: c => fmt.inr(c.deal) },
+      { label: "Pending", align: "r", sort: c => c.deal - c.paid, render: c => c.deal - c.paid ? `<b style="color:var(--warn)">${fmt.inr(c.deal - c.paid)}</b>` : `<span class="badge success"><span class="ms">done_all</span>Clear</span>` },
+      { label: "Rating", sort: c => c.rating, render: c => ui.stars(c.rating) },
+      { label: "Last visit", render: c => `<span class="faint">${c.last}</span>` },
+    ],
+  });
+  function open(c) {
+    drawer({
+      title: c.name, sub: `${c.area}, ${c.city}`,
+      body: `<div class="card mint flat" style="margin-bottom:16px"><div class="row"><div><div class="stat-label">Deal value (all time)</div><div class="stat-value">${fmt.inr(c.deal)}</div></div><div style="margin-left:auto" id="cDonut"></div></div><div class="progress mt-2"><i style="width:${Math.round(c.paid / c.deal * 100) || 0}%"></i></div><div class="stat-cap mt-1">${fmt.inr(c.paid)} paid · ${fmt.inr(c.deal - c.paid)} pending</div></div>
+        <div class="stat-label" style="margin-bottom:8px">Contacts</div>
+        <div class="rows"><div class="lrow"><span class="icon-circle"><span class="ms">person</span></span><div><div class="t">${c.owner}</div><div class="s">Owner · ${c.phone}</div></div></div>
+        <div class="lrow"><span class="icon-circle"><span class="ms">person</span></span><div><div class="t">Shop manager</div><div class="s">Purchase · 9${c.phone.slice(1)}</div></div></div></div>
+        <div class="stat-label mt-3" style="margin-bottom:8px">Recent visits</div>
+        <div class="rows">${DEMO.visits.filter(v => v.cust === c.id).map(v => `<a class="lrow" href="visit-view.html?id=${v.id}">${ui.av(emp(v.emp), "sm")}<div><div class="t">${emp(v.emp).name}</div><div class="s">${v.time}</div></div><div class="end">${ui.outcome(v.outcome)}</div></a>`).join("") || '<div class="faint">No visits yet.</div>'}</div>`,
+      foot: `<button class="btn btn-ghost" data-close>Close</button><button class="btn btn-ink" onclick="Admin.toast('Edit form','edit')"><span class="ms">edit</span>Edit</button>`,
+    });
+    Admin.charts.donut($("#cDonut"), Math.round(c.paid / c.deal * 100) || 0, { size: 64, stroke: 10 });
+    Admin.playChart($("#cDonut"));
+  }
+  $("#newBtn").onclick = () => {
+    drawer({ title: "New customer", body: `<div class="form-grid">
+      <div class="field full"><label>Store name</label><input class="input"></div>
+      <div class="field"><label>Owner name</label><input class="input"></div>
+      <div class="field"><label>Phone</label><input class="input" inputmode="tel"></div>
+      <div class="field"><label>Area</label><input class="input"></div>
+      <div class="field"><label>City</label><input class="input" value="Pune"></div>
+      <div class="field full"><label>Address</label><textarea class="textarea"></textarea></div></div>`,
+      foot: `<button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-ink" id="save">Create</button>` });
+    $("#save").onclick = () => { closeDrawer(); toast("Customer created"); };
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New product · Tracker Admin</title>
+<meta name="theme-color" content="#2f7a4d">
+<script>document.documentElement.dataset.theme = localStorage.getItem("tracker-theme") || "light";</script>
+<link rel="stylesheet" href="assets/admin.css">
+<style>
+  .req::after { content: " *"; color: var(--alert-t); }
+  .err-msg { font-size: 12px; color: var(--alert-t); display: none; }
+  .field.bad .input, .field.bad .select { border-color: var(--alert); box-shadow: 0 0 0 4px var(--alert-c); }
+  .field.bad .err-msg { display: block; }
+  .count { font-size: 11.5px; color: var(--text-3); text-align: right; }
+  .web-card { border: 1px dashed var(--line-strong); }
+  .web-card > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; }
+  .web-card > summary::-webkit-details-marker { display: none; }
+  .web-card[open] > summary .chev { transform: rotate(180deg); }
+  .chev { transition: transform .25s; margin-left: auto; }
+  .gprev { border-radius: var(--r-md); background: var(--surface-2); padding: 14px; font-family: Arial, sans-serif; }
+  .gprev .u { font-size: 12px; color: var(--text-2); }
+  .gprev .h { color: #1a0dab; font-size: 18px; margin: 2px 0; }
+  [data-theme="dark"] .gprev .h { color: #8ab4f8; }
+  .gprev .d { font-size: 13px; color: var(--text-2); }
+  .mini-rep { display: grid; gap: 8px; }
+  .mini-rep > div { display: grid; grid-template-columns: 1fr 1fr 1fr 36px; gap: 8px; }
+  .mini-rep .input { height: 40px; width: 100%; }
+</style>
+</head>
+<body data-title="New product" data-crumb="Sales / Products" data-nav="products.html">
+<main class="content">
+  <div class="page-head">
+    <div class="row wrap" style="gap:10px"><a class="btn btn-ghost btn-sm" href="products.html" id="backLink"><span class="ms">arrow_back</span>Products</a><span class="lead" id="lead">Fields marked * are needed for the app.</span></div>
+    <div class="actions"><span class="badge neutral" id="dirty" hidden><span class="ms">edit_note</span>Unsaved changes</span></div>
+  </div>
+
+  <div class="form-layout">
+    <nav class="card snav" aria-label="Form sections">
+      <div class="snav-label">App (now)</div>
+      <a href="#basic" class="on"><span class="ms">info</span>Basic</a>
+      <a href="#photos"><span class="ms">photo_library</span>Photos<span class="badge neutral" id="nPh">0</span></a>
+      <a href="#specs"><span class="ms">list_alt</span>Specs</a>
+      <a href="#brochure"><span class="ms">picture_as_pdf</span>Brochure</a>
+      <div class="snav-label">Website (Step 16)</div>
+      <a href="#web"><span class="ms">language</span>Product page</a>
+      <a href="#seo"><span class="ms">travel_explore</span>SEO</a>
+    </nav>
+
+    <form class="form-sections" id="form" novalidate>
+      <section class="card" id="basic">
+        <div class="sec-title">Basic</div><div class="sec-sub">What staff see in the visit form product picker.</div>
+        <div class="form-grid mt-3">
+          <div class="field full" data-req><label class="req" for="fName">Name</label><input class="input" id="fName" placeholder="e.g. Volt X1"><span class="err-msg">Name is required.</span></div>
+          <div class="field" data-req><label class="req" for="fSku">SKU / model code</label><input class="input" id="fSku" placeholder="e.g. SC-X1" style="text-transform:uppercase"><span class="err-msg" id="skuErr">SKU is required.</span><span class="hint">Unique. Used to match rows in bulk upload.</span></div>
+          <div class="field" data-req><label class="req" for="fCat">Category</label><select class="select" id="fCat"><option value="">Choose…</option></select><span class="err-msg">Pick a category.</span></div>
+          <div class="field full"><label for="fShort">Short description</label><textarea class="textarea" id="fShort" maxlength="160" rows="2" placeholder="One line, shown under the name in the app"></textarea><div class="count"><span id="cShort">0</span>/160</div></div>
+          <div class="field"><label for="fSort">Sort order</label><input class="input" id="fSort" inputmode="numeric" value="9"><span class="hint">Lower shows first in the app.</span></div>
+          <div class="field"><label>Shown in the app</label><div class="row"><label class="switch"><input type="checkbox" id="fActive" checked><i></i></label><span class="faint" style="font-size:12.5px">Off = hidden on next sync, old reports keep it</span></div></div>
+        </div>
+      </section>
+
+      <section class="card" id="photos">
+        <div class="row"><div><div class="sec-title">Photos</div><div class="sec-sub">JPG, PNG or WebP, up to 5 MB each, max 10. Saved as WebP. The first one is the cover.</div></div></div>
+        <label class="dropzone mt-3" id="dz"><input type="file" accept="image/*" multiple id="fPhotos"><span class="ms">add_photo_alternate</span><b>Drop photos here or click to choose</b><span>Drag tiles to reorder</span></label>
+        <div class="media-grid mt-3" id="ph"></div>
+      </section>
+
+      <section class="card" id="specs">
+        <div class="row"><div><div class="sec-title">Specs</div><div class="sec-sub">Label → value, in groups. The app shows them as a list ("Battery · Voltage: 60 V").</div></div><span class="spacer"></span><button type="button" class="btn btn-ghost btn-sm" id="addGroup"><span class="ms">add</span>Group</button></div>
+        <div class="stack mt-3" id="specGroups" style="gap:12px"></div>
+      </section>
+
+      <section class="card" id="brochure">
+        <div class="sec-title">Brochure</div><div class="sec-sub">Optional PDF up to 10 MB. Staff can share it from the app.</div>
+        <div class="mt-3" id="broBox"></div>
+      </section>
+
+      <details class="card web-card" id="web">
+        <summary><span class="icon-circle" style="background:var(--g-lilac);border:0"><span class="ms">language</span></span><div><div class="sec-title">Website product page <span class="tag web">Step 16</span></div><div class="sec-sub">Not used by the app. Planned fields, so the form already has a place for them.</div></div><span class="ms chev">expand_more</span></summary>
+        <div class="form-grid mt-3">
+          <div class="field"><label>Tagline</label><input class="input" placeholder="Ride further. Pay less."></div>
+          <div class="field"><label>Vehicle type</label><input class="input" placeholder="High-speed electric scooter"></div>
+          <div class="field full"><label>Long description</label><textarea class="textarea" rows="4"></textarea></div>
+          <div class="field"><label>Starting price (₹)</label><input class="input" inputmode="numeric" id="fPrice"><span class="hint">Never shown in the app.</span></div>
+          <div class="field"><label>Show price on website</label><div class="row"><label class="switch"><input type="checkbox"><i></i></label><span class="faint" style="font-size:12.5px">Off = "Price on request"</span></div></div>
+          <div class="field"><label>"New" badge</label><div class="row"><label class="switch"><input type="checkbox"><i></i></label><input class="input" placeholder="New" style="max-width:140px"></div></div>
+          <div class="field"><label>Featured on home page</label><label class="switch"><input type="checkbox"><i></i></label></div>
+        </div>
+        <div class="divider"></div>
+        <div class="row"><b>Hero stats</b><span class="faint" style="font-size:12.5px">rated power, peak power, range, top speed</span></div>
+        <div class="grid grid-4 mt-2" style="gap:8px"><input class="input" placeholder="Rated power"><input class="input" placeholder="Peak power"><input class="input" placeholder="Range"><input class="input" placeholder="Top speed"></div>
+        <div class="divider"></div>
+        <div class="row" style="justify-content:space-between"><b>Colours</b><button type="button" class="btn btn-ghost btn-sm" data-addrow="colours"><span class="ms">add</span>Colour</button></div>
+        <div class="mini-rep mt-2" id="colours"></div>
+        <div class="divider"></div>
+        <div class="row" style="justify-content:space-between"><b>Riding modes</b><button type="button" class="btn btn-ghost btn-sm" data-addrow="modes"><span class="ms">add</span>Mode</button></div>
+        <div class="mini-rep mt-2" id="modes"></div>
+        <div class="divider"></div>
+        <div class="row" style="justify-content:space-between"><b>Battery options</b><button type="button" class="btn btn-ghost btn-sm" data-addrow="batts"><span class="ms">add</span>Option</button></div>
+        <div class="mini-rep mt-2" id="batts"></div>
+        <div class="callout mt-3"><span class="ms">info</span><div>Also planned here: feature highlights (6 cards), gallery / lifestyle / detail images, hero video, story sections, savings calculator defaults, related products. See <a class="link" href="plan.html#product">the plan</a>.</div></div>
+      </details>
+
+      <details class="card web-card" id="seo">
+        <summary><span class="icon-circle" style="background:var(--g-mint);border:0"><span class="ms">travel_explore</span></span><div><div class="sec-title">SEO <span class="tag web">Step 16</span></div><div class="sec-sub">How the product looks in Google.</div></div><span class="ms chev">expand_more</span></summary>
+        <div class="form-grid mt-3">
+          <div class="field full"><label for="mT">Meta title</label><input class="input" id="mT" maxlength="60"><div class="count"><span id="cT">0</span>/60</div></div>
+          <div class="field full"><label for="mD">Meta description</label><textarea class="textarea" id="mD" maxlength="160" rows="2"></textarea><div class="count"><span id="cD">0</span>/160</div></div>
+          <div class="field full"><div class="gprev"><div class="u">example.com › products › <span id="gSlug">new-product</span></div><div class="h" id="gT">Product name</div><div class="d" id="gD">Meta description shows here.</div></div></div>
+        </div>
+      </details>
+
+      <section class="card" id="danger" hidden data-perm="product.d" style="border:1px solid var(--alert-c)">
+        <div class="row"><div><div class="sec-title">Delete product</div><div class="sec-sub" id="dangerSub"></div></div><span class="spacer"></span><button type="button" class="btn btn-danger" id="delBtn"><span class="ms">delete</span>Delete</button></div>
+      </section>
+
+      <div class="savebar">
+        <span class="ms">save</span><span id="saveTxt">New product</span><span class="faint" style="font-size:12px" id="saveSub">Not saved yet</span>
+        <span class="spacer"></span>
+        <a class="btn btn-ghost btn-sm" href="products.html">Cancel</a>
+        <button type="button" class="btn btn-ghost btn-sm" id="saveMore">Save & add another</button>
+        <button type="submit" class="btn btn-brand btn-sm"><span class="ms">check</span>Save</button>
+      </div>
+    </form>
+  </div>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/admin.js"></script>
+<script>
+  const { toast, modal, animate, $, $$ } = Admin;
+  const qs = new URLSearchParams(location.search);
+  const id = +qs.get("id"), copy = qs.has("copy");
+  const p = id ? DEMO.products.find(x => x.id === id) : null;
+  const editing = p && !copy;
+  const CI = DEMO.catInfo;
+
+  $("#fCat").innerHTML += DEMO.categories.map(c => `<option>${c}</option>`).join("");
+  let photos = [];
+  if (p) {
+    $("#fName").value = copy ? p.name + " (copy)" : p.name;
+    $("#fSku").value = copy ? "" : p.sku;
+    $("#fCat").value = p.cat;
+    $("#fShort").value = p.short;
+    $("#fSort").value = p.sort;
+    $("#fActive").checked = copy ? false : p.active;
+    $("#fPrice").value = p.mrp;
+    photos = Array.from({ length: p.imgs }, (_, i) => ({ n: ["Front", "Side", "Rear", "Dashboard", "Battery", "Detail", "Lifestyle", "Box"][i], h: i * 14 }));
+  }
+  const title = editing ? "Edit " + p.name : copy ? "Copy of " + p.name : "New product";
+  document.title = title + " · Tracker Admin";
+  document.body.dataset.title = title;
+  $("#saveTxt").textContent = editing ? p.name : title;
+  $("#saveSub").textContent = editing ? `Last saved ${p.updated} by ${p.by}` : "Not saved yet";
+  if (editing) {
+    $("#backLink").href = "product-view.html?id=" + p.id; $("#backLink").lastChild.textContent = p.name;
+    $("#saveMore").hidden = true;
+    $("#danger").hidden = false;
+    $("#dangerSub").textContent = p.visits ? `On ${p.visits} visit reports, so it will be archived (hidden), not erased.` : "Never used in a visit: deleted for good.";
+  }
+
+  // counters + live Google preview
+  const counter = (inp, out) => { const f = () => $(out).textContent = $(inp).value.length; $(inp).addEventListener("input", f); f(); };
+  counter("#fShort", "#cShort"); counter("#mT", "#cT"); counter("#mD", "#cD");
+  const gp = () => {
+    const n = $("#fName").value || "Product name";
+    $("#gT").textContent = $("#mT").value || n + " | Tracker";
+    $("#gD").textContent = $("#mD").value || $("#fShort").value || "Meta description shows here.";
+    $("#gSlug").textContent = n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "new-product";
+  };
+  ["#fName", "#mT", "#mD", "#fShort"].forEach(s => $(s).addEventListener("input", gp)); gp();
+
+  // photos
+  function drawPhotos(animNew) {
+    const ic = CI[$("#fCat").value || "Scooters"];
+    $("#nPh").textContent = photos.length;
+    $("#ph").innerHTML = photos.map((x, i) => `<div class="pimg" draggable="true" data-i="${i}" style="background:${ic.bg};filter:hue-rotate(${x.h}deg);cursor:grab"><span class="ms">${ic.icon}</span>${i === 0 ? `<span class="badge neutral cover">Cover</span>` : ""}<button type="button" class="x" data-rm="${i}" aria-label="Remove photo"><span class="ms">close</span></button><small style="position:absolute;left:8px;bottom:6px;font-size:10.5px;font-weight:600">${x.n}</small></div>`).join("");
+    if (animNew) animate($$("#ph .pimg").slice(-animNew), { opacity: [0, 1], scale: [.6, 1] }, { spring: true, stiffness: 360, damping: 20, stagger: .06 });
+  }
+  drawPhotos();
+  const addPhotos = n => { const k = Math.min(n, 10 - photos.length); if (k < n) toast("Max 10 photos", "error"); for (let i = 0; i < k; i++) photos.push({ n: "Photo " + (photos.length + 1), h: photos.length * 14 }); drawPhotos(k); markDirty(); };
+  const dz = $("#dz");
+  ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("over"); }));
+  dz.addEventListener("drop", e => addPhotos(e.dataTransfer.files.length || 1));
+  $("#fPhotos").onchange = e => { addPhotos(e.target.files.length); e.target.value = ""; };
+  $("#ph").addEventListener("click", e => { const r = e.target.closest("[data-rm]"); if (r) { const t = r.closest(".pimg"); animate(t, { opacity: 0, scale: .6 }, { duration: .2 }).then(() => { photos.splice(+r.dataset.rm, 1); drawPhotos(); markDirty(); }); } });
+  let dragI = null;
+  $("#ph").addEventListener("dragstart", e => { dragI = +e.target.closest(".pimg").dataset.i; });
+  $("#ph").addEventListener("dragover", e => e.preventDefault());
+  $("#ph").addEventListener("drop", e => { e.preventDefault(); e.stopPropagation(); const t = e.target.closest(".pimg"); if (t && dragI !== null) { const [m] = photos.splice(dragI, 1); photos.splice(+t.dataset.i, 0, m); drawPhotos(); markDirty(); } dragI = null; });
+
+  // specs (groups → rows)
+  const startSpecs = p && p.specs ? (p.cat === "Scooters"
+    ? { "Performance": [["Motor", "1500 W BLDC hub"], ["Top speed", "70 km/h"]], "Battery & charging": [["Battery", "Lithium 60V 30Ah"], ["Charging time", "4–5 h"], ["Range (claimed)", "120 km"]] }
+    : { "General": [["Voltage", "60 V"], ["Warranty", "2 years"]] }) : { "General": [["", ""]] };
+  const rowHtml = (k = "", v = "") => `<div class="rep-row"><span class="ms grip">drag_indicator</span><input class="input" placeholder="Label, e.g. Top speed" value="${k}"><input class="input" placeholder="Value, e.g. 70 km/h" value="${v}"><button type="button" class="btn btn-icon btn-sm" data-rmrow aria-label="Remove row" style="background:transparent"><span class="ms">remove_circle_outline</span></button></div>`;
+  const groupHtml = (g, rows) => `<div class="rep-group"><div class="row"><input class="input" value="${g}" placeholder="Group name" style="height:36px;font-weight:600;max-width:260px"><span class="spacer"></span><button type="button" class="btn btn-ghost btn-sm" data-addspec><span class="ms">add</span>Row</button><button type="button" class="btn btn-icon btn-sm" data-rmgroup aria-label="Remove group" style="background:transparent"><span class="ms">delete</span></button></div><div class="rep">${rows.map(r => rowHtml(...r)).join("")}</div></div>`;
+  $("#specGroups").innerHTML = Object.entries(startSpecs).map(([g, r]) => groupHtml(g, r)).join("");
+  $("#addGroup").onclick = () => { $("#specGroups").insertAdjacentHTML("beforeend", groupHtml("", [["", ""]])); const g = $("#specGroups").lastElementChild; animate(g, { opacity: [0, 1], y: [10, 0] }, { duration: .3 }); $("input", g).focus(); };
+  $("#specGroups").addEventListener("click", e => {
+    if (e.target.closest("[data-addspec]")) { const rep = $(".rep", e.target.closest(".rep-group")); rep.insertAdjacentHTML("beforeend", rowHtml()); const r = rep.lastElementChild; animate(r, { opacity: [0, 1], x: [-10, 0] }, { duration: .25 }); $("input", r).focus(); }
+    if (e.target.closest("[data-rmrow]")) { const r = e.target.closest(".rep-row"); animate(r, { opacity: 0, x: 20 }, { duration: .18 }).then(() => r.remove()); }
+    if (e.target.closest("[data-rmgroup]")) { const g = e.target.closest(".rep-group"); animate(g, { opacity: 0, scale: .96 }, { duration: .2 }).then(() => g.remove()); }
+    markDirty();
+  });
+
+  // brochure
+  function drawBro(has) {
+    $("#broBox").innerHTML = has
+      ? `<div class="file-row"><span class="ic"><span class="ms" style="color:var(--alert-t)">picture_as_pdf</span></span><div class="grow"><div class="n">${($("#fSku").value || "product").toLowerCase()}-brochure.pdf</div><div class="s">2.1 MB</div></div><button type="button" class="btn btn-ghost btn-sm" id="broRm"><span class="ms">delete</span>Remove</button></div>`
+      : `<label class="dropzone"><input type="file" accept="application/pdf" id="broIn"><span class="ms">upload_file</span><b>Upload brochure PDF</b><span>Max 10 MB</span></label>`;
+    $("#broRm") && ($("#broRm").onclick = () => { drawBro(false); markDirty(); });
+    $("#broIn") && ($("#broIn").onchange = () => { drawBro(true); animate($("#broBox .file-row"), { opacity: [0, 1], y: [8, 0] }, { duration: .3 }); markDirty(); });
+  }
+  drawBro(p && p.brochure && !copy);
+
+  // website mini repeaters
+  const mini = { colours: ["Colour name", "#hex", "Image"], modes: ["Mode (ECO)", "Max speed", "Description"], batts: ["Chemistry", "Capacity", "Warranty"] };
+  const miniRow = k => `<div>${mini[k].map(ph => `<input class="input" placeholder="${ph}">`).join("")}<button type="button" class="btn btn-icon btn-sm" data-rmrow2 aria-label="Remove" style="background:transparent"><span class="ms">remove_circle_outline</span></button></div>`;
+  Object.keys(mini).forEach(k => $("#" + k).innerHTML = miniRow(k));
+  if (p) $("#colours").innerHTML = p.colours.map(c => `<div><input class="input" value="${{ "#1d1f22": "Midnight black", "#c8102e": "Racing red", "#f2f2f2": "Pearl white", "#0b3d91": "Ocean blue", "#ffd23f": "Sunny yellow", "#2f7a4d": "Forest green", "#4a5568": "Graphite" }[c] || ""}"><input class="input" value="${c}" style="border-left:8px solid ${c}"><input class="input" placeholder="Image"><button type="button" class="btn btn-icon btn-sm" data-rmrow2 aria-label="Remove" style="background:transparent"><span class="ms">remove_circle_outline</span></button></div>`).join("") || miniRow("colours");
+  $$("[data-addrow]").forEach(b => b.onclick = () => { const box = $("#" + b.dataset.addrow); box.insertAdjacentHTML("beforeend", miniRow(b.dataset.addrow)); animate(box.lastElementChild, { opacity: [0, 1], y: [8, 0] }, { duration: .25 }); });
+  document.addEventListener("click", e => { const r = e.target.closest("[data-rmrow2]"); if (r) r.parentElement.remove(); });
+  $$(".web-card").forEach(d => d.addEventListener("toggle", () => d.open && animate($$(":scope > :not(summary)", d), { opacity: [0, 1], y: [10, 0] }, { stagger: .03, duration: .3 })));
+
+  // dirty state
+  function markDirty() { const b = $("#dirty"); if (b.hidden) { b.hidden = false; animate(b, { opacity: [0, 1], scale: [.8, 1] }, { spring: true, stiffness: 400, damping: 20 }); } }
+  $("#form").addEventListener("input", markDirty);
+  $("#fCat").addEventListener("change", () => drawPhotos());
+
+  // validation + save
+  function validate() {
+    let ok = true;
+    $$("[data-req]").forEach(f => { const inp = $(".input, .select", f); const bad = !inp.value.trim(); f.classList.toggle("bad", bad); if (bad) ok = false; });
+    const sku = $("#fSku").value.trim().toUpperCase(), dup = DEMO.products.find(x => x.sku === sku && (!editing || x.id !== p.id));
+    if (sku && dup) { $("#fSku").closest(".field").classList.add("bad"); $("#skuErr").textContent = `SKU already used by ${dup.name}.`; ok = false; } else $("#skuErr").textContent = "SKU is required.";
+    if (!ok) { const first = $(".field.bad"); first.scrollIntoView({ behavior: "smooth", block: "center" }); animate(first, { x: [0, -8, 8, -5, 5, 0] }, { duration: .4 }); toast("Fix the marked fields", "error"); }
+    return ok;
+  }
+  $("#form").addEventListener("submit", e => {
+    e.preventDefault();
+    if (!validate()) return;
+    toast(editing ? "Product saved. The app gets it on next sync." : "Product created", "check_circle");
+    setTimeout(() => location.href = editing ? "product-view.html?id=" + p.id : "products.html", 800);
+  });
+  $("#saveMore").onclick = () => { if (!validate()) return; toast("Product created. Add the next one."); $("#form").reset(); photos = []; drawPhotos(); $("#dirty").hidden = true; window.scrollTo({ top: 0, behavior: "smooth" }); $("#fName").focus(); };
+  $("#delBtn") && ($("#delBtn").onclick = () => modal({ title: `Delete ${p.name}?`, danger: true, ok: p.visits ? "Archive" : "Delete", body: $("#dangerSub").textContent, onOk: () => { toast(p.visits ? "Archived" : "Deleted", "delete"); setTimeout(() => location.href = "products.html", 700); } }));
+
+  // section nav: smooth scroll + scroll spy
+  const links = $$(".snav a");
+  links.forEach(a => a.onclick = e => { e.preventDefault(); const t = $(a.getAttribute("href")); if (t.tagName === "DETAILS") t.open = true; t.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  const spy = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + en.target.id)); }), { rootMargin: "-30% 0px -60% 0px" });
+  $$(".form-sections > [id]").forEach(s => spy.observe(s));
+  if (location.hash) document.addEventListener("admin:ready", () => setTimeout(() => { const t = $(location.hash); t && t.scrollIntoView({ behavior: "smooth" }); }, 500));
+</script>
+</body>
+</html>

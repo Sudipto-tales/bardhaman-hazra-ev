@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff · Tracker Admin</title>
+<meta name="theme-color" content="#2f7a4d">
+<script>document.documentElement.dataset.theme = localStorage.getItem("tracker-theme") || "light";</script>
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body data-title="Staff" data-crumb="People">
+<main class="content">
+
+  <div class="page-head">
+    <div class="lead">Office users of this web panel. Separate from field employees. Two-factor sign-in is required.</div>
+    <div class="actions"><button class="btn btn-ink" id="newBtn"><span class="ms">person_add</span>Invite staff</button></div>
+  </div>
+
+  <div class="stat-strip">
+    <div class="stat-mini"><span class="icon-circle"><span class="ms">manage_accounts</span></span><div><div class="v" data-count="5">5</div><div class="l">Active staff</div></div></div>
+    <div class="stat-mini"><span class="icon-circle"><span class="ms">shield_person</span></span><div><div class="v" data-count="5">5</div><div class="l">Roles</div></div></div>
+    <div class="stat-mini"><span class="icon-circle" style="background:var(--warn-c);color:var(--warn)"><span class="ms">password</span></span><div><div class="v" data-count="1">1</div><div class="l">Must change password</div></div></div>
+  </div>
+
+  <div id="tbl"></div>
+
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/admin.js"></script>
+<script>
+  const { ui, table, drawer, closeDrawer, toast, modal, $ } = Admin;
+  const roleBadge = r => `<span class="badge ${r === "Super Admin" ? "brand" : "neutral"}"><span class="ms">shield_person</span>${r}</span>`;
+  table($("#tbl"), {
+    rows: DEMO.staff,
+    searchText: s => s.name + s.email + s.role,
+    filters: [{ label: "Role", options: DEMO.roles.map(r => [r.name, r.name]), test: (s, v) => s.role === v }],
+    columns: [
+      { label: "Name", sort: s => s.name, render: s => ui.user(s, s.email) },
+      { label: "Role", sort: s => s.role, render: s => roleBadge(s.role) },
+      { label: "2FA", render: s => s.twofa ? `<span class="badge success"><span class="ms">verified_user</span>On</span>` : `<span class="badge warn"><span class="ms">gpp_maybe</span>Setup pending</span>` },
+      { label: "Last active", key: "last" },
+      { label: "Status", render: s => s.active ? `<span class="badge success"><span class="ms">check_circle</span>Active</span>` : `<span class="badge neutral"><span class="ms">block</span>Inactive</span>` },
+      { label: "", align: "r", render: s => s.role === "Super Admin" ? "" : `<button class="btn btn-ghost btn-sm" data-edit="${s.id}"><span class="ms">edit</span>Edit</button>` },
+    ],
+  });
+  document.addEventListener("click", ev => { const b = ev.target.closest("[data-edit]"); if (b) form(DEMO.staff.find(s => s.id === +b.dataset.edit)); });
+
+  function form(s) {
+    drawer({
+      title: s ? "Edit " + s.name : "Invite staff", sub: s ? s.email : "They get a temporary password and set up 2FA at first login",
+      body: `<div class="form-grid">
+        <div class="field full"><label>Name</label><input class="input" value="${s ? s.name : ""}"></div>
+        <div class="field full"><label>Email</label><input class="input" type="email" value="${s ? s.email : ""}"></div>
+        <div class="field full"><label>Role</label><select class="select">${DEMO.roles.map(r => `<option ${s && s.role === r.name ? "selected" : ""}>${r.name}</option>`).join("")}</select>
+          <span class="hint">Managers see all field employees (no team scoping).</span></div>
+        <div class="field full"><div class="row"><label class="switch"><input type="checkbox" ${!s || s.active ? "checked" : ""}><i></i></label><b style="font-size:13px">Active</b></div></div>
+        ${s ? `<div class="field full"><button class="btn btn-ghost" type="button" id="rp"><span class="ms">lock_reset</span>Reset password & 2FA</button></div>` : ""}
+      </div>`,
+      foot: `<button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-ink" id="save">${s ? "Save" : "Send invite"}</button>`,
+    });
+    $("#save").onclick = () => { closeDrawer(); toast(s ? "Saved" : "Invite created · temporary password copied"); };
+    const rp = $("#rp"); if (rp) rp.onclick = () => modal({ title: "Reset password and 2FA?", body: "They'll set both up again at next sign-in.", ok: "Reset", onOk: () => toast("Reset done", "lock_reset") });
+  }
+  $("#newBtn").onclick = () => form(null);
+</script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>(function(){try{var t=localStorage.getItem('theme')||localStorage.getItem('vm-theme');if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<title>Book a Free Test Ride | Hazra Electrical Bike</title>
+<meta name="description" content="Book a free Hazra electric scooter test ride: enter your PIN code, choose a nearby showroom, pick a model and a time slot.">
+<link rel="canonical" href="https://hazraelectricalbike.com/test-ride.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Hazra Electrical Bike">
+<meta property="og:title" content="Book a Free Test Ride | Hazra Electrical Bike">
+<meta property="og:description" content="Book a free Hazra electric scooter test ride: enter your PIN code, choose a nearby showroom, pick a model and a time slot.">
+<meta property="og:image" content="https://hazraelectricalbike.com/assets/scutie_light.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/hazraev.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/site.css">
+<link rel="stylesheet" href="styles/components/nav.css">
+<link rel="stylesheet" href="styles/components/site-chrome.css">
+<script src="https://unpkg.com/lucide@0.544.0/dist/umd/lucide.min.js" defer></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="sbar" id="sbar"></div>
+<div class="cur" id="cur"></div><div class="cur-ring" id="curRing"></div>
+<!-- SITE:NAV -->
+<header class="nav" id="nav">
+  <div class="nav__in">
+    <a class="pill pill--brand brand" href="index.html" style="--n:0" aria-label="Hazra Electrical Bike — home"><span class="brand__mark"><img src="assets/hazraev.png" alt=""></span><span class="brand__name">Hazra</span></a>
+    <nav class="pill pill--links links" id="links" aria-label="Main" style="--n:1">
+      <span class="links__blob" id="linksBlob" aria-hidden="true"></span>
+      <a href="index.html" style="--i:0">Home</a>
+      <a href="models.html" style="--i:1">Scooters</a>
+      <a href="our-story.html" style="--i:2">About</a>
+      <a hidden aria-hidden="true" href="test-ride.html" style="--i:3">Test Ride</a>
+      <a href="showroom.html" style="--i:4">Showrooms</a>
+      <div class="ndd" style="--i:5">
+        <button class="ndd__btn" type="button" aria-expanded="false" aria-controls="ddService">Service <i data-lucide="chevron-down"></i></button>
+        <div class="ndd__menu" id="ddService"><div>
+          <a href="service-support.html"><i data-lucide="wrench"></i><span>Service &amp; Support<small>Book a service, find a centre</small></span></a>
+          <a href="warranty-registration.html"><i data-lucide="badge-check"></i><span>Warranty Registration<small>Activate your free cover</small></span></a>
+          <a href="extended-warranty.html"><i data-lucide="shield-plus"></i><span>Extended Warranty<small>Paid extra years of cover</small></span></a>
+          <a href="warranty-policy.html"><i data-lucide="file-text"></i><span>Warranty Policy<small>Terms, claims &amp; warranty check</small></span></a>
+        </div></div>
+      </div>
+      <div class="ndd" style="--i:6">
+        <button class="ndd__btn" type="button" aria-expanded="false" aria-controls="ddCompany">Company <i data-lucide="chevron-down"></i></button>
+        <div class="ndd__menu" id="ddCompany"><div>
+          <a href="news.html"><i data-lucide="newspaper"></i><span>News<small>Launches, network &amp; announcements</small></span></a>
+          <a href="blog.html"><i data-lucide="book-open"></i><span>Blog<small>Guides for EV owners</small></span></a>
+          <a href="contest.html"><i data-lucide="trophy"></i><span>Contests<small>Ride, create &amp; win</small></span></a>
+          <a href="career.html"><i data-lucide="briefcase"></i><span>Careers<small>Build the EV future with us</small></span></a>
+          <a href="app-download-page.html"><i data-lucide="smartphone"></i><span>Staff App<small>For Hazra field employees</small></span></a>
+        </div></div>
+      </div>
+      <a href="contact.html" style="--i:7">Contact</a>
+      <a class="links__more" href="become-a-dealer.html" style="--i:8"><i data-lucide="store"></i>Dealership</a>
+      <a hidden aria-hidden="true" class="links__more links__more--ride" href="test-ride.html" style="--i:9">Book a test ride <i data-lucide="arrow-right"></i></a>
+    </nav>
+    <div class="pill pill--end nav__end" style="--n:2">
+      <button class="tgl" id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark mode">
+        <span class="tgl__ico tgl__ico--sun" aria-hidden="true"><i data-lucide="sun"></i></span>
+        <span class="tgl__ico tgl__ico--moon" aria-hidden="true"><i data-lucide="moon"></i></span>
+        <span class="tgl__knob" aria-hidden="true"><i data-lucide="sun" class="k-sun"></i><i data-lucide="moon" class="k-moon"></i></span>
+      </button>
+      <a class="nbtn nbtn--line nav__deal" href="become-a-dealer.html" aria-label="Dealership"><i data-lucide="store"></i><span>Dealership</span></a>
+      <a hidden aria-hidden="true" class="nbtn nbtn--flame nav__ride" href="test-ride.html"><span>Test Ride</span><i data-lucide="arrow-up-right"></i></a>
+      <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<!-- /SITE:NAV -->
+
+<main id="main">
+<section class="phero" style="padding-bottom:var(--sec-s)">
+  <div class="wrap">
+    <nav class="phero__crumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><span aria-current="page">Test Ride</span></nav>
+    <div class="phero__top">
+      <h1 data-lines><span class="ln"><span>Book a free</span></span><span class="ln"><span><span class="it">test ride.</span></span></span></h1>
+      <div class="phero__side" data-anim="up"><p>Pick a showroom near you, choose a scooter and a time. Free, about 20 minutes, no obligation.</p>
+        <div class="legend"><span><i data-lucide="clock"></i> 2 minutes to book</span><span><i data-lucide="badge-indian-rupee"></i> Free</span><span><i data-lucide="shield-check"></i> No spam</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:0" id="book">
+  <div class="wrap tr">
+    <div>
+      <ol class="stepper" id="stepper" style="--n:6" aria-label="Booking progress">
+        <li><button type="button" data-go="1">01 <span>PIN code</span></button></li><li><button type="button" data-go="2">02 <span>Showroom</span></button></li><li><button type="button" data-go="3">03 <span>Scooter</span></button></li>
+        <li><button type="button" data-go="4">04 <span>Date &amp; time</span></button></li><li><button type="button" data-go="5">05 <span>Your details</span></button></li><li><button type="button" data-go="6" disabled>06 <span>Confirmed</span></button></li>
+      </ol>
+      <form id="trForm" novalidate>
+        <!-- STEP 1 -->
+        <fieldset class="panel fcard" data-step="1" aria-labelledby="s1h">
+          <div class="panel__h"><h2 id="s1h">Where are you?</h2><span class="mono">Step 1 of 5</span></div>
+          <p class="muted" style="margin-bottom:18px">Enter your 6-digit PIN code and we'll list showrooms that offer test rides near you.</p>
+          <div class="fgrid">
+            <label class="fld"><span>PIN code <em>*</em></span><input id="trPin" name="pin" inputmode="numeric" maxlength="6" required data-v="pin" autocomplete="postal-code" placeholder="e.g. 713103"></label>
+            <div class="fld"><span>&nbsp;</span><button class="btn btn--ink" type="button" id="findBtn" style="min-height:52px;justify-content:center">Find showrooms <i data-lucide="search"></i></button></div>
+          </div>
+          <button class="btn btn--line" type="button" id="geoBtn" style="margin-top:12px"><i data-lucide="locate-fixed"></i> Use my location</button>
+          <p class="mono" id="s1status" aria-live="polite" style="margin-top:16px"></p>
+          <div id="s1none" hidden></div>
+        </fieldset>
+        <!-- STEP 2 -->
+        <fieldset class="panel" data-step="2" aria-labelledby="s2h">
+          <div class="panel__h"><h2 id="s2h">Choose a showroom</h2><span class="mono" id="s2meta"></span></div>
+          <div class="opts" id="showroomOpts" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))"></div>
+          <div class="panel__nav"><button class="btn btn--line" type="button" data-back>← Back</button><button class="btn btn--flame" type="button" data-next>Continue <i data-lucide="arrow-right"></i></button></div>
+        </fieldset>
+        <!-- STEP 3 -->
+        <fieldset class="panel" data-step="3" aria-labelledby="s3h">
+          <div class="panel__h"><h2 id="s3h">Pick your scooter</h2><a class="mono" href="models.html" target="_blank" style="color:var(--flame)">Compare all models ↗</a></div>
+          <div class="opts" id="modelOpts" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div>
+          <div class="panel__nav"><button class="btn btn--line" type="button" data-back>← Back</button><button class="btn btn--flame" type="button" data-next>Continue <i data-lucide="arrow-right"></i></button></div>
+        </fieldset>
+        <!-- STEP 4 -->
+        <fieldset class="panel fcard" data-step="4" aria-labelledby="s4h">
+          <div class="panel__h"><h2 id="s4h">When suits you?</h2><span class="mono">IST · Asia/Kolkata</span></div>
+          <div class="fld"><span>Date <em>*</em></span><div class="dates" id="dates" role="radiogroup" aria-label="Date"></div></div>
+          <div class="fld" style="margin-top:14px"><span>Time <em>*</em></span><div class="slots" id="slots" role="radiogroup" aria-label="Time slot"></div></div>
+          <p class="note note--info" id="slotNote" style="margin-top:16px" hidden></p>
+          <div class="panel__nav"><button class="btn btn--line" type="button" data-back>← Back</button><button class="btn btn--flame" type="button" data-next>Continue <i data-lucide="arrow-right"></i></button></div>
+        </fieldset>
+        <!-- STEP 5 -->
+        <fieldset class="panel fcard" data-step="5" aria-labelledby="s5h">
+          <div class="panel__h"><h2 id="s5h">Your details</h2><span class="mono">Step 5 of 5</span></div>
+          <div class="fgrid">
+            <label class="fld"><span>Full name <em>*</em></span><input name="name" required data-v="name" autocomplete="name"></label>
+            <label class="fld"><span>Mobile number <em>*</em></span><input name="mobile" type="tel" inputmode="numeric" maxlength="13" required data-v="mobile" autocomplete="tel"></label>
+            <label class="fld"><span>Email <em>*</em></span><input name="email" type="email" required autocomplete="email"></label>
+            <label class="fld"><span>City <em>*</em></span><input name="city" required minlength="2" autocomplete="address-level2"></label>
+            <label class="fld"><span>PIN code <em>*</em></span><input name="pin2" inputmode="numeric" maxlength="6" required data-v="pin" autocomplete="postal-code"></label>
+            <div class="fld"><span>Preferred contact <em>*</em></span><div class="pills"><label><input type="radio" name="contact_via" value="call" checked required><span><i data-lucide="phone"></i>Call</span></label><label><input type="radio" name="contact_via" value="whatsapp"><span><i data-lucide="message-circle"></i>WhatsApp</span></label><label><input type="radio" name="contact_via" value="email"><span><i data-lucide="mail"></i>Email</span></label></div></div>
+            <label class="fld full"><span>Message (optional)</span><textarea name="message" maxlength="500" style="min-height:90px" placeholder="Anything the showroom should know?"></textarea></label>
+            <label class="cb full"><input type="checkbox" name="consent" required data-msg="Please agree so the showroom can contact you."> I agree that Hazra and the selected showroom may contact me about this test ride. I'll carry a valid driving licence (not needed for licence-free models).</label>
+          </div>
+          <div class="panel__nav"><button class="btn btn--line" type="button" data-back>← Back</button><button class="btn btn--flame" type="submit" id="confirmBtn">Confirm booking <i data-lucide="check"></i></button></div>
+        </fieldset>
+      </form>
+      <!-- STEP 6 -->
+      <section class="panel fcard" data-step="6" id="trDone" aria-labelledby="s6h" tabindex="-1">
+        <div class="done" style="padding-top:10px"><span class="done__ic"><i data-lucide="calendar-check"></i></span><h3 id="s6h">You're booked in</h3><p id="doneMsg"></p></div>
+        <div data-proto></div>
+        <dl class="dl" id="doneList"></dl>
+        <div class="factions" style="margin-top:22px;justify-content:center"><button class="btn btn--ink" type="button" id="icsBtn"><i data-lucide="calendar-plus"></i> Add to calendar</button><a class="btn btn--line" id="doneDir" href="#" target="_blank" rel="noopener"><i data-lucide="navigation"></i> Directions</a><button class="btn btn--line" type="button" id="againBtn">Book another</button></div>
+      </section>
+    </div>
+    <aside class="tr__sum" aria-label="Your booking">
+      <div class="card" id="sumCard"><button type="button" class="mono" id="sumTgl" style="display:flex;justify-content:space-between;width:100%;color:var(--ink)">Your booking <i data-lucide="chevrons-up-down"></i></button><dl class="dl" id="sum" style="margin-top:14px"></dl></div>
+      <div class="card card--ink" style="--bg:var(--paper)"><h3>Need help booking?</h3><p style="margin-bottom:14px">Call or WhatsApp and we'll book it for you.</p><div class="ccard__act"><a href="tel:+919829016542" style="border-color:#f3efe733"><i data-lucide="phone"></i>Call</a><a href="https://wa.me/919829016542?text=I%27d%20like%20to%20book%20a%20test%20ride" target="_blank" rel="noopener" style="border-color:#f3efe733"><i data-lucide="message-circle"></i>WhatsApp</a></div></div>
+    </aside>
+  </div>
+</section>
+</main>
+
+<!-- SITE:FOOT -->
+<footer class="foot" id="contact">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div>
+        <a class="brand" href="index.html"><img src="assets/hazraev.png" alt="">Hazra Electrical Bike</a>
+        <p class="foot__intro">Electric scooters built for everyday Indian riding.</p>
+        <div class="foot__social" aria-label="Social media">
+          <a class="s-ig" href="#" aria-label="Instagram (link to be added)"><i data-lucide="instagram"></i></a>
+          <a class="s-yt" href="#" aria-label="YouTube (link to be added)"><i data-lucide="youtube"></i></a>
+          <a class="s-fb" href="#" aria-label="Facebook (link to be added)"><i data-lucide="facebook"></i></a>
+          <a class="s-wa" href="https://wa.me/919829016542" target="_blank" rel="noopener" aria-label="WhatsApp (opens in a new tab)"><svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.42.25-.69.25-1.29.18-1.41-.08-.13-.27-.2-.57-.35m-5.42 7.4h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.17-3.48-8.41Z"/></svg></a>
+        </div>
+      </div>
+      <div><h4>Electric Scooters</h4><ul><li><a href="models.html">All models</a></li><li><a href="models.html">NJA ~ 7</a></li><li><a href="ev-details.html">EV details</a></li><li><a href="index.html#why">Compare</a></li><li><a href="index.html#finder">Find my scooter</a></li></ul></div>
+      <div><h4>Buy &amp; Explore</h4><ul><li><a href="test-ride.html">Book a test ride</a></li><li><a href="showroom.html">Find a showroom</a></li><li><a href="showroom.html">Showroom tour</a></li><li><a href="index.html#savings">Savings calculator</a></li><li><a href="become-a-dealer.html">Become a dealer</a></li></ul></div>
+      <div><h4>Ownership &amp; Support</h4><ul><li><a href="service-support.html">Service &amp; support</a></li><li><a href="warranty-registration.html">Warranty registration</a></li><li><a href="extended-warranty.html">Extended warranty</a></li><li><a href="warranty-policy.html#check">Check your warranty</a></li><li><a href="blog.html">Battery care</a></li><li><a href="app-download-page.html">Staff app</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="our-story.html">Our story</a></li><li><a href="news.html">News</a></li><li><a href="blog.html">Blog</a></li><li><a href="career.html">Careers</a></li><li><a href="contest.html">Reels contest</a></li></ul></div>
+      <div><h4>Contact &amp; Help</h4><ul class="foot__contact"><li><i data-lucide="phone"></i><a href="tel:+919829016542">+91 98290 16542</a></li><li><i data-lucide="mail"></i><a href="mailto:info@hazraev.com">info@hazraev.com</a></li><li><i data-lucide="message-circle"></i><a href="https://wa.me/919829016542" target="_blank" rel="noopener">WhatsApp us</a></li><li><i data-lucide="map-pin"></i><a href="contact.html">Contact &amp; directions</a></li></ul></div>
+    </div>
+    <div class="foot__nl">
+      <div><h4>Newsletter</h4><p>Launches, service camps and ownership guides. One email a month, no spam.</p></div>
+      <form data-nl novalidate><label class="sr" for="footNl">Email address</label><input id="footNl" type="email" name="email" placeholder="you@email.com" autocomplete="email" required><button type="submit">Subscribe</button></form>
+      <output aria-live="polite"></output>
+    </div>
+    <div class="foot__cities">
+      <h4>Price in your city</h4>
+      <div class="chips"><a class="chip" href="showroom.html">Kolkata</a><a class="chip" href="showroom.html">Delhi</a><a class="chip" href="showroom.html">Lucknow</a><a class="chip" href="showroom.html">Patna</a><a class="chip" href="showroom.html">Jaipur</a><a class="chip" href="showroom.html">Bhopal</a><a class="chip" href="showroom.html">Indore</a><a class="chip" href="showroom.html">Ghaziabad</a><a class="chip" href="showroom.html">All cities →</a></div>
+    </div>
+    <div class="mark" aria-hidden="true" id="mark">HAZRA·EV</div>
+    <div class="foot__base"><span>© 2026 Hazra Electrical Bike</span>
+      <nav aria-label="Legal"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="warranty-policy.html">Warranty Policy</a><a href="contact.html">Contact</a></nav>
+      <span>Follow Elegant ⚡</span></div>
+  </div>
+</footer>
+<!-- /SITE:FOOT -->
+<!-- SITE:DOCK -->
+<aside class="cap" aria-label="Contact Hazra">
+  <a class="cap__b cap__b--wa" href="https://wa.me/919829016542?text=Hi%20Hazra%2C%20I%27d%20like%20to%20know%20more." target="_blank" rel="noopener noreferrer" data-wa aria-label="Chat on WhatsApp (opens in a new tab)"><span class="cap__l">WhatsApp</span><span class="cap__i"><svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.42.25-.69.25-1.29.18-1.41-.08-.13-.27-.2-.57-.35m-5.42 7.4h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.17-3.48-8.41Z"/></svg></span></a>
+  <a class="cap__b cap__b--call" href="tel:+919829016542" aria-label="Call +91 98290 16542"><span class="cap__l">Call</span><span class="cap__i"><i data-lucide="phone"></i></span></a>
+</aside>
+<!-- /SITE:DOCK -->
+<script src="scripts/chrome.js" defer></script>
+<script src="scripts/data.js" defer></script>
+<script src="scripts/site.js" defer></script>
+<script src="scripts/locator.js" defer></script>
+<script src="scripts/pages/test-ride.js" defer></script>
+</body>
+</html>

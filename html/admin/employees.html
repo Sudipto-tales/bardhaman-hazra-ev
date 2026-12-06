@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field employees · Tracker Admin</title>
+<meta name="theme-color" content="#2f7a4d">
+<script>document.documentElement.dataset.theme = localStorage.getItem("tracker-theme") || "light";</script>
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body data-title="Field employees" data-crumb="People">
+<main class="content">
+
+  <div class="page-head">
+    <div class="lead">People who use the Android app. Phone status comes from the app's heartbeat.</div>
+    <div class="actions">
+      <button class="btn btn-ink" id="newBtn" data-perm="employee.c"><span class="ms">person_add</span>New employee</button>
+    </div>
+  </div>
+
+  <div class="stat-strip">
+    <div class="stat-mini"><span class="icon-circle"><span class="ms">badge</span></span><div><div class="v" data-count="12">12</div><div class="l">Active employees</div></div></div>
+    <div class="stat-mini"><span class="icon-circle"><span class="ms">how_to_reg</span></span><div><div class="v" data-count="10">10</div><div class="l">On duty now</div></div></div>
+    <div class="stat-mini"><span class="icon-circle" style="background:var(--alert-c);color:var(--alert-t)"><span class="ms">phonelink_erase</span></span><div><div class="v" data-count="3">3</div><div class="l">Phone problems</div></div></div>
+    <div class="stat-mini"><span class="icon-circle" style="background:var(--info-c);color:var(--info)"><span class="ms">system_update</span></span><div><div class="v" data-count="2">2</div><div class="l">On an old app version</div></div></div>
+  </div>
+
+  <div id="tbl"></div>
+
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/admin.js"></script>
+<script>
+  const { ui, table, drawer, toast, closeDrawer, $ } = Admin;
+  const order = { alert: 0, offline: 1, stopped: 2, moving: 3, offduty: 4 };
+  const last = e => e.status === "offduty" ? "95 min ago" : e.seen === 0 ? "Just now" : e.seen + " min ago";
+
+  table($("#tbl"), {
+    rows: DEMO.employees.slice().sort((a, b) => order[a.status] - order[b.status]),
+    searchText: e => e.name + e.code + e.phone + e.area,
+    searchPlaceholder: "Search name, code, phone…",
+    filters: [
+      { label: "Status", options: [["moving", "Moving"], ["stopped", "Stopped"], ["offline", "Offline"], ["alert", "Alert"], ["offduty", "Off duty"]], test: (e, v) => e.status === v },
+      { label: "App", options: [["1.4.2", "1.4.2 (latest)"], ["old", "Older"]], test: (e, v) => v === "old" ? e.app !== "1.4.2" : e.app === v },
+    ],
+    toolbarRight: `<button class="btn btn-ghost btn-sm"><span class="ms">download</span>Export</button>`,
+    onRow: e => location.href = "employee-view.html?id=" + e.id,
+    columns: [
+      { label: "Employee", sort: e => e.name, render: e => ui.user(e, e.code) },
+      { label: "Phone", key: "phone" },
+      { label: "Area", key: "area", sort: true },
+      { label: "Status", sort: e => order[e.status], render: ui.status },
+      { label: "Battery", align: "r", sort: e => e.battery, render: e => ui.battery(e.battery) },
+      { label: "GPS", align: "c", render: e => e.gps ? `<span class="badge success"><span class="ms">location_on</span>On</span>` : `<span class="badge alert"><span class="ms">location_off</span>Off</span>` },
+      { label: "App", render: e => e.app === "1.4.2" ? e.app : `<span class="badge info"><span class="ms">system_update</span>${e.app}</span>` },
+      { label: "Last contact", sort: e => e.seen, render: e => `<span class="faint">${last(e)}</span>` },
+      { label: "Km today", align: "r", sort: e => e.km, render: e => e.km.toFixed(1) },
+      { label: "", align: "r", render: e => `<a class="btn btn-ghost btn-sm btn-icon" href="employee-view.html?id=${e.id}" aria-label="Open"><span class="ms">chevron_right</span></a>` },
+    ],
+  });
+
+  function newEmployee() {
+    const pw = Math.random().toString(36).slice(2, 6).toUpperCase() + "-" + Math.floor(1000 + Math.random() * 9000);
+    drawer({
+      title: "New field employee", sub: "They sign in to the app with their phone number",
+      body: `
+        <div class="form-grid">
+          <div class="field full"><label for="f1">Full name</label><input id="f1" class="input" placeholder="e.g. Ritesh Kadam"></div>
+          <div class="field"><label for="f2">Phone (login)</label><input id="f2" class="input" placeholder="98xxx xxxxx" inputmode="tel"></div>
+          <div class="field"><label for="f3">Employee code</label><input id="f3" class="input" value="FE-113"></div>
+          <div class="field"><label for="f4">Joining date</label><input id="f4" class="input" type="date" value="2026-12-07"></div>
+          <div class="field"><label for="f5">Duty time</label><select id="f5" class="select"><option>09:00 – 18:00 (default)</option><option>10:00 – 19:00</option></select></div>
+          <div class="field full">
+            <label>Temporary password</label>
+            <div class="row"><input class="input" style="flex:1;font-weight:700;letter-spacing:.08em" value="${pw}" readonly><button class="btn btn-soft" type="button" onclick="Admin.toast('Copied')"><span class="ms">content_copy</span>Copy</button></div>
+            <span class="hint">They must change it at first login.</span>
+          </div>
+          <div class="field full"><div class="row"><label class="switch"><input type="checkbox" checked><i></i></label><div><b style="font-size:13px">Active</b><div class="hint">Inactive employees can't sign in. Their data is purged 12 months after deactivation.</div></div></div></div>
+        </div>`,
+      foot: `<button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-ink" id="save"><span class="ms">check</span>Create employee</button>`,
+    });
+    $("#save").onclick = () => { closeDrawer(); toast("Employee created · share the temporary password"); };
+  }
+  $("#newBtn").onclick = newEmployee;
+  if (location.hash === "#new") document.addEventListener("admin:ready", () => setTimeout(newEmployee, 400));
+</script>
+</body>
+</html>

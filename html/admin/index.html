@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · Tracker Admin</title>
+<meta name="theme-color" content="#2f7a4d">
+<script>document.documentElement.dataset.theme = localStorage.getItem("tracker-theme") || "light";</script>
+<link rel="stylesheet" href="assets/admin.css">
+<style>
+  .greet { border-radius: 999px; padding: 14px 18px 14px 14px; display: flex; align-items: center; gap: 14px; }
+  .greet .t { font-family: var(--font-head); font-weight: 700; font-size: 16px; }
+  .cta { border-radius: 999px; padding: 12px 12px 12px 18px; display: flex; align-items: center; gap: 12px; }
+  .cta .t { font-weight: 700; }
+  .duo { display: flex; flex-direction: column; gap: 18px; }
+  .duo > .card { flex: 1; display: flex; align-items: center; }
+  .tile-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .live-card .big { display: flex; align-items: center; gap: 12px; margin: 22px 0 18px; }
+  .live-card .lrow { background: rgba(255,255,255,.55); }
+  [data-theme="dark"] .live-card .lrow { background: rgba(255,255,255,.04); }
+  .status-split { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+  .status-split > div { background: rgba(255,255,255,.6); border-radius: 14px; padding: 10px; }
+  [data-theme="dark"] .status-split > div { background: rgba(255,255,255,.04); }
+  .status-split b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .status-split span { font-size: 11.5px; display: inline-flex; gap: 4px; align-items: center; font-weight: 600; }
+  .status-split .ms { font-size: 14px; }
+</style>
+</head>
+<body data-title="Dashboard" data-crumb="Overview">
+<main class="content">
+
+  <div class="page-head">
+    <div>
+      <div class="lead" id="today"></div>
+      <span class="updated"><span class="live-dot"></span>Updated <b id="updAt">14:32</b> · refreshes every 30 s</span>
+    </div>
+    <div class="actions">
+      <select class="select pillish" aria-label="Period"><option>Today</option><option>This week</option><option>This month</option></select>
+      <a class="btn btn-ghost" data-perm="report_dist.e" href="reports-distance.html"><span class="ms">download</span>Export</a>
+      <a class="btn btn-ink" data-perm="map.v" href="live-map.html"><span class="ms">map</span>Open live map</a>
+    </div>
+  </div>
+
+  <section class="bento">
+    <!-- Row 1 -->
+    <div data-perm="employee.v" class="card mint c-2">
+      <div class="tile-top"><span class="masked">•••• 12 staff</span><span class="icon-circle dark"><span class="ms">groups</span></span></div>
+      <div class="stat-label">On duty now</div>
+      <div class="stat-value" data-count="10">10</div>
+      <div class="stat-cap">of 12 field employees</div>
+    </div>
+
+    <div data-perm="report_dist.v" class="card mint c-2">
+      <div class="tile-top"><label class="switch" title="Tracking live"><input type="checkbox" checked><i></i></label><span class="faint" style="font-size:12px">live</span></div>
+      <div class="stat-label">Team distance</div>
+      <div class="stat-value"><span data-count="370.4" data-dec="1">370.4</span><span class="unit">km</span></div>
+      <div class="stat-cap">today, all employees</div>
+    </div>
+
+    <div data-perm="visit.v" class="card c-4">
+      <div class="row" style="align-items:flex-start;gap:18px">
+        <div style="min-width:110px">
+          <div class="card-head" style="margin:0"><div><div class="title" style="font-size:18px;line-height:1.15">Snapshot<br>at a Glance</div><div class="sub mt-1">Sales from visit reports, today.</div></div></div>
+        </div>
+        <div class="kv" style="flex:1">
+          <div><span>Visits</span><b>62</b></div>
+          <div><span>Change from yesterday</span><b class="trend">+12%</b></div>
+          <div><span>Deal value</span><b>₹4,38,200</b></div>
+          <div><span>Pending payment</span><b>₹1,26,000</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div data-perm="alert.v" class="card lilac c-4 r-2 live-card">
+      <div class="card-head" style="margin:0">
+        <div><div class="title">Live status</div><div class="sub">Needs attention first</div></div>
+        <div class="right"><a class="icon-circle dark" href="live-map.html" aria-label="Open live map"><span class="ms">near_me</span></a></div>
+      </div>
+      <div class="big">
+        <div>
+          <div class="stat-label">Alerts open now</div>
+          <div class="stat-value xl" data-count="5">5</div>
+        </div>
+        <span class="pill pill-dark" style="margin-left:auto"><span class="ms">trending_down</span>−2 vs yesterday</span>
+      </div>
+      <div class="status-split" id="split"></div>
+      <div class="rows" id="attention"></div>
+    </div>
+
+    <!-- Row 2 -->
+    <div data-perm="attendance.v" class="card c-4">
+      <div class="card-head">
+        <div><div class="title">Attendance today</div>
+          <div class="legend mt-1"><span><i></i>Present <b>83%</b></span><span><i class="l2"></i>Late / leave 17%</span></div>
+        </div>
+        <div class="right"><span class="pill">Today <span class="ms">expand_more</span></span></div>
+      </div>
+      <div id="gauge"></div>
+    </div>
+
+    <div data-perm="report_dist.v" class="card c-4">
+      <div class="card-head" style="margin-bottom:4px">
+        <div><div class="title">Distance overview</div><div class="sub">Team km, last 14 days</div></div>
+      </div>
+      <div class="row" style="align-items:flex-end">
+        <div>
+          <div class="row" style="gap:6px;align-items:baseline"><span class="stat-value"><span data-count="370.4" data-dec="1">370.4</span></span><span class="trend"><span class="ms">arrow_upward</span>8.2%</span></div>
+          <div class="stat-cap mt-2">vs. same day last week</div>
+        </div>
+        <div id="candles" style="flex:1;min-width:0;margin-left:8px"></div>
+      </div>
+    </div>
+
+    <!-- Row 3 -->
+    <div data-perm="holiday.v" class="card sage c-2">
+      <div class="tile-top"><span class="icon-circle"><span class="ms">beach_access</span></span><button class="more-btn" aria-label="More"><span class="ms">more_horiz</span></button></div>
+      <div class="stat-label">Next holiday</div>
+      <div class="stat-value" style="font-size:24px">Christmas</div>
+      <div class="stat-cap">Fri, 25 Dec · 19 days</div>
+    </div>
+
+    <div data-perm="map.v" class="card c-4 r-2">
+      <div class="card-head">
+        <div><div class="title">Field team</div><div class="sub">Employees currently on duty</div></div>
+        <div class="right"><a class="more-btn" href="employees.html" aria-label="All employees"><span class="ms">add_circle</span></a></div>
+      </div>
+      <div class="rows" id="team"></div>
+    </div>
+
+    <div class="duo c-3">
+      <div class="card greet">
+        <span class="av" style="background:#121614">AM</span>
+        <div><div class="t" id="hello">Good afternoon, Arjun!</div><div class="faint" style="font-size:12.5px">2 high alerts need a look.</div></div>
+        <button class="more-btn" style="margin-left:auto" aria-label="More"><span class="ms">more_vert</span></button>
+      </div>
+      <div data-perm="employee.c" class="card lilac cta">
+        <span class="icon-circle" style="background:transparent"><span class="ms">person_add</span></span>
+        <div><div class="t">Add an employee</div><div class="faint" style="font-size:12px">Temp password, app login</div></div>
+        <a class="btn btn-ink btn-sm" style="margin-left:auto" href="employees.html#new">Get Started</a>
+      </div>
+    </div>
+
+    <div data-perm="visit.v" class="card c-3">
+      <div class="card-head" style="margin-bottom:6px">
+        <div><div class="title">Order value</div><div class="sub">12-month activity (₹ lakh)</div></div>
+        <div class="right"><span class="stat-value" style="font-size:24px">24.9L</span></div>
+      </div>
+      <div id="orderLine"></div>
+    </div>
+
+    <!-- Row 4 -->
+    <div data-perm="attendance.v" class="card mint c-2">
+      <div class="tile-top"><span class="icon-circle"><span class="ms">schedule</span></span><button class="more-btn" aria-label="More"><span class="ms">more_horiz</span></button></div>
+      <div class="stat-label" style="color:var(--text);font-weight:600">Late check-ins</div>
+      <div class="stat-cap" style="margin:0">After 09:15</div>
+      <div class="stat-value mt-2" style="font-size:24px"><span data-count="3">3</span> people</div>
+    </div>
+
+    <div data-perm="visit.v" class="card mint c-3">
+      <div class="card-head" style="margin-bottom:0">
+        <div><div class="title">Visits this week</div><div class="sub">All employees</div></div>
+        <div class="right"><span class="pill">This Week <span class="ms">expand_more</span></span></div>
+      </div>
+      <div class="row" style="align-items:flex-end;gap:14px">
+        <div style="flex:none"><div class="stat-value" data-count="452">452</div><div class="stat-cap">visits · ↑ 6%</div></div>
+        <div id="visitBars" style="flex:1;min-width:0"></div>
+      </div>
+    </div>
+
+    <div data-perm="visit.v" class="card lilac-r c-3">
+      <div class="stat-label">Collected today</div>
+      <div class="stat-value" data-count="312000" data-prefix="₹" data-inr>₹3,12,000</div>
+      <div class="row mt-2" style="align-items:flex-end">
+        <div class="legend"><span><i></i>Paid 71%</span><span><i class="l2"></i>Pending 29%</span></div>
+        <div id="donut" style="margin-left:auto"></div>
+      </div>
+    </div>
+
+    <!-- Role-specific cards (catalogue): only the roles listed in data-role see them -->
+    <div class="card mint c-4" data-role="website_editor">
+      <div class="tile-top"><span class="icon-circle dark"><span class="ms">inventory_2</span></span><a class="btn btn-ghost btn-sm" href="products.html">Open</a></div>
+      <div class="stat-label">Products in the app</div>
+      <div class="stat-value"><span data-count="7">7</span><span class="unit">active of 8</span></div>
+      <div class="progress thin mt-2"><i style="width:62%"></i></div><div class="stat-cap mt-1">5 of 8 complete (photos + specs + brochure)</div>
+    </div>
+    <div class="card lilac c-4 r-2" data-role="website_editor">
+      <div class="card-head"><div><div class="title">Needs work</div><div class="sub">Missing data the app or website will show</div></div></div>
+      <div class="rows" id="needsWork"></div>
+    </div>
+    <div class="card sage c-4" data-role="website_editor">
+      <div class="card-head"><div><div class="title">Quick actions</div><div class="sub">Catalogue</div></div></div>
+      <div class="stack" style="gap:8px">
+        <a class="btn btn-ink btn-block" href="product-form.html"><span class="ms">add</span>New product</a>
+        <a class="btn btn-ghost btn-block" href="products-import.html"><span class="ms">upload_file</span>Bulk upload (Excel / CSV)</a>
+      </div>
+    </div>
+    <div class="card c-4" data-perm="product.v" data-role="website_editor|sales_coordinator">
+      <div class="card-head"><div><div class="title">Most used in visits</div><div class="sub">Deal lines this month</div></div></div>
+      <div class="rows" id="topProducts"></div>
+    </div>
+    <div class="card c-4" data-role="website_editor">
+      <div class="card-head"><div><div class="title">Recently edited</div><div class="sub">Who changed what</div></div></div>
+      <div class="rows" id="recentEdits"></div>
+    </div>
+  </section>
+
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/admin.js"></script>
+<script>
+  const { ui, charts, fmt, $ } = Admin;
+  $("#today").textContent = fmt.date() + " · Asia/Kolkata";
+  $("#updAt").textContent = fmt.time();
+  const h = +new Date().toLocaleString("en-GB", { hour: "numeric", hour12: false, timeZone: "Asia/Kolkata" });
+  $("#hello").textContent = (h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening") + ", " + Admin.role.who.name.split(" ")[0] + "!";
+  $("#hello").nextElementSibling.textContent = {
+    super_admin: "2 high alerts need a look.", manager: "2 high alerts need a look.", hr: "3 late check-ins and 1 on leave today.",
+    sales_coordinator: "14 visits so far today, 6 with an order.", website_editor: "3 products are missing photos or specs.",
+  }[Admin.roleKey];
+  const greetAv = document.querySelector(".greet .av"); greetAv.textContent = Admin.role.who.initials; greetAv.style.background = Admin.role.who.color;
+
+  // catalogue cards (Website Editor / Sales Coordinator)
+  const P = DEMO.products, CI = DEMO.catInfo;
+  const pIcon = p => `<span class="icon-circle" style="border:0;background:${CI[p.cat].bg};color:#fff"><span class="ms">${CI[p.cat].icon}</span></span>`;
+  const gaps = p => [!p.imgs && "No photos", !p.specs && "No specs", !p.brochure && p.cat === "Scooters" && "No brochure"].filter(Boolean);
+  if ($("#needsWork")) $("#needsWork").innerHTML = P.filter(p => gaps(p).length).map(p => `
+    <a class="lrow" href="product-form.html?id=${p.id}">${pIcon(p)}<div><div class="t">${p.name}</div><div class="s">${gaps(p).join(" · ")}</div></div><div class="end"><span class="badge warn"><span class="ms">edit</span>Fix</span></div></a>`).join("");
+  const maxV = Math.max(...P.map(p => p.visits));
+  if ($("#topProducts")) $("#topProducts").innerHTML = P.slice().sort((a, b) => b.visits - a.visits).slice(0, 4).map(p => `
+    <div class="lrow"><div style="flex:1"><div class="row" style="justify-content:space-between"><span class="t">${p.name}</span><b class="tnum">${p.visits}</b></div><div class="progress thin mt-1"><i style="width:${p.visits / maxV * 100}%"></i></div></div></div>`).join("");
+  if ($("#recentEdits")) $("#recentEdits").innerHTML = P.slice(0, 4).map(p => `
+    <a class="lrow" href="product-view.html?id=${p.id}">${pIcon(p)}<div><div class="t">${p.name}</div><div class="s">${p.by} · ${p.updated}</div></div></a>`).join("");
+
+  // status split
+  const E = DEMO.employees;
+  const cnt = s => E.filter(e => e.status === s).length;
+  $("#split").innerHTML = [["moving", "Moving", "navigation"], ["stopped", "Stopped", "pause_circle"], ["offline", "Offline", "cloud_off"], ["alert", "Alert", "error"]]
+    .map(([k, l, i]) => `<div><b data-count="${cnt(k)}">${cnt(k)}</b><span style="color:var(--${k}-t)"><span class="ms fill">${i}</span>${l}</span></div>`).join("");
+
+  // needs attention
+  const att = E.filter(e => ["alert", "offline"].includes(e.status)).sort((a, b) => (a.status === "alert" ? -1 : 1));
+  $("#attention").innerHTML = att.map(e => `
+    <div class="lrow">${ui.av(e, "sm")}
+      <div><div class="t">${e.name}</div><div class="s">${e.area}</div></div>
+      <div class="end">${ui.status(e)}</div>
+    </div>`).join("");
+
+  // team list
+  const order = { alert: 0, offline: 1, stopped: 2, moving: 3, offduty: 4 };
+  $("#team").innerHTML = E.filter(e => e.status !== "offduty").sort((a, b) => order[a.status] - order[b.status]).slice(0, 6).map(e => `
+    <a class="lrow" href="employee-view.html?id=${e.id}">
+      <span class="icon-circle" style="border:0;background:var(--surface)">${ui.av(e, "sm")}</span>
+      <div><div class="t">${e.name}</div><div class="s">${ui.statusText(e)}</div></div>
+      <div class="end"><span class="dot-online ${e.status === "offline" ? "off" : ""}">${e.status === "offline" ? "Offline" : "Online"}</span></div>
+    </a>`).join("");
+
+  charts.gauge($("#gauge"), 83);
+  charts.candles($("#candles"), [.4, .7, .3, .6, .5, .9, .35, .8, .55, .6, 1, .45, .7, .5]);
+  charts.line($("#orderLine"), { labels: DEMO.months, values: DEMO.orderValue, height: 200, ticks: 3, labelEvery: 3, dots: [1, 4, 7, 10], fmt: v => "₹" + v + " L", tickFmt: v => v + "L" });
+  charts.bars($("#visitBars"), { data: DEMO.visitsWeek, height: 150, barWidth: 26, cap: true, fmt: v => v + " visits" });
+  charts.donut($("#donut"), 71, { size: 78, stroke: 13 });
+
+  // fake polling: refresh the timestamp every 30 s
+  setInterval(() => { $("#updAt").textContent = fmt.time(); Admin.animate($("#updAt"), { opacity: [0.2, 1] }, { duration: 0.6 }); }, 30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google-site-verification" content="Q4FWGLTexIVX2B-2jie8q39ECbwaq2fqtEXgayv8XW8" />
+<script>
+(function(){try{var t=localStorage.getItem('theme')||localStorage.getItem('vm-theme');
+if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+</script>
+<title>Models — Hazra Electrical Bike</title>
+<meta name="description" content="Every Hazra electric scooter in one place. Search in plain words — like “under 40000 best battery” — filter by budget, range, speed and battery, and watch each model in motion.">
+<link rel="icon" href="assets/hazraev.png" type="image/png">
+<link rel="canonical" href="https://hazraelectricalbike.com/models.html">
+<meta property="og:title" content="Models — Hazra Electrical Bike">
+<meta property="og:image" content="https://hazraelectricalbike.com/assets/scutie_light.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.544.0/dist/umd/lucide.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<link rel="stylesheet" href="styles/pages/models.css">
+<link rel="stylesheet" href="styles/bento-glass.css">
+<link rel="preload" href="assets/storm.png" as="image">
+</head>
+<body>
+
+<div class="sbar" id="sbar"></div>
+<div class="cur" id="cur"></div><div class="cur-ring" id="curRing"></div>
+
+<!-- ══════════ NAV (same as index.html; links point back to the home sections) ══════════ -->
+<header class="nav" id="nav">
+  <div class="nav__in">
+    <a class="pill pill--brand brand" href="index.html" style="--n:0"><span class="brand__mark"><img src="assets/hazraev.png" alt=""></span><span class="brand__name">Hazra</span></a>
+    <nav class="pill pill--links links" id="links" aria-label="Main" style="--n:1">
+      <span class="links__blob" id="linksBlob" aria-hidden="true"></span>
+      <a href="models.html" class="is-page" aria-current="page" style="--i:0">Models</a>
+      <a href="index.html#finder" style="--i:1">Find yours</a>
+      <a href="index.html#savings" style="--i:2">Savings</a>
+      <a href="index.html#smart" style="--i:3">Smart</a>
+      <a href="index.html#why" style="--i:4">Compare</a>
+      <a href="index.html#reviews" style="--i:5">Reviews</a>
+      <a href="index.html#journal" style="--i:6">Journal</a>
+      <a class="links__more" href="become-a-dealer.html" style="--i:7"><i data-lucide="store"></i>Dealership</a>
+      <a class="links__more links__more--ride" href="index.html#ride" style="--i:8">Book a test ride <i data-lucide="arrow-right"></i></a>
+    </nav>
+    <div class="pill pill--end nav__end" style="--n:2">
+      <button class="tgl" id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark mode">
+        <span class="tgl__ico tgl__ico--sun" aria-hidden="true"><i data-lucide="sun"></i></span>
+        <span class="tgl__ico tgl__ico--moon" aria-hidden="true"><i data-lucide="moon"></i></span>
+        <span class="tgl__knob" aria-hidden="true"><i data-lucide="sun" class="k-sun"></i><i data-lucide="moon" class="k-moon"></i></span>
+      </button>
+      <a class="nbtn nbtn--line nav__deal" href="become-a-dealer.html" aria-label="Dealership"><i data-lucide="store"></i><span>Dealership</span></a>
+      <a class="nbtn nbtn--flame nav__ride" href="index.html#ride"><span>Test Ride</span><i data-lucide="arrow-up-right"></i></a>
+      <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ══════════ HERO — the turntable dial ══════════
+     A speedometer dial whose arc shows the current model's range,
+     an orbiting ring of model names, and the scooter cutout that
+     follows the cursor. Auto-cycles; arrows or drag to switch. -->
+<section class="mh" id="top">
+  <div class="mh__ghost" id="ghost" aria-hidden="true">Lineup · Lineup · Lineup</div>
+  <div class="wrap mh__grid">
+    <div class="mh__copy">
+      <p class="kicker"><b>●</b> The Hazra lineup · 2026</p>
+      <h1 class="mh__title">
+        <span class="ln"><span style="--i:0">Every road</span></span>
+        <span class="ln"><span style="--i:1">has <span class="it grad">its own</span></span></span>
+        <span class="ln"><span style="--i:2">Hazra.</span></span>
+      </h1>
+      <p class="mh__lead" data-anim="up" style="--d:.5s">Ten electric scooters, from licence-free campus runners to 200&nbsp;km highway cruisers. Tell the search what you need in plain words, and it lines up the best match first.</p>
+      <div class="mh__facts" data-anim="up" style="--d:.6s">
+        <div><b id="fCount">10</b><small>Models</small></div>
+        <div><b id="fFrom">₹35k</b><small>Starting price</small></div>
+        <div><b>200<span style="font-size:.5em">KM</span></b><small>Top range</small></div>
+      </div>
+      <div class="mh__cta" data-anim="up" style="--d:.7s">
+        <a class="btn btn--ink" href="#lineup"><span>Browse all models</span><i data-lucide="arrow-down"></i></a>
+        <button class="btn btn--line" type="button" id="askBtn"><i data-lucide="sparkles"></i><span>Ask the search</span></button>
+      </div>
+    </div>
+
+    <div class="mh__stage" id="stage" aria-roledescription="carousel" aria-label="Model showcase">
+      <span class="mh__hint"><i></i>Move your cursor · drag to switch</span>
+      <div class="mh__disc" id="disc"></div>
+      <div class="mh__wash" id="wash"></div>
+      <svg class="mh__dial" viewBox="0 0 500 500" aria-hidden="true">
+        <defs><linearGradient id="mgrad" x1="0" x2="1"><stop offset="0" stop-color="#7b2ff7"/><stop offset=".5" stop-color="#f0532b"/><stop offset="1" stop-color="#f7941d"/></linearGradient></defs>
+        <g id="ticks"></g>
+        <circle class="trk" cx="250" cy="250" r="232" stroke-dasharray="1093 1458" transform="rotate(135 250 250)"/>
+        <circle class="arc" id="arc" cx="250" cy="250" r="232" stroke-dasharray="1093 1458" stroke-dashoffset="1093" transform="rotate(135 250 250)"/>
+        <g class="mh__needle" id="needle"><circle cx="250" cy="18" r="7" fill="var(--flame)"/></g>
+      </svg>
+      <svg class="mh__orbit" viewBox="0 0 500 500" aria-hidden="true">
+        <defs><path id="orb" d="M250,250 m-196,0 a196,196 0 1,1 392,0 a196,196 0 1,1 -392,0"/></defs>
+        <text><textPath href="#orb" id="orbTxt"></textPath></text>
+      </svg>
+      <div class="mh__shadow"></div>
+      <div class="mh__bike" id="bike" data-depth="22"><img id="bikeImg" src="assets/storm.png" alt="" draggable="false"></div>
+      <div class="mh__read mh__read--a" data-depth="40"><b id="rRange">120</b><small>km · range</small></div>
+      <div class="mh__read mh__read--b" data-depth="-30"><b id="rSpeed">55</b><small>km/h · top speed</small></div>
+      <div class="mh__read mh__read--c" data-depth="34"><b id="rPrice">₹61k</b><small>starting price</small></div>
+      <div class="mh__sw">
+        <button type="button" id="hPrev" aria-label="Previous model"><i data-lucide="arrow-left"></i></button>
+        <div class="mh__name" aria-live="polite"><a href="#lineup" id="hGo"><b id="hName">Matic S1</b><small id="hIdx">01 / 10 · VIEW ↓</small></a></div>
+        <button type="button" id="hNext" aria-label="Next model"><i data-lucide="arrow-right"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tick" aria-hidden="true"><div class="tick__in" id="tick"></div></div>
+</section>
+
+<!-- ══════════ LINEUP — smart search + filters + grid ══════════ -->
+<section class="ml" id="lineup">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="kicker" data-anim="up"><b>01</b> — The whole lineup</p>
+        <h2 class="h2" data-anim="up" style="--d:.08s">Find <span class="it">your</span> match</h2>
+      </div>
+      <p class="lead" data-anim="up" style="--d:.16s">Type it the way you'd say it: <b>“under 40000 best battery scooter”</b>, <b>“no licence for college”</b>, <b>“fastest 150 km lithium”</b>. Hover a card to watch it ride; tap 360° to spin it.</p>
+    </div>
+
+    <div class="finder" id="finder">
+      <div class="finder__bar">
+        <label class="sbox">
+          <i data-lucide="search"></i>
+          <input id="q" type="search" placeholder=" " autocomplete="off" spellcheck="false" aria-label="Search scooters, e.g. under 40000 best battery scooter" aria-describedby="intent">
+          <span class="sbox__ph" id="ph" aria-hidden="true"></span>
+          <button class="sbox__x" type="button" id="qClear" aria-label="Clear search"><i data-lucide="x"></i></button>
+        </label>
+        <div class="sortsel"><i data-lucide="arrow-up-down"></i>
+          <select id="sort" aria-label="Sort by">
+            <option value="featured">Featured</option>
+            <option value="rating">Rating: high → low</option>
+            <option value="price-asc">Price: low → high</option>
+            <option value="price-desc">Price: high → low</option>
+            <option value="range">Longest range</option>
+            <option value="battery">Biggest battery</option>
+            <option value="speed">Fastest</option>
+          </select>
+        </div>
+        <button class="fbtn" type="button" id="fBtn" aria-expanded="false" aria-controls="fpanel"><i data-lucide="sliders-horizontal"></i><span>Filters</span><em id="fCountBadge">0</em></button>
+      </div>
+
+      <div class="fpanel" id="fpanel"><div>
+        <div class="fpanel__in">
+          <div class="fgrp fgrp--wide"><h5>Ride type</h5><div class="opts" data-key="cat" id="optCat"></div></div>
+          <div class="fgrp"><h5>Budget <output id="oBudget">Any</output></h5>
+            <div class="rng" id="rngPrice"><div class="rng__trk"></div><div class="rng__fill" id="rngFill"></div>
+              <input type="range" id="pMin" min="30000" max="110000" step="1000" value="30000" aria-label="Minimum price">
+              <input type="range" id="pMax" min="30000" max="110000" step="1000" value="110000" aria-label="Maximum price"></div></div>
+          <div class="fgrp"><h5>Minimum range <output id="oRange">Any</output></h5>
+            <div class="rng"><div class="rng__trk"></div><div class="rng__fill" id="rngFill2" style="left:0"></div>
+              <input type="range" id="rMin" min="0" max="200" step="10" value="0" aria-label="Minimum range in km"></div></div>
+          <div class="fgrp"><h5>Battery</h5><div class="opts" data-key="bat">
+            <button type="button" data-v="" class="on">Any</button><button type="button" data-v="li">Lithium-ion</button><button type="button" data-v="gr">Graphene</button></div></div>
+          <div class="fgrp"><h5>Top speed</h5><div class="opts" data-key="spd">
+            <button type="button" data-v="" class="on">Any</button><button type="button" data-v="low">≤25 · no licence</button><button type="button" data-v="mid">45–55</button><button type="button" data-v="high">60+</button></div></div>
+          <div class="fgrp"><h5>Rating</h5><div class="opts" data-key="rate">
+            <button type="button" data-v="" class="on">Any</button><button type="button" data-v="4.5">4.5★ +</button><button type="button" data-v="4.8">4.8★ +</button></div></div>
+          <div class="fpanel__foot">
+            <button class="lnk" type="button" id="fReset"><i data-lucide="rotate-ccw"></i>Reset all</button>
+            <button class="btn btn--flame" type="button" id="fApply"><span id="fShow">Show 10 scooters</span><i data-lucide="arrow-right"></i></button>
+          </div>
+        </div>
+      </div></div>
+
+      <div class="intent" id="intent" aria-live="polite"></div>
+    </div>
+
+    <div class="ml__meta">
+      <p class="ml__count"><b id="count">10</b> of <span id="total">10</span> scooters</p>
+      <p class="kicker" id="sortNote">Featured order</p>
+    </div>
+
+    <div class="mgrid" id="grid">
+      <div class="empty" id="empty">
+        <div class="empty__ic"><i data-lucide="search-x"></i></div>
+        <h3>No exact match</h3>
+        <p id="emptyMsg">Nothing fits every condition. Loosen one of them, or try one of these:</p>
+        <div class="ideas" id="emptyIdeas"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ MATCH — persona shortcuts ══════════ -->
+<section class="match" id="match">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="kicker" data-anim="up"><b>02</b> — Not sure where to start?</p>
+        <h2 class="h2" data-anim="up" style="--d:.08s">Start <span class="it">with</span> you</h2>
+      </div>
+      <p class="lead" data-anim="up" style="--d:.16s">Pick the rider that sounds like you. We'll type the search for you and line up the best-rated scooters first.</p>
+    </div>
+    <div class="match__grid" id="personas"></div>
+  </div>
+</section>
+
+<!-- ══════════ STILL DECIDING ══════════ -->
+<section class="decide">
+  <div class="wrap">
+    <div class="decide__box" data-anim="scale">
+      <div>
+        <p class="kicker" style="color:#ffffff99"><b>03</b> — Still deciding?</p>
+        <h2 class="h2" style="margin-top:16px">Ride it <span class="it grad">before</span> you pick</h2>
+        <p>Book a free test ride at your nearest dealer. Thirty minutes on the real road tells you more than any spec sheet.</p>
+      </div>
+      <div class="decide__acts">
+        <a class="btn btn--flame" href="index.html#ride"><span>Book a test ride</span><i data-lucide="arrow-up-right"></i></a>
+        <a class="btn btn--line" href="dealer-locator.html"><i data-lucide="map-pin"></i><span>Find a dealer</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer class="foot" id="contact">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div>
+        <a class="brand" href="index.html"><img src="assets/hazraev.png" alt="">Hazra Electrical Bike</a>
+        <ul class="foot__contact" style="margin-top:20px">
+          <li><i data-lucide="phone"></i><a href="tel:+919829016542">+91 98290 16542</a></li>
+          <li><i data-lucide="mail"></i><a href="mailto:info@hazraev.com">info@hazraev.com</a></li>
+          <li><i data-lucide="map-pin"></i><span>Sahibabad Industrial Area, Ghaziabad, Uttar Pradesh 201010</span></li>
+        </ul>
+      </div>
+      <div><h4>Scooters</h4><ul><li><a href="models.html">All models</a></li><li><a href="nja-7.html">NJA ~ 7</a></li><li><a href="ev-details.html">EV details</a></li><li><a href="index.html#savings">Savings calculator</a></li><li><a href="#lineup">Find my scooter</a></li></ul></div>
+      <div><h4>Ownership</h4><ul><li><a href="dealer-locator.html">Find a dealer</a></li><li><a href="warranty-free.html">Free warranty</a></li><li><a href="warranty-paid.html">Extended warranty</a></li><li><a href="battery-use.html">Battery care</a></li><li><a href="app-download-page.html">Get the app</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="our-story.html">Our story</a></li><li><a href="become-a-dealer.html">Become a dealer</a></li><li><a href="career.html">Careers</a></li><li><a href="blog.html">Journal</a></li><li><a href="contest.html">Reels contest</a></li></ul></div>
+    </div>
+    <div class="foot__cities">
+      <h4>Price in your city</h4>
+      <div class="chips"><a class="chip" href="dealer-locator.html#kolkata">Kolkata</a><a class="chip" href="dealer-locator.html#delhi">Delhi</a><a class="chip" href="dealer-locator.html#lucknow">Lucknow</a><a class="chip" href="dealer-locator.html#patna">Patna</a><a class="chip" href="dealer-locator.html#jaipur">Jaipur</a><a class="chip" href="dealer-locator.html#bhopal">Bhopal</a><a class="chip" href="dealer-locator.html#indore">Indore</a><a class="chip" href="dealer-locator.html#ghaziabad">Ghaziabad</a><a class="chip" href="dealer-locator.html">All cities →</a></div>
+    </div>
+    <div class="mark" aria-hidden="true" id="mark">HAZRA·EV</div>
+    <div class="foot__base"><span>© 2026 Hazra Electrical Bike</span>
+      <nav aria-label="Social and legal"><a href="#">Instagram ↗</a><a href="#">YouTube ↗</a><a href="#">Facebook ↗</a><a href="#">Privacy</a><a href="#">Terms</a><a href="warranty-free.html">Warranty policy</a></nav>
+      <span>Follow Elegant ⚡</span></div>
+  </div>
+</footer>
+
+<!-- ══════════ FLOATING ACTION DOCK ══════════ -->
+<aside class="dock" aria-label="Quick actions">
+  <a href="index.html#ride" aria-label="Book a test drive"><i data-lucide="bike"></i><span>Test Drive</span></a>
+  <a href="dealership-enquiry.html" aria-label="Dealership enquiry"><i data-lucide="store"></i><span>Dealership</span></a>
+  <a href="tel:+919829016542" aria-label="Call Hazra Electrical Bike"><i data-lucide="phone"></i><span>Call Us</span></a>
+  <a href="https://wa.me/919829016542" target="_blank" rel="noopener noreferrer" data-wa aria-label="Chat on WhatsApp (opens in a new tab)"><i data-lucide="message-circle"></i><span>WhatsApp</span></a>
+</aside>
+
+<script src="scripts/models.js"></script>
+</body>
+</html>
