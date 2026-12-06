@@ -3,11 +3,17 @@
 namespace App\Providers;
 
 use App\Models\Employee;
+use App\Models\User;
+use App\Policies\RolePolicy;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Spatie\Permission\Models\Role;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -32,5 +38,15 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(5)->by(Employee::normalizePhone((string) $request->input('phone')).'|'.$request->ip()),
             Limit::perMinute(20)->by($request->ip()),
         ]);
+
+        // Shield's Role policy sits outside policy discovery (vendor model)
+        Gate::policy(Role::class, RolePolicy::class);
+
+        // Staff "last login" column on the Staff page
+        Event::listen(Login::class, function (Login $event) {
+            if ($event->user instanceof User) {
+                $event->user->forceFill(['last_login_at' => now()])->saveQuietly();
+            }
+        });
     }
 }

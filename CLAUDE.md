@@ -41,4 +41,5 @@ Each finished step adds one line: step number, date, one-line deviation from the
 - [x] 04 API auth — 2026-12-07. Fixed doc test typo (B phone → 9000000002); added phone-limit + no-Accept 401 tests; `redirectGuestsTo` null on api domain (was 500).
 - [x] 05 location upload — 2026-12-07. As doc; added heartbeat-accuracy test.
 - [x] 06 distance/stops/summary — 2026-12-07. Test fix: visit times passed to `Visit::create` need `->utc()` (Eloquent stores wall-clock, no tz convert). Geocode not run live.
+- [x] 07 roles & staff — 2026-12-07. Shield 4.3 (perms `Update:Employee`, only Employee/User/Role exist yet → other roles get perms as later resources land; re-run RoleSeeder). ForcePasswordChange defers to 2FA setup (Filament MFA check runs after it). Test: shield:generate `--option=permissions` (don’t overwrite edited UserPolicy). Panel access check for non-local envs done (`canAccessPanel` = is_active).
 - On hold: 16 (website/enquiries) — waiting for HTML design.

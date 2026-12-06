@@ -13,8 +13,20 @@ class Employee extends Authenticatable
 
     protected $hidden = ['password', 'fcm_token'];
 
+    /** Same as the DB default, so a freshly created model has it without refresh(). */
+    protected $attributes = ['must_change_password' => false];
+
+    /** Identity colours (design/02-foundations §4.2). */
+    public const COLORS = ['#2563EB', '#DB2777', '#0E7490', '#4338CA', '#A21CAF', '#78350F'];
+
     protected static function booted(): void
     {
+        static::saving(function (Employee $employee) {
+            if ($employee->isDirty('is_active')) {
+                $employee->deactivated_at = $employee->is_active ? null : now();
+            }
+        });
+
         // Password changed or account disabled by admin → phone is logged out on next request.
         static::updated(function (Employee $employee) {
             if ($employee->wasChanged('password')
@@ -31,6 +43,8 @@ class Employee extends Authenticatable
             'is_active' => 'boolean',
             'last_seen_at' => 'datetime',
             'consented_at' => 'datetime',
+            'must_change_password' => 'boolean',
+            'deactivated_at' => 'datetime',
         ];
     }
 

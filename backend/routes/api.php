@@ -10,8 +10,9 @@ Route::domain(config('app.api_domain'))->middleware('api.app-version')->group(fu
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
     Route::middleware('auth:sanctum')->group(function () {
-        // Allowed before the first password change (Step 7 adds PUT /password here)
+        // Allowed before the first password change
         Route::get('/me', [AuthController::class, 'me']);
+        Route::put('/password', [AuthController::class, 'changePassword']);
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::post('/consent', [AuthController::class, 'consent']);
 

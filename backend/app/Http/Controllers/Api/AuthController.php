@@ -73,12 +73,30 @@ class AuthController extends Controller
         return response()->noContent();
     }
 
+    /** First login / after admin reset. Allowed while the password-changed gate is closed. */
+    public function changePassword(Request $request)
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'current_password:sanctum'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $employee = $request->user();
+        $deviceName = $employee->currentAccessToken()->name;
+
+        // Password change revokes all tokens (Step 4 hook) → issue a fresh one for this device.
+        $employee->update(['password' => $data['password'], 'must_change_password' => false]);
+
+        return ['token' => $employee->createToken($deviceName)->plainTextToken];
+    }
+
     private function profile(Employee $employee): array
     {
         return $employee->only(['id', 'name', 'phone', 'color', 'duty_start', 'duty_end']) + [
             'photo_url' => $employee->photo_path ? Storage::disk('public')->url($employee->photo_path) : null,
             'tracking' => config('tracker'),
             'consent_version' => $employee->consent_version,
+            'must_change_password' => $employee->must_change_password,
             'privacy_version' => config('tracker.privacy_version'),
             'min_app_version' => (int) config('tracker.min_app_version'),
             'apk_url' => config('tracker.apk_url'),
