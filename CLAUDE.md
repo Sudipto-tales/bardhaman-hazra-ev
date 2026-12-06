@@ -37,4 +37,5 @@ Full spec: `docs/PLAN.md`. Build steps: `docs/implementation/NN-*.md`. UI design
 Each finished step adds one line: step number, date, one-line deviation from the doc (if any).
 - [ ] 01 requirements
 - [x] 02 Laravel setup — 2026-12-07. Laravel 13 + Filament 5. Git repo at project root. No HasApiTokens on User (employees only). Panel access for non-local envs left to 07.
+- [x] 03 database — 2026-12-07. As doc; added DatabaseSchemaTest (doc had no Tests section).
 - On hold: 16 (website/enquiries) — waiting for HTML design.
