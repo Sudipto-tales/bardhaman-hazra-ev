@@ -97,6 +97,7 @@ class AuthController extends Controller
             'tracking' => config('tracker'),
             'consent_version' => $employee->consent_version,
             'must_change_password' => $employee->must_change_password,
+            'visit_options' => config('visits'),
             'privacy_version' => config('tracker.privacy_version'),
             'min_app_version' => (int) config('tracker.min_app_version'),
             'apk_url' => config('tracker.apk_url'),

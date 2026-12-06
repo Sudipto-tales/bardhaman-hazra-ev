@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Employee;
 use App\Models\User;
 use App\Policies\RolePolicy;
+use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -38,6 +39,9 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(5)->by(Employee::normalizePhone((string) $request->input('phone')).'|'.$request->ip()),
             Limit::perMinute(20)->by($request->ip()),
         ]);
+
+        // DB stores UTC; admin shows/enters times in local time
+        FilamentTimezone::set(config('app.display_timezone'));
 
         // Shield's Role policy sits outside policy discovery (vendor model)
         Gate::policy(Role::class, RolePolicy::class);

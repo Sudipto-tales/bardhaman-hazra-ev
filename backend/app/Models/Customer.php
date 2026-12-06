@@ -21,7 +21,23 @@ class Customer extends Model
         return Attribute::set(fn ($v) => Employee::normalizePhone($v));
     }
 
-    public function contacts() { return $this->hasMany(CustomerContact::class); }
-    public function visits() { return $this->hasMany(Visit::class); }
-    public function stops() { return $this->hasMany(Stop::class); }
+    public function contacts()
+    {
+        return $this->hasMany(CustomerContact::class);
+    }
+
+    public function visits()
+    {
+        return $this->hasMany(Visit::class);
+    }
+
+    public function stops()
+    {
+        return $this->hasMany(Stop::class);
+    }
+
+    public function createdBy()
+    {
+        return $this->belongsTo(Employee::class, 'created_by_employee_id');
+    }
 }

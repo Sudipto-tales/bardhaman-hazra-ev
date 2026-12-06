@@ -42,4 +42,5 @@ Each finished step adds one line: step number, date, one-line deviation from the
 - [x] 05 location upload — 2026-12-07. As doc; added heartbeat-accuracy test.
 - [x] 06 distance/stops/summary — 2026-12-07. Test fix: visit times passed to `Visit::create` need `->utc()` (Eloquent stores wall-clock, no tz convert). Geocode not run live.
 - [x] 07 roles & staff — 2026-12-07. Shield 4.3 (perms `Update:Employee`, only Employee/User/Role exist yet → other roles get perms as later resources land; re-run RoleSeeder). ForcePasswordChange defers to 2FA setup (Filament MFA check runs after it). Test: shield:generate `--option=permissions` (don’t overwrite edited UserPolicy). Panel access check for non-local envs done (`canAccessPanel` = is_active).
+- [x] 08 visit reports — 2026-12-07. §8.6 QR review skipped (Step 16). Map pin/mini map = OpenStreetMap links (no embedded map). Added Visit::flags()/scopeFlagged (MariaDB SQL), FilamentTimezone = display tz, AdminVisitPagesTest. Local php.ini post_max_size 8M < 16M (17 §17.3), not changed.
 - On hold: 16 (website/enquiries) — waiting for HTML design.

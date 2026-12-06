@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\LocationController;
+use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\VisitController;
 use Illuminate\Support\Facades\Route;
 
 Route::domain(config('app.api_domain'))->middleware('api.app-version')->group(function () {
@@ -20,6 +23,11 @@ Route::domain(config('app.api_domain'))->middleware('api.app-version')->group(fu
         Route::middleware('api.password-changed')->group(function () {
             Route::put('/fcm-token', [AuthController::class, 'fcmToken']);
             Route::post('/locations/batch', [LocationController::class, 'batch'])->middleware('throttle:60,1');
+
+            Route::get('/customers/sync', [CustomerController::class, 'sync']);
+            Route::get('/customers/{customer}', [CustomerController::class, 'show'])->whereNumber('customer');
+            Route::get('/products', [ProductController::class, 'index']);
+            Route::post('/visits', [VisitController::class, 'store'])->middleware('throttle:30,1');
         });
     });
 });
