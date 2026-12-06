@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Laravel\Sanctum\HasApiTokens;
 
@@ -10,6 +11,17 @@ class Employee extends Authenticatable
     use HasApiTokens;
 
     protected $hidden = ['password', 'fcm_token'];
+
+    protected static function booted(): void
+    {
+        // Password changed or account disabled by admin → phone is logged out on next request.
+        static::updated(function (Employee $employee) {
+            if ($employee->wasChanged('password')
+                || ($employee->wasChanged('is_active') && ! $employee->is_active)) {
+                $employee->tokens()->delete();
+            }
+        });
+    }
 
     protected function casts(): array
     {
@@ -27,15 +39,38 @@ class Employee extends Authenticatable
         return $phone === null ? null : substr(preg_replace('/\D/', '', $phone), -10);
     }
 
-    protected function phone(): \Illuminate\Database\Eloquent\Casts\Attribute
+    protected function phone(): Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::set(fn ($v) => self::normalizePhone($v));
+        return Attribute::set(fn ($v) => self::normalizePhone($v));
     }
 
-    public function locations() { return $this->hasMany(Location::class); }
-    public function stops() { return $this->hasMany(Stop::class); }
-    public function dailySummaries() { return $this->hasMany(DailySummary::class); }
-    public function attendances() { return $this->hasMany(Attendance::class); }
-    public function visits() { return $this->hasMany(Visit::class); }
-    public function alerts() { return $this->hasMany(Alert::class); }
+    public function locations()
+    {
+        return $this->hasMany(Location::class);
+    }
+
+    public function stops()
+    {
+        return $this->hasMany(Stop::class);
+    }
+
+    public function dailySummaries()
+    {
+        return $this->hasMany(DailySummary::class);
+    }
+
+    public function attendances()
+    {
+        return $this->hasMany(Attendance::class);
+    }
+
+    public function visits()
+    {
+        return $this->hasMany(Visit::class);
+    }
+
+    public function alerts()
+    {
+        return $this->hasMany(Alert::class);
+    }
 }

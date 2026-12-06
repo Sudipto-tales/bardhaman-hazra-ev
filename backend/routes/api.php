@@ -1,7 +1,22 @@
 <?php
 
+use App\Http\Controllers\Api\AuthController;
 use Illuminate\Support\Facades\Route;
 
-Route::domain(config('app.api_domain'))->group(function () {
+Route::domain(config('app.api_domain'))->middleware('api.app-version')->group(function () {
     Route::get('/ping', fn () => ['ok' => true, 'time' => now()->toIso8601String()]);
+
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
+
+    Route::middleware('auth:sanctum')->group(function () {
+        // Allowed before the first password change (Step 7 adds PUT /password here)
+        Route::get('/me', [AuthController::class, 'me']);
+        Route::post('/logout', [AuthController::class, 'logout']);
+        Route::post('/consent', [AuthController::class, 'consent']);
+
+        // Everything else — later steps add their routes inside this group
+        Route::middleware('api.password-changed')->group(function () {
+            Route::put('/fcm-token', [AuthController::class, 'fcmToken']);
+        });
+    });
 });

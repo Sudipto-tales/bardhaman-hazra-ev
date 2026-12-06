@@ -38,4 +38,5 @@ Each finished step adds one line: step number, date, one-line deviation from the
 - [ ] 01 requirements
 - [x] 02 Laravel setup — 2026-12-07. Laravel 13 + Filament 5. Git repo at project root. No HasApiTokens on User (employees only). Panel access for non-local envs left to 07.
 - [x] 03 database — 2026-12-07. As doc; added DatabaseSchemaTest (doc had no Tests section).
+- [x] 04 API auth — 2026-12-07. Fixed doc test typo (B phone → 9000000002); added phone-limit + no-Accept 401 tests; `redirectGuestsTo` null on api domain (was 500).
 - On hold: 16 (website/enquiries) — waiting for HTML design.
