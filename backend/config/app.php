@@ -67,6 +67,8 @@ return [
 
     'timezone' => 'UTC',
 
+    'display_timezone' => env('DISPLAY_TIMEZONE', 'Asia/Kolkata'),
+
     'web_domain' => env('WEB_DOMAIN'),
     'admin_domain' => env('ADMIN_DOMAIN'),
     'api_domain' => env('API_DOMAIN'),

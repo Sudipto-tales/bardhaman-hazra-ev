@@ -40,4 +40,5 @@ Each finished step adds one line: step number, date, one-line deviation from the
 - [x] 03 database — 2026-12-07. As doc; added DatabaseSchemaTest (doc had no Tests section).
 - [x] 04 API auth — 2026-12-07. Fixed doc test typo (B phone → 9000000002); added phone-limit + no-Accept 401 tests; `redirectGuestsTo` null on api domain (was 500).
 - [x] 05 location upload — 2026-12-07. As doc; added heartbeat-accuracy test.
+- [x] 06 distance/stops/summary — 2026-12-07. Test fix: visit times passed to `Visit::create` need `->utc()` (Eloquent stores wall-clock, no tz convert). Geocode not run live.
 - On hold: 16 (website/enquiries) — waiting for HTML design.
