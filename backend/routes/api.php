@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\LocationController;
 use Illuminate\Support\Facades\Route;
 
 Route::domain(config('app.api_domain'))->middleware('api.app-version')->group(function () {
@@ -17,6 +18,7 @@ Route::domain(config('app.api_domain'))->middleware('api.app-version')->group(fu
         // Everything else — later steps add their routes inside this group
         Route::middleware('api.password-changed')->group(function () {
             Route::put('/fcm-token', [AuthController::class, 'fcmToken']);
+            Route::post('/locations/batch', [LocationController::class, 'batch'])->middleware('throttle:60,1');
         });
     });
 });

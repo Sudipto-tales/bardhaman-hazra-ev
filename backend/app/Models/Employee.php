@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Support\Carbon;
 use Laravel\Sanctum\HasApiTokens;
 
 class Employee extends Authenticatable
@@ -42,6 +43,28 @@ class Employee extends Authenticatable
     protected function phone(): Attribute
     {
         return Attribute::set(fn ($v) => self::normalizePhone($v));
+    }
+
+    /** Once per type per hour of event time; with $key (e.g. "visit:123") once ever per key. Push to admin: Step 12. */
+    public function raiseAlert(string $type, string $message, array $data = [], ?\DateTimeInterface $at = null, ?string $key = null): void
+    {
+        $at = Carbon::instance($at ?? now()); // event time (a backlog upload must not stamp "now")
+
+        $recent = $this->alerts()
+            ->where('type', $type)
+            ->when($key,
+                fn ($q) => $q->where('data->key', $key),
+                fn ($q) => $q->whereBetween('occurred_at', [$at->copy()->subHour(), $at->copy()->addHour()]))
+            ->exists();
+
+        if (! $recent) {
+            $this->alerts()->create([
+                'type' => $type,
+                'message' => $message,
+                'data' => ($key ? ['key' => $key] : []) + $data ?: null,
+                'occurred_at' => $at,
+            ]);
+        }
     }
 
     public function locations()
