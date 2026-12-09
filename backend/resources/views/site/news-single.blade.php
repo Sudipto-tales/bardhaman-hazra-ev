@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>(function(){try{var t=localStorage.getItem('theme')||localStorage.getItem('vm-theme');if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<title>News | Hazra Electrical Bike</title>
+<meta name="description" content="News from Hazra Electrical Bike.">
+<link rel="canonical" href="https://hazraelectricalbike.com/news-single.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Hazra Electrical Bike">
+<meta property="og:title" content="News | Hazra Electrical Bike">
+<meta property="og:description" content="News from Hazra Electrical Bike.">
+<meta property="og:image" content="https://hazraelectricalbike.com/assets/storm.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{{ asset('assets/hazraev.png') }}" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset('styles/site.css') }}">
+<link rel="stylesheet" href="{{ asset('styles/components/nav.css') }}">
+<link rel="stylesheet" href="{{ asset('styles/components/site-chrome.css') }}">
+<script src="https://unpkg.com/lucide@0.544.0/dist/umd/lucide.min.js" defer></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="sbar" id="sbar"></div>
+<div class="cur" id="cur"></div><div class="cur-ring" id="curRing"></div>
+<!-- SITE:NAV -->
+@include('site.partials.nav', ['page' => 'news-single'])
+<!-- /SITE:NAV -->
+
+<main id="main" data-kind="news">
+<div id="art"></div>
+<section class="sec sec--alt">
+  <div class="wrap">
+    <div class="head"><div><div class="kicker"><b>●</b> Keep reading</div><h2 class="h2" style="margin-top:14px">Related <span class="it">news.</span></h2></div>
+      <a class="btn btn--line" href="{{ route('site.news') }}">All news <i data-lucide="arrow-right"></i></a></div>
+    <div class="acards" id="related"></div>
+  </div>
+</section>
+</main>
+
+<!-- SITE:FOOT -->
+@include('site.partials.footer', ['page' => 'news-single'])
+<!-- /SITE:FOOT -->
+<!-- SITE:DOCK -->
+@include('site.partials.dock', ['page' => 'news-single'])
+<!-- /SITE:DOCK -->
+<script src="{{ asset('scripts/chrome.js') }}" defer></script>
+<script src="{{ asset('scripts/data.js') }}" defer></script>
+<script src="{{ asset('scripts/site.js') }}" defer></script>
+<script src="{{ asset('scripts/pages/article.js') }}" defer></script>
+</body>
+</html>

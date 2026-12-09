@@ -1,0 +1,86 @@
+<?php
+
+namespace Tests\Feature;
+
+use Tests\TestCase;
+
+/** Step 16: public website pages generated from html/website/ (html/website/tools/to-blade.py). */
+class WebsiteTest extends TestCase
+{
+    private function web(string $path = '/'): string
+    {
+        return 'http://'.config('app.web_domain').$path;
+    }
+
+    public function test_every_page_returns_200(): void
+    {
+        foreach (config('site.pages') as $page => $uri) {
+            $this->get(route("site.$page"))->assertOk()->assertSee('<!DOCTYPE html>', false);
+        }
+        $this->assertCount(21, config('site.pages'));
+    }
+
+    public function test_pages_only_on_web_domain(): void
+    {
+        $this->get('http://'.config('app.api_domain').'/models')->assertNotFound();
+        $this->get('http://'.config('app.admin_domain').'/models')->assertNotFound();
+    }
+
+    public function test_html_file_links_redirect_to_clean_urls(): void
+    {
+        $this->get($this->web('/models.html?q=matic%20s1'))->assertMovedPermanently()->assertRedirect($this->web('/models?q=matic%20s1'));
+        $this->get($this->web('/index.html'))->assertRedirect(route('site.index'));
+        $this->get($this->web('/privacy.html'))->assertRedirect($this->web('/privacy-policy'));
+        $this->get($this->web('/warranty-free.html?vin=X1'))->assertRedirect($this->web('/warranty-registration?vin=X1'));
+        $this->get($this->web('/warranty-paid.html'))->assertRedirect($this->web('/extended-warranty'));
+        $this->get($this->web('/dealer-locator.html'))->assertRedirect($this->web('/showroom'));
+        $this->get($this->web('/nope.html'))->assertNotFound();
+    }
+
+    public function test_app_privacy_notice_and_website_privacy_policy_are_separate(): void
+    {
+        $this->get($this->web('/privacy'))->assertOk()->assertSee(config('tracker.privacy_version'));
+        $this->get($this->web('/privacy-policy'))->assertOk()->assertDontSee(config('tracker.privacy_version'));
+    }
+
+    public function test_nav_hides_the_open_page_link(): void
+    {
+        $hidden = '~<a hidden aria-hidden="true"\s+href="http://[^"/]+/models"~';
+        $this->assertMatchesRegularExpression($hidden, $this->get(route('site.models'))->getContent());
+        $this->assertDoesNotMatchRegularExpression($hidden, $this->get(route('site.contact'))->getContent());
+    }
+
+    public function test_static_files_exist(): void
+    {
+        foreach (['styles/site.css', 'scripts/chrome.js', 'scripts/data.js', 'assets/hazraev.png'] as $file) {
+            $this->assertFileExists(public_path($file));
+        }
+    }
+
+    /** Markup unchanged: rendered page == design file once URLs are mapped back to relative file names. */
+    public function test_rendered_pages_match_the_design(): void
+    {
+        $design = base_path('../html/website');
+        if (! is_dir($design)) {
+            $this->markTestSkipped('html/website not present');
+        }
+        $pageOf = array_flip(array_map(fn ($uri) => trim($uri, '/'), config('site.pages')));
+        $host = 'http://'.preg_quote(config('app.web_domain'), '~').'(?::\d+)?';
+
+        foreach (config('site.pages') as $page => $uri) {
+            $html = $this->get(route("site.$page"))->getContent();
+            $html = preg_replace("~$host/((?:assets|styles|scripts)/)~", '$1', $html);
+            $html = preg_replace_callback("~$host(?:/([a-z0-9-]*))?(?=[\"?#])~", fn ($m) => $pageOf[$m[1] ?? ''].'.html', $html);
+
+            $source = file_get_contents("$design/$page.html");
+            $source = preg_replace_callback('~href="([a-z0-9-]+)\.html~', fn ($m) => 'href="'.config("site.aliases.$m[1]", $m[1]).'.html', $source);
+
+            $this->assertSame($this->normalize($source), $this->normalize($html), "$page differs from html/website/$page.html");
+        }
+    }
+
+    private function normalize(string $html): string
+    {
+        return preg_replace(['~\s+~', '~> <~'], [' ', '><'], trim($html));
+    }
+}

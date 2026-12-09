@@ -1,0 +1,366 @@
+/* ══════════════════════════════════════════════════════════
+   bento-glass.css — subtle frosted-glass + bento layer for
+   index.html. Loaded AFTER the page's inline <style>.
+
+   Rules of this layer:
+   · Surfaces, borders, radii, gaps and grid placement only.
+     No keyframes, no transition timings, no transforms. Every
+     animation and scroll effect in the page stays as it was.
+   · The hero carries its own glossy-glass panels (see the
+     "HERO · glossy glass" block in index.html).
+   · Real backdrop blur is used only where something with detail
+     sits behind the glass (photos, page content under the nav,
+     the flame CTA). Tiles that sit on the smooth ambient wash
+     get the translucent glass fill without blur: blurring a soft
+     gradient looks the same and costs a repaint every frame.
+   ══════════════════════════════════════════════════════════ */
+
+:root{
+  --tile-r:   28px;
+  --tile-r-sm:20px;
+  --tile-gap: clamp(10px,1.1vw,16px);
+  --tile-pad: clamp(20px,2.2vw,30px);
+
+  --gl-fill:  color-mix(in srgb,var(--card) 56%,transparent);
+  --gl-fill-2:color-mix(in srgb,var(--card) 78%,transparent);
+  --gl-sheen: linear-gradient(140deg,rgba(255,255,255,.55),rgba(255,255,255,0) 42%);
+  --gl-edge:  rgba(255,255,255,.72);
+  --gl-hair:  rgba(21,17,14,.06);
+  --gl-blur:  16px;
+  --gl-shadow:inset 0 1px 0 rgba(255,255,255,.75),
+              0 0 0 .5px var(--gl-hair),
+              0 18px 40px -26px rgba(21,17,14,.28);
+
+  --amb-a: .16;   /* ambient wash strength */
+}
+:root[data-theme="dark"]{
+  --gl-fill:  color-mix(in srgb,var(--card) 52%,transparent);
+  --gl-fill-2:color-mix(in srgb,var(--card) 76%,transparent);
+  --gl-sheen: linear-gradient(140deg,rgba(255,255,255,.07),rgba(255,255,255,0) 45%);
+  --gl-edge:  rgba(255,255,255,.09);
+  --gl-hair:  rgba(0,0,0,.4);
+  --gl-shadow:inset 0 1px 0 rgba(255,255,255,.07),
+              0 0 0 .5px var(--gl-hair),
+              0 18px 40px -24px rgba(0,0,0,.6);
+  --amb-a: .2;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --gl-fill:  color-mix(in srgb,var(--card) 52%,transparent);
+  --gl-fill-2:color-mix(in srgb,var(--card) 76%,transparent);
+  --gl-sheen: linear-gradient(140deg,rgba(255,255,255,.07),rgba(255,255,255,0) 45%);
+  --gl-edge:  rgba(255,255,255,.09);
+  --gl-hair:  rgba(0,0,0,.4);
+  --gl-shadow:inset 0 1px 0 rgba(255,255,255,.07),
+              0 0 0 .5px var(--gl-hair),
+              0 18px 40px -24px rgba(0,0,0,.6);
+  --amb-a: .2;
+}}
+@media (max-width:700px){:root{--gl-blur:10px;--tile-r:24px;--tile-r-sm:18px}}
+
+/* ══ ambient wash — static brand light behind the glass ══ */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(42vw 38vw at 6% 8%,  rgb(123 47 247 / var(--amb-a)),transparent 70%),
+    radial-gradient(38vw 34vw at 96% 30%,rgb(247 148 29 / var(--amb-a)),transparent 70%),
+    radial-gradient(40vw 36vw at 78% 98%,rgb(18 165 224 / calc(var(--amb-a) * .8)),transparent 70%),
+    radial-gradient(34vw 30vw at 18% 86%,rgb(240 83 43 / calc(var(--amb-a) * .7)),transparent 70%);
+}
+@media (max-width:700px){
+  body::before{
+    background:
+      radial-gradient(90vw 70vw at 0% 10%,  rgb(123 47 247 / var(--amb-a)),transparent 70%),
+      radial-gradient(80vw 70vw at 100% 55%,rgb(247 148 29 / var(--amb-a)),transparent 70%),
+      radial-gradient(90vw 70vw at 30% 100%,rgb(18 165 224 / calc(var(--amb-a) * .8)),transparent 70%);
+  }
+}
+
+/* the hero keeps a solid paper surface so its notches still match */
+.hero{background:var(--paper)}
+
+/* ══ glass primitives ══════════════════════════════════════ */
+/* light glass tile — no blur (sits on the smooth wash) */
+.stats .stat,
+.mani .mani__body,
+.coll .pcard,
+.find .find__box,
+.rev .gscore,
+.rev .rcard,
+.jour .step,
+.qa .qtile,
+.lineup .lrows,
+.std .stile,
+.why .cmpwrap,
+.proof .seal,
+.faq .faq__item,
+.blog .brow{
+  background:var(--gl-sheen),var(--gl-fill);
+  border:1px solid var(--gl-edge);
+  border-radius:var(--tile-r);
+  box-shadow:var(--gl-shadow);
+}
+
+/* small glass pills — real blur, they often sit on photos */
+.tag:not(.tag--ink):not(.tag--flame),
+.chip,
+.seg,
+.icon-btn{
+  background:var(--gl-fill-2);
+  border:1px solid var(--gl-edge);
+  -webkit-backdrop-filter:blur(var(--gl-blur)) saturate(1.4);
+          backdrop-filter:blur(var(--gl-blur)) saturate(1.4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 0 .5px var(--gl-hair);
+}
+/* selected chips keep their solid ink fill */
+.chip.on,.chip:hover{background:var(--ink);border-color:var(--ink)}
+
+/* the notch plates outside the hero become floating glass chips:
+   a solid --paper plate would show as a patch on a glass card */
+.mani__media .cut,
+.find__box .cut,
+.roads__frame .cut,
+.pcard .cut,
+.ncard .cut{background:none;padding:0;margin:14px}
+.mani__media .cut::before,.mani__media .cut::after,
+.find__box .cut::before,.find__box .cut::after,
+.roads__frame .cut::before,.roads__frame .cut::after,
+.pcard .cut::before,.pcard .cut::after,
+.ncard .cut::before,.ncard .cut::after{display:none}
+.pcard .rate{
+  padding:8px 12px;border-radius:999px;
+  background:var(--gl-fill-2);border:1px solid var(--gl-edge);
+  -webkit-backdrop-filter:blur(var(--gl-blur)) saturate(1.4);
+          backdrop-filter:blur(var(--gl-blur)) saturate(1.4);
+}
+
+/* ══ NAV — styled in index.html (three glass capsules) ══ */
+
+/* ══ STATS — 1 hero tile + 3 ═══════════════════════════════ */
+.stats .stats__grid{
+  border-top:0;gap:var(--tile-gap);
+  grid-template-columns:1.35fr 1fr 1fr;
+}
+.stats .stat{padding:var(--tile-pad);display:flex;flex-direction:column}
+.stats .stat:first-child{grid-row:span 2;justify-content:flex-end}
+.stats .stat:first-child .odo{font-size:clamp(76px,10vw,168px)}
+.stats .stat:last-child{grid-column:2 / span 2}
+/* coloured icon chip + tint per card (colour comes from --c on each .stat) */
+.stats .stat{position:relative;overflow:hidden;isolation:isolate}
+.stats .stat::after{content:"";position:absolute;z-index:-1;width:260px;height:260px;top:-120px;right:-100px;border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--c) 22%,transparent),transparent 70%);pointer-events:none}
+.stats .stat__ic{position:absolute;top:var(--tile-pad);right:var(--tile-pad);width:52px;height:52px;border-radius:16px;
+  display:grid;place-items:center;color:#fff;font-size:24px;
+  background:linear-gradient(140deg,color-mix(in srgb,var(--c) 75%,#fff),var(--c));
+  box-shadow:0 10px 24px -8px color-mix(in srgb,var(--c) 70%,transparent),inset 0 1px 0 #ffffff55;
+  transition:transform .5s var(--ease)}
+.stats .stat:hover .stat__ic{transform:rotate(-8deg) scale(1.06)}
+.stats .stat:first-child .stat__ic{width:64px;height:64px;border-radius:20px;font-size:30px}
+.stats .odo sub{color:var(--c)}
+@media (max-width:800px){
+  .stats .stats__grid{grid-template-columns:1fr 1fr}
+  .stats .stat:first-child{grid-row:auto;grid-column:1 / -1}
+  .stats .stat:last-child{grid-column:1 / -1}
+}
+/* phones: the icon sits above the figure instead of over it */
+@media (max-width:640px){
+  .stats .stat__ic{position:relative;top:auto;right:auto;margin-bottom:16px;width:44px;height:44px;border-radius:14px;font-size:20px}
+  .stats .stat:first-child .stat__ic{width:52px;height:52px;border-radius:16px;font-size:24px}
+  .stats .stat:first-child .odo{font-size:clamp(68px,22vw,120px)}
+}
+@media (max-width:400px){
+  .stats .stats__grid{grid-template-columns:1fr}
+  .stats .stat:last-child{grid-column:auto}
+}
+
+/* ══ MANIFESTO ═════════════════════════════════════════════ */
+.mani .mani__grid{gap:var(--tile-gap);align-items:stretch}
+.mani .mani__body,.mani .mani__media{border-radius:var(--tile-r)}
+
+/* ══ COLLECTION ════════════════════════════════════════════ */
+.coll .pcard{padding:16px}
+.coll .pcard__media{border-radius:calc(var(--tile-r) - 10px)}
+.coll .pcard__specs{
+  border-block:0;gap:8px;padding:0;
+}
+.coll .pcard__specs div{
+  padding:10px 12px;border-radius:14px;
+  background:color-mix(in srgb,var(--paper-2) 55%,transparent);
+}
+
+/* ══ HIGHLIGHT STACK — solid cards keep colour, get a glass rim ══ */
+.hl .scard{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 30px 60px -30px rgba(0,0,0,.45)}
+
+/* ══ FINDER ════════════════════════════════════════════════ */
+.find .find__box{border-radius:calc(var(--tile-r) + 8px)}
+.find .opt{
+  background:var(--gl-fill-2);
+  border:1.5px solid var(--gl-edge);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
+}
+.find .opt:hover{border-color:var(--flame)}
+.find .opt span{background:color-mix(in srgb,var(--paper-2) 70%,transparent)}
+
+/* ══ UP CLOSE — image tile + panel tile ════════════════════ */
+.close .close__grid{gap:var(--tile-gap)}
+.close .close__img,.close .close__panel{border-radius:var(--tile-r)}
+.close .close__panel{
+  background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,0) 45%),#15110e;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 1px rgba(255,255,255,.04),0 30px 60px -34px rgba(0,0,0,.5);
+}
+
+/* ══ ROADS ═════════════════════════════════════════════════ */
+.roads .roads__frame{border-radius:var(--tile-r)}
+.roads .roads__read{
+  background:rgba(21,17,14,.55);
+  border:1px solid rgba(255,255,255,.14);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);
+          backdrop-filter:blur(18px) saturate(1.4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+}
+
+/* ══ DARK BLOCK — dark glass on a lit stage ════════════════ */
+.dark{
+  background:
+    radial-gradient(760px 520px at 88% 4%,  rgba(123,47,247,.24),transparent 70%),
+    radial-gradient(640px 520px at 6% 30%,  rgba(240,83,43,.16), transparent 70%),
+    radial-gradient(700px 560px at 94% 58%, rgba(18,165,224,.14),transparent 70%),
+    radial-gradient(680px 520px at 10% 86%, rgba(164,31,191,.18),transparent 70%),
+    #120f0d;
+}
+.dark .calc__grid>div:first-child,
+.dark .calc__cell:not(.calc__cell--big),
+.dark .pack__specs div,
+.dark .sfeat{
+  background:linear-gradient(150deg,rgba(255,255,255,.075),rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.09);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+.dark .calc__grid>div:first-child{padding:var(--tile-pad);border-radius:var(--tile-r)}
+.dark .calc__out{gap:var(--tile-gap);background:none;border-radius:0;overflow:visible}
+.dark .calc__cell{border-radius:var(--tile-r-sm)}
+.dark .calc__cell--big{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 24px 50px -24px rgba(240,83,43,.6);
+}
+.dark .flip__f{
+  background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.015));
+  border-color:rgba(255,255,255,.1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1);
+  border-radius:var(--tile-r);
+}
+.dark .flip__b{border-radius:var(--tile-r)}
+.dark .pack__specs{gap:var(--tile-gap);background:none;border-radius:0;overflow:visible}
+.dark .pack__specs div{border-radius:var(--tile-r-sm)}
+.dark #sfeats{display:grid;gap:8px}
+.dark .sfeat{
+  padding:16px 18px;border-radius:var(--tile-r-sm);
+  border-bottom:1px solid rgba(255,255,255,.09);overflow:hidden;
+}
+.dark .sfeat::after{bottom:0}
+
+/* ══ LINE-UP — the ledger sits in one glass tile ═══════════ */
+.lineup .lrows{border-top:0;padding:4px clamp(14px,2vw,26px)}
+.lineup .lrow:last-child{border-bottom:0}
+.lineup .lrow__cat span{background:color-mix(in srgb,var(--paper-2) 50%,transparent)}
+.lineup .lbar i{background:color-mix(in srgb,var(--paper-2) 80%,transparent)}
+
+/* ══ STANDARD — 8 tiles, one 2×2 and one wide ══════════════ */
+.std .std__grid{
+  border-top:0;gap:var(--tile-gap);grid-auto-flow:dense;
+}
+.std .stile{padding:var(--tile-pad);border-right:1px solid var(--gl-edge);border-bottom:1px solid var(--gl-edge)}
+.std .stile:nth-child(4n+1){padding-left:var(--tile-pad)}
+.std .stile:nth-child(1){grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column;justify-content:flex-end;gap:12px}
+.std .stile:nth-child(1) .stile__n{margin-bottom:auto}
+.std .stile:nth-child(1) .stile__ico{font-size:88px;height:88px}
+.std .stile:nth-child(1) h3{font-size:var(--fs-d-m)}
+.std .stile:nth-child(8){grid-column:span 2}
+@media (max-width:900px){
+  .std .stile,
+  .std .stile:nth-child(odd){padding:22px 18px!important;border-right:1px solid var(--gl-edge)!important}
+  .std .stile:nth-child(1){grid-column:1 / -1;grid-row:auto}
+  .std .stile:nth-child(1) .stile__ico{font-size:64px;height:64px}
+  .std .stile:nth-child(8){grid-column:1 / -1}
+}
+@media (max-width:480px){.std .std__grid{grid-template-columns:1fr}}
+
+/* ══ COMPARE ═══════════════════════════════════════════════ */
+.why .cmpwrap{padding:22px clamp(10px,1.6vw,22px)}
+.why .cmp__c{border-bottom-color:color-mix(in srgb,var(--ink) 9%,transparent)}
+.why .no{background:color-mix(in srgb,var(--paper-2) 80%,transparent)}
+
+/* ══ REVIEWS ═══════════════════════════════════════════════ */
+.rev .gscore{border-radius:calc(var(--tile-r) + 4px)}
+.rev .gbars i{background:color-mix(in srgb,var(--paper-2) 80%,transparent)}
+.rev .rcard{border-radius:var(--tile-r-sm)}
+
+/* ══ PROOF ═════════════════════════════════════════════════ */
+.proof .proof__row{gap:var(--tile-gap)}
+.proof .seal{padding:clamp(22px,2.4vw,34px) 18px}
+
+/* ══ JOURNEY ═══════════════════════════════════════════════ */
+.jour .step{border-radius:var(--tile-r)}
+.jour .step__ico{background:color-mix(in srgb,var(--paper-2) 70%,transparent)}
+
+/* ══ QUICK ACTIONS — 2×2 lead tile + 4 ═════════════════════ */
+.qa .qa__grid{grid-template-columns:repeat(4,1fr);gap:var(--tile-gap)}
+.qa .qtile:first-child{grid-column:span 2;grid-row:span 2}
+.qa .qtile:first-child h3{font-size:var(--fs-d-m)}
+.qa .qtile__ico{background:color-mix(in srgb,var(--paper-2) 70%,transparent)}
+@media (max-width:1000px){
+  .qa .qa__grid{grid-template-columns:1fr 1fr}
+  .qa .qtile:first-child{grid-column:1 / -1;grid-row:auto}
+  .qa .qtile:last-child{grid-column:auto}
+}
+@media (max-width:400px){.qa .qa__grid{grid-template-columns:1fr}}
+
+/* ══ NEWS — photo bento, glass rim ═════════════════════════ */
+.news .bento{gap:var(--tile-gap)}
+.news .ncard{border-radius:var(--tile-r);outline:1px solid rgba(255,255,255,.18);outline-offset:-1px}
+.news .ncard:focus-visible{outline:2px solid var(--flame);outline-offset:3px}
+
+/* ══ JOURNAL — rows become glass strips ═══════════════════ */
+.blog .blist{border-top:0;display:grid;gap:10px}
+.blog .brow{padding:20px 24px;border-bottom:1px solid var(--gl-edge)}
+.blog .brow:hover{padding-left:38px}
+.blog .brow.hide{display:none}
+@media (max-width:900px){
+  .blog .brow{padding:12px 14px}
+  .blog .brow:hover{padding-left:14px}
+}
+
+/* ══ FAQ — each question a glass tile ══════════════════════ */
+.faq #faqList{display:grid;gap:10px;align-content:start}
+.faq .faq__item{padding:0 clamp(16px,2vw,26px);border-bottom:1px solid var(--gl-edge)}
+
+/* ══ CTA — frosted form on the flame ═══════════════════════ */
+.cta .cta__box{border-radius:calc(var(--tile-r) + 12px)}
+.cta .form{
+  background:color-mix(in srgb,var(--paper) 74%,transparent);
+  border:1px solid rgba(255,255,255,.55);
+  -webkit-backdrop-filter:blur(20px) saturate(1.5);
+          backdrop-filter:blur(20px) saturate(1.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 30px 60px -30px rgba(80,20,0,.5);
+}
+.cta .form input:not([type=radio]):not([type=checkbox]),
+.cta .form select{
+  background:color-mix(in srgb,var(--card) 70%,transparent);
+  border-color:var(--gl-edge);
+}
+.cta .int span{background:color-mix(in srgb,var(--card) 50%,transparent)}
+
+/* ══ DOCK — ink buttons with a glass rim ═══════════════════ */
+
+/* ══ fallbacks ═════════════════════════════════════════════ */
+/* no backdrop-filter, or the user asked for less transparency:
+   glass falls back to near-solid surfaces so text stays legible */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .tag:not(.tag--ink):not(.tag--flame),.chip,.seg,.icon-btn,.pcard .rate{background:var(--card)}
+  .cta .form{background:var(--paper)}
+  .roads .roads__read{background:#15110ee6}
+}
+@media (prefers-reduced-transparency:reduce){
+  :root,:root[data-theme]{--gl-fill:var(--card);--gl-fill-2:var(--card)}
+  body::before{display:none}
+  .cta .form{background:var(--paper)}
+  .roads .roads__read{background:#15110ee6}
+}

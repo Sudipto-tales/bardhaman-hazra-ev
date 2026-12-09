@@ -22,12 +22,14 @@ No line numbers on purpose (they go stale). Keep this file updated when a doc ga
 | 13 | 13-admin-pwa.md | 11K | Admin PWA: icons, manifest, service worker, offline page | — |
 | 14 | 14-admin-live-map.md | 68K | Live map page (server + browser JS), live status, Google Maps key optional, daily summary admin page | LiveMap, LiveStatus, DailySummaryResource |
 | 15 | 15-reports-export.md | 42K | Excel exports + PDF via print CSS (no Dompdf): distance & time, attendance sheet, sales by employee/product | Export, AttendanceSheet, ProductSales |
-| 16 | 16-website-enquiries.md | 4K | ON HOLD. Product page fields, storage idea, open questions; QR store review (from 08) + Turnstile | — |
+| 16 | 16-website-enquiries.md | 6K | Website = `html/website/` copied into Blade unchanged (§16.0). Product page fields, storage idea, open questions; QR store review (from 08) + Turnstile | `resources/views/site/*` |
+| 18 | 18-admin-blade.md | 5K | Admin rebuilt in Blade from `html/admin/` (replaces Filament + Shield), Fortify login/2FA/reset/profile, layout, permissions, page map demo → step | `resources/views/admin/*`, Fortify |
 | 17 | 17-deployment.md | 58K | Skeleton deploy after 04, credentials, server reqs + upload limits table (§17.3), go-live gates, first deploy, sideloaded APK release + forced update, GitHub Actions deploy/rollback, rclone backups, monitoring, security | — |
 
 ## Build order notes
 
-- Order: 01 → 02 → 03 → 04 → (17.2–17.6 skeleton deploy) → 05 → 06 → 07 → 08 → 09 → 11 → 12 → 10 → 13 → 14 → 15 → 17 rest. 16 on hold.
+- Order: 01 → 02 → 03 → 04 → (17.2–17.6 skeleton deploy) → 05 → 06 → 07 → 08 → 09 → 16 → 18 → 11 → 12 → 10 → 13 → 14 → 15 → 17 rest.
+- UI (decided 2026-12-08): website and admin copy `html/website/` and `html/admin/` unchanged. Steps 11–15 docs describe Filament resources: keep their logic and tests, build the admin screens in Blade from the matching `html/admin/*.html` (page map: 18 §18.5).
 - Why 11 and 12 before 10: attendance (duty window, breaks) controls tracking, and 11 §11.12 / 12 §12.10 change the step 9 app code. Building them before visits (10) avoids rework.
 - After the skeleton deploy, deploy after every finished step.
 - Upload/PHP limits live only in 17 §17.3 limits table.
@@ -40,6 +42,7 @@ When building these, the earlier code must be edited too:
 - 11 §11.12 → edits Step 9/10 Android code; alters `attendances`
 - 12 §12.8 → small additions to earlier controllers; alters `alerts`, `employees`
 - 14 §14.3 → reusable jump filter extracted from Step 6
+- 18 → replaces the Filament admin pages from 07 and 08 (and removes Filament + Shield); rewrites their admin tests
 
 ## Topic → file (non-step docs)
 
@@ -52,4 +55,5 @@ When building these, the earlier code must be edited too:
 | Buttons, cards, badges, sheets, chips, empty/error states | `docs/design/04-components.md` |
 | Employee app screens (v1); manager screens archived | `docs/design/05-screens.md` |
 | Compose theme wiring, insets, a11y (motion = Material defaults) | `docs/design/06-android-motion-a11y.md` |
-| Do/don't rules + design tokens + Filament mapping (v1) | `docs/design/07-rules-tokens.md` |
+| Do/don't rules + design tokens + Filament mapping (v1) — superseded for web UI by `html/` | `docs/design/07-rules-tokens.md` |
+| Website / admin page designs (source of truth for web UI) | `html/website/`, `html/admin/` (`README.md`, `plan.html`) |

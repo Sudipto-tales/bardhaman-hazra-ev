@@ -1,0 +1,80 @@
+/* become-a-dealer.html — signatures: tilting bento, city marquee, scroll-driven "road" with a riding scooter. */
+.dl-hero h1 .grad{-webkit-text-stroke:0}
+
+/* city marquee */
+.dl-band{overflow:hidden;border-block:1px solid var(--rule);padding:22px 0;background:var(--paper)}
+.dl-band__row{display:flex;gap:44px;width:max-content;align-items:center;animation:dlMq 38s linear infinite}
+.dl-band:hover .dl-band__row{animation-play-state:paused}
+.dl-band span{font:600 var(--fs-meta)/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--flame)}
+.dl-band b{font:400 var(--fs-d-s)/1 var(--display);text-transform:uppercase;display:flex;align-items:center;gap:44px}
+.dl-band b::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--grad)}
+.dl-band b:nth-of-type(even){color:transparent;-webkit-text-stroke:1.2px var(--ink)}
+@keyframes dlMq{to{transform:translateX(-50%)}}
+
+/* bento with 3D tilt */
+.dl-bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(230px,auto);gap:18px}
+.dl-b{transform-style:preserve-3d;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--ease),border-color .3s,box-shadow .5s var(--ease),opacity .9s var(--ease)}
+.dl-b.in{transition-delay:0s;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.dl-b:hover{box-shadow:0 30px 60px -36px rgba(21,17,14,.55)}
+.dl-b::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),#ffffff26,transparent 45%);opacity:0;transition:opacity .4s}
+.dl-b:hover::after{opacity:1}
+.dl-b--big{grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;min-height:480px;gap:10px}
+.dl-b--big h3{font:400 var(--fs-d-m)/.95 var(--display);text-transform:uppercase;max-width:12ch}
+.dl-b--big .tag{align-self:flex-start}
+.dl-b__img{position:absolute;right:-12%;top:-4%;width:92%;max-width:none;transform:translateZ(40px) rotate(-4deg);transition:transform 1s var(--ease);filter:drop-shadow(0 30px 40px #000a)}
+.dl-b--big:hover .dl-b__img{transform:translateZ(60px) translateX(-4%) rotate(0)}
+.dl-b--big>*:not(img){position:relative;transform:translateZ(30px)}
+.dl-b__go{display:inline-flex;gap:8px;align-items:center;font-weight:600;margin-top:8px;color:var(--orange)}
+.dl-b--wide{grid-column:span 2;display:flex;flex-direction:column;justify-content:flex-end}
+.dl-b--wide .card__ico{background:#ffffff2e;color:#fff}
+.dl-b--wide h3{font:400 var(--fs-d-xs)/1 var(--display);text-transform:uppercase}
+@media (max-width:1100px){.dl-bento{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){.dl-bento{grid-template-columns:1fr}.dl-b--big,.dl-b--wide{grid-column:auto}.dl-b--big{min-height:440px}.dl-b__img{width:110%;right:-20%}}
+
+/* formats */
+.dl-fmt{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
+.dl-f{display:grid;gap:14px;align-content:start;padding-top:clamp(28px,3vw,40px)}
+.dl-f .btn{margin-top:8px;justify-self:start}
+.dl-f__n{font:400 var(--fs-n-l)/1 var(--display);color:transparent;-webkit-text-stroke:1.4px currentColor;opacity:.5;transition:opacity .4s,transform .6s var(--ease)}
+.dl-f:hover .dl-f__n{opacity:1;transform:translateX(8px)}
+.dl-f--pop{transform-origin:bottom}
+@media (min-width:1001px){.dl-f--pop.in{transform:translateY(-18px)}}
+.dl-f__tag{position:absolute;top:22px;right:22px}
+.dl-f--pop .ticks li{color:#d8d0c6}
+@media (max-width:1000px){.dl-fmt{grid-template-columns:1fr}}
+
+/* the road — scroll sets --p (0→1) */
+.road{position:relative;padding-top:120px}
+.road__track{position:absolute;left:0;right:0;top:56px;height:6px;border-radius:6px;background:repeating-linear-gradient(90deg,var(--rule) 0 26px,transparent 26px 40px)}
+.road__track i{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;width:calc(var(--p)*100%);background:var(--grad)}
+.road__bike{position:absolute;bottom:-6px;left:calc(var(--p)*100%);width:120px;max-width:none;transform:translateX(-80%);filter:drop-shadow(0 10px 10px #0004)}
+.road__stops{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.road__stops li{position:relative;padding-top:26px;opacity:.35;transform:translateY(16px);transition:opacity .6s,transform .6s var(--ease)}
+.road__stops li::before{content:"";position:absolute;top:-70px;left:0;width:18px;height:18px;border-radius:50%;background:var(--paper);border:2px solid var(--rule);transition:background .4s,border-color .4s,transform .5s var(--ease)}
+.road__stops li.on{opacity:1;transform:none}
+.road__stops li.on::before{background:var(--flame);border-color:var(--flame);transform:scale(1.3)}
+.road__stops b{font:600 var(--fs-meta) var(--mono);color:var(--flame);letter-spacing:.1em}
+.road__stops h3{font:400 var(--fs-d-xs)/1 var(--display);text-transform:uppercase;margin:8px 0 6px}
+.road__stops p{color:var(--ink-2);font-size:var(--fs-body-s)}
+@media (max-width:900px){
+  .road{padding:0 0 0 64px}
+  .road__track{left:20px;right:auto;top:0;bottom:0;width:6px;height:auto;background:repeating-linear-gradient(180deg,var(--rule) 0 26px,transparent 26px 40px)}
+  .road__track i{width:auto;right:0;height:calc(var(--p)*100%)}
+  .road__bike{left:50%;bottom:auto;top:calc(var(--p)*100%);width:80px;transform:translate(-50%,-60%) rotate(90deg)}
+  .road__stops{grid-template-columns:1fr;gap:34px}
+  .road__stops li{padding-top:0}
+  .road__stops li::before{top:4px;left:-53px}
+}
+
+/* form side */
+.dl-next{list-style:none;display:grid;gap:14px;margin:28px 0}
+.dl-next li{display:flex;gap:14px;align-items:center}
+.dl-next li>svg{width:44px;height:44px;padding:11px;border-radius:14px;background:var(--card);border:1px solid var(--rule);color:var(--flame);flex:none}
+.dl-next b{display:block;font-weight:600}
+.dl-next span{color:var(--ink-2);font-size:var(--fs-body-s)}
+.dl-wa{display:flex;gap:16px;align-items:center;--c:#25d366}
+.dl-wa h3{margin:0}
+.dl-wa>svg{margin-left:auto;font-size:20px}
+.dl-prog{height:4px;border-radius:4px;background:var(--rule);margin-bottom:22px;overflow:hidden}
+.dl-prog i{display:block;height:100%;width:0;background:var(--grad);transition:width .6s var(--ease)}
+@media (prefers-reduced-motion:reduce){.dl-band__row{animation:none;flex-wrap:wrap;width:auto}.dl-b{transform:none!important}}

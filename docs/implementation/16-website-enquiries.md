@@ -1,6 +1,17 @@
-# Step 16 — Public Website + Enquiries (ON HOLD)
+# Step 16 — Public Website + Enquiries
 
-> **Status: on hold — to be planned later.** Only the product data decided so far is recorded here. Website pages, enquiry form, enquiry assignment and the public design are not planned yet.
+> **Status (2026-12-08): design ready, built after Step 09.** The design is `html/website/` — copy it into Blade unchanged (see 16.0). Enquiry form, enquiry assignment and the rest of this doc are detailed when the step starts.
+
+## 16.0 Design source: `html/website/` (decided 2026-12-08)
+
+- Copy, don't redesign. Each `html/website/<page>.html` → `resources/views/site/<page>.blade.php`, markup unchanged. Allowed changes: `href`/`src` → `route()` / `asset()`, forms → `@csrf` + Laravel action + `old()`/`@error`, sample content → real data where `html/website/API-INTEGRATION.md` says so.
+- `styles/`, `scripts/`, `assets/` (fonts, videos) → `backend/public/site/` unchanged. `_legacy/` is not copied.
+- **Built 2026-12-09 (16a):** `html/website/tools/to-blade.py` generates `views/site/*` + partials and copies the folders — re-run it after design edits; `WebsiteTest` checks output == design. Deviations: folders go to `backend/public/` root, not `public/site/` (page JS builds `assets/…` and `foo.html` relative paths; left unchanged). Clean URLs from `config/site.php` (`/models`…), `/{page}.html` 301 → clean URL (aliases: warranty-free/paid, dealer-locator → showroom). Website privacy = `/privacy-policy`; `/privacy` stays the app's tracking notice. `style.css`, `script.js`, `data/`, `tools/` not copied. Forms still in prototype mode → 16b (simple forms + enquiries) / 16c (OTP, warranty, test-ride, careers, contest).
+- Shared `<head>` → `layouts/site.blade.php`; `partials/nav.html`, `footer.html`, `dock.html` → Blade partials (if `scripts/chrome.js` injects them client-side, keep that unless it breaks without a server).
+- Routes on the web domain (`tracker.test`), one named route per page.
+- Integration list: `html/website/API-INTEGRATION.md` (go-live items, warranty lookup, data conflicts).
+- Tests: every page returns 200; every form validates and stores.
+- Videos ~66 MB: count against hosting disk (17 §17.3).
 
 Reference for the product page style (structure only, use our own content and images): a long, story-driven product page (cinematic hero, colour switcher, numbered highlights, riding modes, grouped specs, battery options, savings calculator, related products), e.g. goeen.in "Chalo 1000 V2".
 
