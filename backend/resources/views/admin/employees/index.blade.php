@@ -1,0 +1,57 @@
+@extends('admin.layouts.app', ['title' => 'Field employees', 'crumb' => 'People'])
+
+@section('content')
+  <div class="page-head">
+    <div class="lead">People who use the Android app. Phone status comes from the app's heartbeat.</div>
+    @can('create', App\Models\Employee::class)
+    <div class="actions">
+      <button class="btn btn-ink" id="newBtn" type="button"><span class="ms">person_add</span>New employee</button>
+    </div>
+    @endcan
+  </div>
+
+  <div class="stat-strip">
+    <div class="stat-mini"><span class="icon-circle"><span class="ms">badge</span></span><div><div class="v" data-count="{{ $stats['active'] }}">{{ $stats['active'] }}</div><div class="l">Active employees</div></div></div>
+    <div class="stat-mini"><span class="icon-circle"><span class="ms">how_to_reg</span></span><div><div class="v" data-count="{{ $stats['seenToday'] }}">{{ $stats['seenToday'] }}</div><div class="l">Sent data today</div></div></div>
+    <div class="stat-mini"><span class="icon-circle" style="background:var(--surface-2)"><span class="ms">person_off</span></span><div><div class="v" data-count="{{ $stats['inactive'] }}">{{ $stats['inactive'] }}</div><div class="l">Inactive</div></div></div>
+  </div>
+
+  <x-admin.table id="tbl" :paginator="$employees" search="Search name, code, phone…"
+    :filters="[['name' => 'active', 'label' => 'Status', 'options' => ['1' => 'Active', '0' => 'Inactive']]]"
+    :columns="[['label' => 'Employee', 'sort' => 'name'], ['label' => 'Phone'], ['label' => 'Status'], ['label' => 'Battery', 'align' => 'r', 'sort' => 'battery'], ['label' => 'Last contact', 'sort' => 'seen'], ['label' => 'Km today', 'align' => 'r'], ['label' => '', 'align' => 'r']]">
+    @foreach ($employees as $e)
+      <tr class="clickable" data-href="{{ route('admin.employees.show', $e) }}">
+        <td><div class="cell-user">@include('admin.partials.av', ['u' => $e, 'size' => 'sm'])<div><div class="n">{{ $e->name }}</div>@if ($e->employee_code)<div class="s">{{ $e->employee_code }}</div>@endif</div></div></td>
+        <td>{{ $e->phone }}</td>
+        <td>@if (! $e->is_active)<span class="badge neutral"><span class="ms">block</span>Inactive</span>@elseif ($e->must_change_password)<span class="badge warn"><span class="ms">password</span>First login pending</span>@else<span class="badge success"><span class="ms">check_circle</span>Active</span>@endif</td>
+        <td class="r">@include('admin.partials.battery', ['b' => $e->last_battery])</td>
+        <td><span class="faint">{{ $e->last_seen_at?->diffForHumans() ?? 'Never' }}</span></td>
+        <td class="r">{{ $e->km_today !== null ? number_format($e->km_today / 1000, 1) : '—' }}</td>
+        <td class="r"><a class="btn btn-ghost btn-sm btn-icon" href="{{ route('admin.employees.show', $e) }}" aria-label="Open"><span class="ms">chevron_right</span></a></td>
+      </tr>
+    @endforeach
+  </x-admin.table>
+
+  @can('create', App\Models\Employee::class)
+    @include('admin.employees._form', ['employee' => null])
+  @endcan
+@endsection
+
+@push('scripts')
+<script>
+  const { drawer, $ } = Admin;
+  document.addEventListener("click", ev => { const tr = ev.target.closest("tr[data-href]"); if (tr && !ev.target.closest("button,a,input")) location.href = tr.dataset.href; });
+  function newEmployee() {
+    drawer({
+      title: "New field employee", sub: "They sign in to the app with their phone number",
+      body: $("#empForm").innerHTML,
+      foot: `<button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-ink" type="submit" form="ef"><span class="ms">check</span>Create employee</button>`,
+    });
+  }
+  const nb = $("#newBtn");
+  if (nb) {
+    nb.onclick = newEmployee;
+    if (location.hash === "#new" || @json($errors->any())) document.addEventListener("admin:ready", () => setTimeout(newEmployee, 400));
+  }
+</script>
+@endpush

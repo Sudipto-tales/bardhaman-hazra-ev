@@ -48,6 +48,24 @@ class Employee extends Authenticatable
         ];
     }
 
+    /** Admin avatar (same partial as staff): initials on the identity colour */
+    public function initials(): string
+    {
+        return collect(preg_split('/\s+/', trim($this->name)))->filter()->take(2)
+            ->map(fn (string $part) => mb_strtoupper(mb_substr($part, 0, 1)))->implode('') ?: '?';
+    }
+
+    public function avatarColor(): string
+    {
+        return $this->color ?: self::COLORS[0];
+    }
+
+    /** Next identity colour in turn (new employees without a chosen colour) */
+    public static function nextColor(): string
+    {
+        return self::COLORS[self::count() % count(self::COLORS)];
+    }
+
     /** Phone normalizer: digits only, last 10 ("+91 98300-12345" → "9830012345"). Same mutator on Customer and CustomerContact; login normalizes input with it too (Step 4). */
     public static function normalizePhone(?string $phone): ?string
     {

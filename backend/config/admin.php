@@ -72,6 +72,14 @@ return [
         'settings' => ['Settings', 'Settings'],
     ],
 
+    // visit outcome => [label, badge kind, icon] (data.js outcomes)
+    'outcomes' => [
+        'order' => ['Order', 'success', 'shopping_bag'],
+        'follow_up' => ['Follow-up', 'info', 'event_repeat'],
+        'not_interested' => ['Not interested', 'neutral', 'do_not_disturb_on'],
+        'closed' => ['Shop closed', 'warn', 'storefront'],
+    ],
+
     // avatar colours (from the demo data)
     'avatar_colors' => ['#2f7a4d', '#5b4fb0', '#b4632a', '#2563a8', '#9a3d6b', '#3a7d7a', '#7a6a2a', '#4a5568'],
 ];

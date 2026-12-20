@@ -55,11 +55,11 @@
         @include('admin.partials.av', ['u' => $user, 'size' => ''])
         <div><div class="t" id="hello">{{ $greeting }}, {{ str($user->name)->before(' ') }}!</div><div class="faint" style="font-size:12.5px">{{ $user->roleLabel() }}</div></div>
       </div>
-      @if (Route::has('admin.employees.create') && $user->can('create', App\Models\Employee::class))
+      @if ($user->can('create', App\Models\Employee::class))
       <div class="card lilac cta">
         <span class="icon-circle" style="background:transparent"><span class="ms">person_add</span></span>
         <div><div class="t">Add an employee</div><div class="faint" style="font-size:12px">Temp password, app login</div></div>
-        <a class="btn btn-ink btn-sm" style="margin-left:auto" href="{{ route('admin.employees.create') }}">Get Started</a>
+        <a class="btn btn-ink btn-sm" style="margin-left:auto" href="{{ route('admin.employees.index') }}#new">Get Started</a>
       </div>
       @endif
     </div>

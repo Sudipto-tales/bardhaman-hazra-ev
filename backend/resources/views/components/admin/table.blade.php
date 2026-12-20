@@ -1,0 +1,48 @@
+{{--
+  Server version of admin.js table(): same markup (card table-card, toolbar, tbl, table-foot, pager).
+  Search / filters / sort / page are query-string params; rows come from the slot.
+  columns: [['label' => 'Name', 'sort' => 'name', 'align' => 'r'], …]  filters: [['name' => 'role', 'label' => 'Role', 'options' => [value => label]], …]
+--}}
+@props(['paginator', 'columns' => [], 'search' => null, 'filters' => [], 'empty' => 'Nothing matches these filters.'])
+@php
+    $sort = (string) request('sort', '');
+    $key = ltrim($sort, '-');
+    $pageName = $paginator->getPageName();
+    $keep = fn (array $except) => collect(request()->query())->except($except)->filter(fn ($v) => $v !== null && $v !== '');
+@endphp
+<div {{ $attributes->merge(['class' => 'card table-card']) }}>
+  @if ($search || $filters || isset($toolbar))
+  <form class="toolbar" method="GET">
+    @foreach ($keep(['q', $pageName, ...array_column($filters, 'name')]) as $name => $value)
+      <input type="hidden" name="{{ $name }}" value="{{ $value }}">
+    @endforeach
+    @if ($search)
+      <label class="search"><span class="ms " aria-hidden="true">search</span><input type="search" name="q" value="{{ request('q') }}" placeholder="{{ $search }}" aria-label="Search"></label>
+    @endif
+    @foreach ($filters as $f)
+      <select class="select pillish" name="{{ $f['name'] }}" aria-label="{{ $f['label'] }}" onchange="this.form.submit()"><option value="">{{ $f['label'] }}: All</option>@foreach ($f['options'] as $value => $label)<option value="{{ $value }}" @selected((string) request($f['name'], $f['default'] ?? '') === (string) $value)>{{ $label }}</option>@endforeach</select>
+    @endforeach
+    <span class="spacer"></span>
+    {{ $toolbar ?? '' }}
+  </form>
+  @endif
+  <div class="table-wrap"><table class="tbl"><thead><tr>
+    @foreach ($columns as $c)
+      @php $s = $c['sort'] ?? null; @endphp
+      <th class="{{ $c['align'] ?? '' }} {{ $s ? 'sortable' : '' }}">@if ($s)<a href="{{ request()->fullUrlWithQuery(['sort' => $key === $s && ! str_starts_with($sort, '-') ? "-$s" : $s, $pageName => null]) }}" style="color:inherit">{{ $c['label'] }} <span class="ms">{{ $key === $s ? (str_starts_with($sort, '-') ? 'arrow_downward' : 'arrow_upward') : 'unfold_more' }}</span></a>@else{{ $c['label'] }}@endif</th>
+    @endforeach
+  </tr></thead><tbody>
+    @if ($paginator->isEmpty())
+      <tr><td colspan="{{ count($columns) }}"><div class="empty"><span class="ms " aria-hidden="true">search_off</span>{{ $empty }}</div></td></tr>
+    @else
+      {{ $slot }}
+    @endif
+  </tbody></table></div>
+  <form class="table-foot" method="GET">
+    @foreach ($keep([$pageName]) as $name => $value)
+      <input type="hidden" name="{{ $name }}" value="{{ $value }}">
+    @endforeach
+    <span class="info">{{ $paginator->total() ? 'Showing '.$paginator->firstItem().'–'.$paginator->lastItem().' of '.$paginator->total() : '0 results' }}</span>
+    <div class="pager">@if ($paginator->lastPage() > 1)@foreach (range(1, $paginator->lastPage()) as $p)<button type="submit" name="{{ $pageName }}" value="{{ $p }}" class="{{ $p === $paginator->currentPage() ? 'on' : '' }}">{{ $p }}</button>@endforeach @endif</div>
+  </form>
+</div>

@@ -2,7 +2,10 @@
 
 use App\Http\Controllers\Admin\AccountSetupController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\EmployeeController;
 use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\StaffController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -25,5 +28,29 @@ Route::domain(config('app.admin_domain'))->name('admin.')->middleware(['auth:web
             ->middleware('password.confirm')->name('profile.recovery-codes');
         Route::delete('profile/sessions', [ProfileController::class, 'destroyOtherSessions'])->name('profile.sessions.others');
         Route::delete('profile/sessions/{session}', [ProfileController::class, 'destroySession'])->name('profile.sessions.destroy');
+
+        // People (18b). Each action authorizes with its policy in the controller.
+        Route::controller(StaffController::class)->group(function () {
+            Route::get('staff', 'index')->name('staff.index');
+            Route::post('staff', 'store')->name('staff.store');
+            Route::put('staff/{staff}', 'update')->name('staff.update');
+            Route::post('staff/{staff}/reset', 'reset')->name('staff.reset');
+        });
+
+        Route::controller(RoleController::class)->group(function () {
+            Route::get('roles', 'index')->name('roles.index');
+            Route::post('roles', 'store')->name('roles.store');
+            Route::put('roles/{role}', 'update')->name('roles.update');
+        });
+
+        Route::controller(EmployeeController::class)->group(function () {
+            Route::get('employees', 'index')->name('employees.index');
+            Route::post('employees', 'store')->name('employees.store');
+            Route::get('employees/{employee}', 'show')->name('employees.show');
+            Route::put('employees/{employee}', 'update')->name('employees.update');
+            Route::post('employees/{employee}/reset-password', 'resetPassword')->name('employees.reset-password');
+            Route::post('employees/{employee}/sign-out', 'signOut')->name('employees.sign-out');
+            Route::put('employees/{employee}/active', 'setActive')->name('employees.active');
+        });
     });
 });

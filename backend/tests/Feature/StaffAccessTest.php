@@ -2,43 +2,22 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Resources\Employees\Pages\ListEmployees;
 use App\Models\Attendance;
 use App\Models\Customer;
 use App\Models\Employee;
 use App\Models\Location;
-use App\Models\User;
 use App\Models\Visit;
 use Database\Seeders\RoleSeeder;
-use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
-use Livewire\Livewire;
-use Spatie\Permission\Models\Role;
+use Tests\Concerns\CreatesStaff;
 use Tests\TestCase;
 
 class StaffAccessTest extends TestCase
 {
-    use RefreshDatabase;
-
-    private function staff(string $role, array $attrs = []): User
-    {
-        $user = User::create($attrs + [
-            'name' => $role, 'email' => $role.'@test.local', 'password' => 'password-123456',
-        ]);
-        $user->assignRole(Role::findOrCreate($role, 'web'));
-
-        return $user;
-    }
-
-    public function test_inactive_staff_cannot_access_panel(): void
-    {
-        $user = $this->staff('manager', ['is_active' => false]);
-
-        $this->assertFalse($user->canAccessPanel(Filament::getPanel('admin')));
-    }
+    use CreatesStaff, RefreshDatabase;
 
     public function test_non_super_admin_cannot_edit_or_delete_super_admin(): void
     {
@@ -98,18 +77,20 @@ class StaffAccessTest extends TestCase
 
     public function test_employee_actions_check_the_record_policy(): void
     {
-        $this->artisan('shield:generate', ['--all' => true, '--panel' => 'admin', '--option' => 'permissions']); // per installed Shield version
         $this->seed(RoleSeeder::class);
         $employee = Employee::create(['name' => 'A', 'phone' => '9000000001', 'password' => 'x']);
-        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $employee->createToken('phone');
+        $admin = 'http://'.config('app.admin_domain');
 
         $this->actingAs($this->staff('sales_coordinator')); // employees: view only
-        Livewire::test(ListEmployees::class)
-            ->assertTableActionHidden('forceLogout', $employee)
-            ->assertTableActionHidden('resetPassword', $employee);
+        $this->get("$admin/employees/{$employee->id}")->assertOk()->assertSee('View only')->assertDontSee('id="resetPw"', false);
+        $this->post("$admin/employees/{$employee->id}/sign-out")->assertForbidden();
+        $this->post("$admin/employees/{$employee->id}/reset-password")->assertForbidden();
+        $this->assertSame(1, $employee->tokens()->count());
 
         $this->actingAs($this->staff('hr'));                // employees: edit
-        Livewire::test(ListEmployees::class)->assertTableActionVisible('forceLogout', $employee);
+        $this->post("$admin/employees/{$employee->id}/sign-out")->assertRedirect();
+        $this->assertSame(0, $employee->tokens()->count());
     }
 
     public function test_purge_anonymises_old_deactivated_employee(): void

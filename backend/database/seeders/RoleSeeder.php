@@ -44,8 +44,23 @@ class RoleSeeder extends Seeder
         ],
     ];
 
+    /**
+     * Permissions are "<Action>:<Subject>" (the names Filament Shield generated, kept so policies don't change).
+     * A new admin page adds its subject here (Step 18: no generator any more).
+     */
+    public const SUBJECTS = ['Employee', 'User', 'Role', 'Customer', 'Visit'];
+
+    public const ACTIONS = ['ViewAny', 'View', 'Create', 'Update', 'Delete', 'DeleteAny',
+        'Restore', 'RestoreAny', 'ForceDelete', 'ForceDeleteAny', 'Replicate', 'Reorder'];
+
     public function run(): void
     {
+        foreach (self::SUBJECTS as $subject) {
+            foreach (self::ACTIONS as $action) {
+                Permission::findOrCreate("$action:$subject", 'web');
+            }
+        }
+
         Role::findOrCreate('super_admin', 'web');
 
         $permissions = Permission::where('guard_name', 'web')->get();

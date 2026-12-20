@@ -49,4 +49,5 @@ Each finished step adds one line: step number, date, one-line deviation from the
 - [x] 16c-2 OTP + warranty — 2026-12-20. SMS = log driver only; extended warranty returns reference only (payment link by staff). Fixed 16b: CSRF exclusion must name `PreventRequestForgery` (Laravel 13), forms were 419 live.
 - [x] 16c-3 careers + contest — 2026-12-20. All website pages live. Not built: app-link (no form on the page), Turnstile (needs design markup) → decide before go-live.
 - [x] 18a admin shell + auth — 2026-12-20. Server-rendered shell (admin.js patched: skips its shell when `.shell` exists). Filament moved to `/filament` until 18c. First-time 2FA setup page added (not in demo). Not built: password history rule, profile photo, stored preferences (theme only, localStorage), email-change confirmation.
-- Next: 18b → 18c → 09 (phone tests) → 11 → 12 → 10 → 13 → 14 → 15 → 17.
+- [x] 18b staff, roles, employees — 2026-12-20. RoleSeeder now creates the permission names (no Shield generator). Employees list: no live status/GPS/app-version/area columns (14/12); employee page: no Attendance tab (11), no speed chart. Reset password = generated temp password (staff + employees). Duty time = two time inputs (demo: preset select).
+- Next: 18c → 09 (phone tests) → 11 → 12 → 10 → 13 → 14 → 15 → 17.
