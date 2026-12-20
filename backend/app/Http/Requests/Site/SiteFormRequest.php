@@ -16,6 +16,14 @@ abstract class SiteFormRequest extends FormRequest
 
     protected const PIN = ['regex:/^[1-9]\d{5}$/'];
 
+    /** Chassis / VIN as on the frame: 6–17 letters/numbers, no I, O, Q (stored upper case). */
+    protected const VIN = ['required', 'string', 'regex:/^[A-HJ-NPR-Z0-9]{6,17}$/'];
+
+    /** Registration number without spaces: WB02AB1234 or BH series 22BH1234AB. */
+    protected const REG_NO = ['regex:/^([A-Z]{2}\d{1,2}[A-Z]{0,3}\d{1,4}|\d{2}BH\d{4}[A-Z]{1,2})$/'];
+
+    protected const OTP = ['required', 'string', 'regex:/^\d{4,6}$/'];
+
     public function authorize(): bool
     {
         return true;
@@ -30,6 +38,11 @@ abstract class SiteFormRequest extends FormRequest
         foreach (['name', 'city', 'email'] as $field) {
             if (is_string($this->input($field))) {
                 $this->merge([$field => trim($this->input($field))]);
+            }
+        }
+        foreach (['vin', 'reg_no', 'motor_no', 'controller_no', 'battery_serial', 'charger_serial'] as $field) {
+            if (is_string($this->input($field))) {
+                $this->merge([$field => strtoupper(preg_replace('/\s+/', '', $this->input($field)))]);
             }
         }
     }

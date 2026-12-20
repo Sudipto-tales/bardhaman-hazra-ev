@@ -5,6 +5,8 @@ namespace App\Providers;
 use App\Models\Employee;
 use App\Models\User;
 use App\Policies\RolePolicy;
+use App\Services\Sms\LogSmsSender;
+use App\Services\Sms\SmsSender;
 use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -14,6 +16,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use InvalidArgumentException;
 use Spatie\Permission\Models\Role;
 
 class AppServiceProvider extends ServiceProvider
@@ -23,7 +26,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // website OTP SMS (Step 16c): add a provider class here when one is chosen
+        $this->app->bind(SmsSender::class, fn () => match (config('services.sms.driver')) {
+            'log' => new LogSmsSender,
+            default => throw new InvalidArgumentException('Unknown SMS driver: '.config('services.sms.driver')),
+        });
     }
 
     /**
@@ -44,6 +51,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('site-forms', fn (Request $request) => [
             Limit::perMinute(5)->by($request->ip()),
             Limit::perDay(30)->by($request->ip()),
+        ]);
+        RateLimiter::for('site-otp', fn (Request $request) => [  // per-mobile limits live in App\Services\Otp
+            Limit::perMinute(10)->by($request->ip()),
+            Limit::perDay(50)->by($request->ip()),
         ]);
         RateLimiter::for('site-lookups', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
 

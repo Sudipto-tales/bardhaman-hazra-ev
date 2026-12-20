@@ -30,12 +30,9 @@ return [
         'terms' => 'terms',
     ],
 
-    // Pages whose backend calls are not built yet (16c-2 OTP + warranty, 16c-3 careers + contest): they keep
-    // the design's prototype mode (nothing sent). All other pages post their forms to /api/*.
+    // Pages whose backend calls are not built yet (16c-3 careers + contest): they keep the design's prototype
+    // mode (nothing sent). All other pages post their forms to /api/*.
     'prototype' => [
-        'warranty-policy',
-        'warranty-registration',
-        'extended-warranty',
         'career',
         'contest',
     ],

@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    // SMS for website OTPs (Step 16c). 'log' writes messages to the Laravel log; a real provider is picked at deploy.
+    'sms' => [
+        'driver' => env('SMS_DRIVER', 'log'),
+    ],
+
 ];

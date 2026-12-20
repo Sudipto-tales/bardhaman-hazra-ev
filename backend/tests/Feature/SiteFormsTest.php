@@ -9,9 +9,11 @@ use App\Models\NewsletterSubscriber;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\ServiceRequest;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -29,6 +31,20 @@ class SiteFormsTest extends TestCase
     private function send(string $path, array $data)
     {
         return $this->post('http://'.config('app.web_domain')."/api/$path", $data, ['Accept' => 'application/json']);
+    }
+
+    /**
+     * Tests skip CSRF checks, so assert the exclusion itself. Laravel 13's web group runs PreventRequestForgery;
+     * excluding the old ValidateCsrfToken name has no effect (every form got 419 live).
+     */
+    public function test_website_api_posts_skip_csrf(): void
+    {
+        $posts = collect(Route::getRoutes()->getRoutes())
+            ->filter(fn ($r) => str_starts_with($r->uri(), 'api/') && $r->getDomain() === config('app.web_domain') && in_array('POST', $r->methods()));
+        $this->assertGreaterThanOrEqual(10, $posts->count());
+        foreach ($posts as $route) {
+            $this->assertContains(PreventRequestForgery::class, $route->excludedMiddleware(), $route->uri());
+        }
     }
 
     public function test_enquiry_validates_and_stores_with_product_match(): void

@@ -2,24 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasReference;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Str;
 
 /** Website test-ride booking (Step 16c). The showroom confirms it; status starts "requested". */
 class TestRide extends Model
 {
-    protected static function booted(): void
+    use HasReference;
+
+    protected function referencePrefix(): string
     {
-        // reference shown to the customer: TR-261220-K7Q2
-        static::creating(function (TestRide $ride) {
-            if (blank($ride->reference)) {
-                $prefix = 'TR-'.now(config('app.display_timezone'))->format('ymd').'-';
-                do {
-                    $ref = $prefix.Str::upper(Str::random(4));
-                } while (static::where('reference', $ref)->exists());
-                $ride->reference = $ref;
-            }
-        });
+        return 'TR';
     }
 
     protected function casts(): array
