@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\Admin\AccountSetupController;
+use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EmployeeController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\Admin\VisitController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -52,5 +54,19 @@ Route::domain(config('app.admin_domain'))->name('admin.')->middleware(['auth:web
             Route::post('employees/{employee}/sign-out', 'signOut')->name('employees.sign-out');
             Route::put('employees/{employee}/active', 'setActive')->name('employees.active');
         });
+
+        // Sales (18c)
+        Route::controller(CustomerController::class)->group(function () {
+            Route::get('customers', 'index')->name('customers.index');
+            Route::post('customers', 'store')->name('customers.store');
+            Route::get('customers/{customer}', 'show')->name('customers.show');
+            Route::put('customers/{customer}', 'update')->name('customers.update');
+            Route::post('customers/{customer}/contacts', 'storeContact')->name('customers.contacts.store');
+            Route::put('customers/{customer}/contacts/{contact}', 'updateContact')->name('customers.contacts.update');
+            Route::delete('customers/{customer}/contacts/{contact}', 'destroyContact')->name('customers.contacts.destroy');
+        });
+
+        Route::get('visits', [VisitController::class, 'index'])->name('visits.index');
+        Route::get('visits/{visit}', [VisitController::class, 'show'])->name('visits.show');
     });
 });

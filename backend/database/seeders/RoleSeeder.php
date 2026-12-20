@@ -10,7 +10,7 @@ class RoleSeeder extends Seeder
 {
     /**
      * role => [resource => [actions]]
-     * Matching ignores case and separators, so it works with any Shield naming format
+     * Matching ignores case and separators
      * ("view_any_sales::report", "ViewAny:SalesReport", ...).
      */
     private const MATRIX = [
@@ -45,7 +45,7 @@ class RoleSeeder extends Seeder
     ];
 
     /**
-     * Permissions are "<Action>:<Subject>" (the names Filament Shield generated, kept so policies don't change).
+     * Permissions are "<Action>:<Subject>" (the names Filament Shield used to generate, kept so policies don't change).
      * A new admin page adds its subject here (Step 18: no generator any more).
      */
     public const SUBJECTS = ['Employee', 'User', 'Role', 'Customer', 'Visit'];

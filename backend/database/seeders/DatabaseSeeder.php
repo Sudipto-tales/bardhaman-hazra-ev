@@ -12,7 +12,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Admin account: php artisan tracker:create-admin (Step 7). Run shield:generate --all first so roles get permissions.
+        // Admin account: php artisan tracker:create-admin (Step 7). RoleSeeder creates the permissions and role grants.
         $this->call(RoleSeeder::class);
         $this->call(ShowroomSeeder::class);
 

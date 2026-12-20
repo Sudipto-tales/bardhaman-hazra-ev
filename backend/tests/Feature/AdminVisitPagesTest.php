@@ -2,28 +2,21 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Resources\Customers\Pages\ListCustomers;
-use App\Filament\Resources\Customers\Pages\ViewCustomer;
-use App\Filament\Resources\Customers\RelationManagers\VisitsRelationManager;
-use App\Filament\Resources\Visits\Pages\ListVisits;
-use App\Filament\Resources\Visits\Pages\ViewVisit;
 use App\Models\Customer;
 use App\Models\Employee;
 use App\Models\Product;
 use App\Models\ProductCategory;
-use App\Models\User;
 use App\Models\Visit;
-use Filament\Facades\Filament;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
-use Livewire\Livewire;
-use Spatie\Permission\Models\Role;
+use Tests\Concerns\CreatesStaff;
 use Tests\TestCase;
 
-/** Smoke tests for the Step 8 admin pages (render + filters); looks are checked by hand. */
+/** Step 18c: Visits + Customers admin pages (Blade, replaces the Filament resources from Step 8). */
 class AdminVisitPagesTest extends TestCase
 {
-    use RefreshDatabase;
+    use CreatesStaff, RefreshDatabase;
 
     private Customer $store;
 
@@ -34,13 +27,11 @@ class AdminVisitPagesTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Filament::setCurrentPanel(Filament::getPanel('admin'));
-        $admin = User::create(['name' => 'Admin', 'email' => 'a@test.local', 'password' => 'password-123456']);
-        $admin->assignRole(Role::findOrCreate('super_admin', 'web'));
-        $this->actingAs($admin);
+        $this->seed(RoleSeeder::class);
+        $this->actingAs($this->staff('super_admin'));
 
         $employee = Employee::create(['name' => 'Ravi', 'phone' => '9000000001', 'password' => 'x']);
-        $this->store = Customer::create(['name' => 'Sharma Traders', 'phone' => '9811111111', 'lat' => 22.57, 'lng' => 88.36]);
+        $this->store = Customer::create(['name' => 'Sharma Traders', 'phone' => '9811111111', 'area' => 'Kothrud', 'lat' => 22.57, 'lng' => 88.36]);
         $product = Product::create([
             'product_category_id' => ProductCategory::create(['name' => 'G', 'slug' => 'g'])->id, 'name' => 'Widget',
         ]);
@@ -54,17 +45,26 @@ class AdminVisitPagesTest extends TestCase
         $this->clean = $visit([]);
         $this->clean->items()->create(['product_id' => $product->id, 'product_name' => 'Widget', 'deal_amount' => 1000, 'paid_amount' => 400]);
         $this->clean->photos()->create(['path' => 'visits/p.jpg', 'source' => 'camera']);
-        $this->flagged = $visit(['distance_from_store_m' => 2500]); // far from store (> 100 m)
+        $this->flagged = $visit(['distance_from_store_m' => 2500, 'outcome' => 'follow_up', 'total_amount' => 0, 'paid_amount' => 0]); // far (> 100 m)
     }
 
-    public function test_visits_list_and_flagged_filter(): void
+    private function row(Visit|Customer $model): string
     {
-        Livewire::test(ListVisits::class)
-            ->assertOk()
-            ->assertCanSeeTableRecords([$this->clean, $this->flagged])
-            ->filterTable('flagged')
-            ->assertCanSeeTableRecords([$this->flagged])
-            ->assertCanNotSeeTableRecords([$this->clean]);
+        return 'data-href="'.route($model instanceof Visit ? 'admin.visits.show' : 'admin.customers.show', $model).'"';
+    }
+
+    public function test_visits_list_filters_and_totals(): void
+    {
+        $this->get($this->adminUrl('visits'))->assertOk()
+            ->assertSee($this->row($this->clean), false)->assertSee($this->row($this->flagged), false)
+            ->assertSee('Total · 2 visits')->assertSee('₹1,000');
+
+        $this->get($this->adminUrl('visits?flag=1'))->assertSee($this->row($this->flagged), false)->assertDontSee($this->row($this->clean), false);
+        $this->get($this->adminUrl('visits?outcome=order'))->assertSee($this->row($this->clean), false)->assertDontSee($this->row($this->flagged), false);
+        $this->get($this->adminUrl('visits?q=%23'.$this->flagged->id))->assertSee($this->row($this->flagged), false)->assertDontSee($this->row($this->clean), false);
+        $this->get($this->adminUrl('visits?q=nobody'))->assertSee('Nothing matches these filters.');
+        $this->get($this->adminUrl('visits?group=emp'))->assertOk()->assertSee('<tr class="group"><td colspan="9">Ravi</td></tr>', false);
+        $this->get($this->adminUrl('visits?period=yesterday'))->assertDontSee($this->row($this->clean), false);
 
         $this->assertSame(['far'], $this->flagged->flags());
         $this->assertSame([], $this->clean->flags());
@@ -72,18 +72,61 @@ class AdminVisitPagesTest extends TestCase
 
     public function test_visit_view_page_renders(): void
     {
-        Livewire::test(ViewVisit::class, ['record' => $this->clean->getRouteKey()])
-            ->assertOk()
-            ->assertSee('Sharma Traders')
-            ->assertSee('Widget')
-            ->assertSee('₹600.00'); // pending
+        $this->get($this->adminUrl("visits/{$this->clean->id}"))->assertOk()
+            ->assertSee('Visit #'.$this->clean->id)->assertSee('Sharma Traders')->assertSee('Widget')
+            ->assertSee('₹600')                                         // pending
+            ->assertSee('openstreetmap.org/?mlat=22.57', false)
+            ->assertSee('storage/visits/p.jpg', false);
+
+        $this->get($this->adminUrl("visits/{$this->flagged->id}"))->assertSee('Sent 2500 m from the store');
     }
 
-    public function test_customer_pages_render(): void
+    public function test_customer_list_and_page(): void
     {
-        Livewire::test(ListCustomers::class)->assertOk()->assertCanSeeTableRecords([$this->store]);
-        Livewire::test(ViewCustomer::class, ['record' => $this->store->getRouteKey()])->assertOk();
-        Livewire::test(VisitsRelationManager::class, ['ownerRecord' => $this->store, 'pageClass' => ViewCustomer::class])
-            ->assertOk()->assertCanSeeTableRecords([$this->clean, $this->flagged]);
+        Customer::create(['name' => 'Ganesh Hardware', 'phone' => '9822222222', 'area' => 'Baner']);
+
+        $this->get($this->adminUrl('customers'))->assertOk()->assertSee('Sharma Traders')->assertSee('Ganesh Hardware');
+        $this->get($this->adminUrl('customers?area=Kothrud'))->assertSee('Sharma Traders')->assertDontSee('Ganesh Hardware');
+        $this->get($this->adminUrl('customers?q=ganesh'))->assertSee('Ganesh Hardware')->assertDontSee('Sharma Traders');
+
+        $this->get($this->adminUrl("customers/{$this->store->id}"))->assertOk()
+            ->assertSee('₹1,000')->assertSee('2 visits')->assertSee($this->row($this->clean), false);
+    }
+
+    public function test_customer_create_edit_and_contacts(): void
+    {
+        $this->post($this->adminUrl('customers'), ['name' => 'Dup', 'phone' => '+91 98111 11111'])->assertSessionHasErrors('phone');
+        $this->post($this->adminUrl('customers'), ['name' => 'New India Hardware', 'phone' => '9833333333', 'area' => 'Aundh'])->assertRedirect();
+        $new = Customer::where('phone', '9833333333')->sole();
+
+        $this->put($this->adminUrl("customers/{$new->id}"), ['name' => 'New India Hardware', 'phone' => '9833333333', 'radius_m' => 10])
+            ->assertSessionHasErrors('radius_m');
+        $this->put($this->adminUrl("customers/{$new->id}"), ['name' => 'New India Hardware', 'phone' => '9833333333', 'radius_m' => 150,
+            'store_type' => 'retail', 'lat' => 18.5, 'lng' => 73.8, 'is_active' => '1'])->assertSessionHasNoErrors();
+        $this->assertSame([150, 'retail'], [$new->fresh()->radius_m, $new->fresh()->store_type]);
+
+        $this->post($this->adminUrl("customers/{$new->id}/contacts"), ['name' => 'Raj', 'phone' => '9844444444', 'designation' => 'owner'])->assertSessionHasNoErrors();
+        $this->post($this->adminUrl("customers/{$new->id}/contacts"), ['name' => 'Raj 2', 'phone' => '9844444444'])->assertSessionHasErrorsIn('contact', 'phone');
+        $contact = $new->contacts()->sole();
+        $this->put($this->adminUrl("customers/{$new->id}/contacts/{$contact->id}"), ['name' => 'Raj Shah', 'phone' => '9844444444'])->assertSessionHasNoErrors();
+        $this->assertSame('Raj Shah', $contact->fresh()->name);
+        $this->delete($this->adminUrl("customers/{$this->store->id}/contacts/{$contact->id}"))->assertNotFound();   // other store's contact
+        $this->delete($this->adminUrl("customers/{$new->id}/contacts/{$contact->id}"))->assertRedirect();
+        $this->assertSame(0, $new->contacts()->count());
+    }
+
+    public function test_access_follows_the_role(): void
+    {
+        $this->actingAs($this->staff('website_editor'));
+        $this->get($this->adminUrl('visits'))->assertForbidden();
+        $this->get($this->adminUrl('customers'))->assertForbidden();
+
+        $this->actingAs($this->staff('manager'));                  // visits view, customers view only
+        $this->get($this->adminUrl('visits'))->assertOk();
+        $this->get($this->adminUrl("customers/{$this->store->id}"))->assertOk()->assertDontSee('id="editBtn"', false);
+        $this->put($this->adminUrl("customers/{$this->store->id}"), ['name' => 'X', 'phone' => '9811111111', 'radius_m' => 100])->assertForbidden();
+
+        $this->actingAs($this->staff('sales_coordinator'));        // customers: full
+        $this->get($this->adminUrl('customers'))->assertOk()->assertSee('id="newBtn"', false);
     }
 }

@@ -6,7 +6,7 @@ use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 use Illuminate\Foundation\Auth\User as AuthUser;
 
-/** Shield-generated + Super Admin guards on update/delete. Regenerate with --ignore-existing-policies or the guards are lost. */
+/** Permission checks ("<Action>:User", seeded by RoleSeeder) + Super Admin guards on update/delete. */
 class UserPolicy
 {
     use HandlesAuthorization;

@@ -1,17 +1,17 @@
 # Tracker
 
-Field-employee tracking: Kotlin Android app + Laravel backend (website, Filament admin, API) on shared hosting.
+Field-employee tracking: Kotlin Android app + Laravel backend (website, Blade admin, API) on shared hosting.
 Full spec: `docs/PLAN.md`. Build steps: `docs/implementation/NN-*.md`. UI design: `docs/design/`; web UI = `html/website/` + `html/admin/` copied into Blade unchanged.
 
 ## Layout
-- `backend/` Laravel: `tracker.test` (website), `admin.tracker.test` (Filament), `api.tracker.test` (Sanctum API). Same `public/`, `Route::domain()`.
+- `backend/` Laravel: `tracker.test` (website), `admin.tracker.test` (Blade admin + Fortify), `api.tracker.test` (Sanctum API). Same `public/`, `Route::domain()`.
 - `android/` Kotlin + Compose, package `com.tracker.field`, minSdk 26, Kotlin DSL + version catalog.
 - `docs/` spec. Code is source of truth once a step is built.
 
 ## Fixed decisions
 - DB stores UTC; display `Asia/Kolkata`.
 - Shared hosting: no websockets, no long processes; background work = cron + `schedule:run`. Live map polls.
-- Staff (`users`, web) and Field Employees (`employees`, app) are separate accounts. Roles: spatie/laravel-permission + Filament Shield.
+- Staff (`users`, web) and Field Employees (`employees`, app) are separate accounts. Roles: spatie/laravel-permission; permission names `<Action>:<Subject>` created in `RoleSeeder`.
 - App works offline first: Room queue → WorkManager upload.
 - No Android Studio: Android built from terminal (JDK 21 + cmdline-tools + `./gradlew`), phone via `adb`.
 
@@ -29,7 +29,7 @@ Full spec: `docs/PLAN.md`. Build steps: `docs/implementation/NN-*.md`. UI design
 - Generate boilerplate with `php artisan make:*` / Gradle, don't hand-write it.
 - Pipe long output through `tail`/`grep`. Use `grep -n` before Read.
 - Every step ships with its tests (doc's "Tests" section). Finish with the step's "Done when" checklist.
-- No Playwright / browser automation / screenshot-driven checks, and no MCP browser tools. Test with Pest/PHPUnit feature tests (HTTP + Livewire/Filament helpers), JVM unit tests, and `curl`. UI looks are checked by the user manually.
+- No Playwright / browser automation / screenshot-driven checks, and no MCP browser tools. Test with Pest/PHPUnit feature tests (HTTP), JVM unit tests, and `curl`. UI looks are checked by the user manually.
 - Don't loop on failures. Small, obvious fix (typo, import, one assertion) → just fix it. Anything big (same failure after 2 tries, design/schema/doc change, new dependency, multi-file rework, env/tooling problem) → STOP and show the user a short summary first: what failed, root cause, proposed fix, files touched. Wait for OK before starting.
 - Don't open or read image files (screenshots, golden images) unless the user asks.
 
@@ -50,4 +50,5 @@ Each finished step adds one line: step number, date, one-line deviation from the
 - [x] 16c-3 careers + contest — 2026-12-20. All website pages live. Not built: app-link (no form on the page), Turnstile (needs design markup) → decide before go-live.
 - [x] 18a admin shell + auth — 2026-12-20. Server-rendered shell (admin.js patched: skips its shell when `.shell` exists). Filament moved to `/filament` until 18c. First-time 2FA setup page added (not in demo). Not built: password history rule, profile photo, stored preferences (theme only, localStorage), email-change confirmation.
 - [x] 18b staff, roles, employees — 2026-12-20. RoleSeeder now creates the permission names (no Shield generator). Employees list: no live status/GPS/app-version/area columns (14/12); employee page: no Attendance tab (11), no speed chart. Reset password = generated temp password (staff + employees). Duty time = two time inputs (demo: preset select).
-- Next: 18c → 09 (phone tests) → 11 → 12 → 10 → 13 → 14 → 15 → 17.
+- [x] 18c customers, visits, Filament removed — 2026-12-20. Customer drawer → customer page (deal value, contacts CRUD, visits, details). Visits: date filter = presets (today/yesterday/7d/30d) + "Flagged only"; grouping via `?group=`. Filament, Shield, Livewire removed; `app_authentication_*` columns dropped. Step 18 done.
+- Next: 09 (phone tests) → 11 → 12 → 10 → 13 → 14 → 15 → 17.

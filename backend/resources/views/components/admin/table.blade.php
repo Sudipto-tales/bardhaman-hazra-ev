@@ -37,7 +37,7 @@
     @else
       {{ $slot }}
     @endif
-  </tbody></table></div>
+  </tbody>@if (isset($footer) && $paginator->total())<tfoot>{{ $footer }}</tfoot>@endif</table></div>
   <form class="table-foot" method="GET">
     @foreach ($keep([$pageName]) as $name => $value)
       <input type="hidden" name="{{ $name }}" value="{{ $value }}">

@@ -7,7 +7,6 @@ use App\Models\User;
 use App\Policies\RolePolicy;
 use App\Services\Sms\LogSmsSender;
 use App\Services\Sms\SmsSender;
-use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -58,13 +57,10 @@ class AppServiceProvider extends ServiceProvider
         ]);
         RateLimiter::for('site-lookups', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
 
-        // DB stores UTC; admin shows/enters times in local time
-        FilamentTimezone::set(config('app.display_timezone'));
-
-        // Super Admin passes every check (was Shield's gate intercept; Shield goes in Step 18c)
+        // Super Admin passes every check (was Shield's gate intercept)
         Gate::before(fn ($user) => $user instanceof User && $user->hasRole('super_admin') ? true : null);
 
-        // Shield's Role policy sits outside policy discovery (vendor model)
+        // Role policy: spatie's Role model sits outside policy discovery (vendor model)
         Gate::policy(Role::class, RolePolicy::class);
 
         // Staff "last login" column on the Staff page
