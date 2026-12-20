@@ -30,6 +30,18 @@ return [
         'terms' => 'terms',
     ],
 
+    // Pages whose backend calls are not built yet (16c: OTP, warranty, test ride, showroom finder, careers,
+    // contest): they keep the design's prototype mode (nothing sent). All other pages post their forms to /api/*.
+    'prototype' => [
+        'service-support',   // forms built (16b) but its centre finder needs GET /api/showrooms
+        'test-ride',
+        'warranty-policy',
+        'warranty-registration',
+        'extended-warranty',
+        'career',
+        'contest',
+    ],
+
     // old file names with no page of their own => page
     'aliases' => [
         'warranty-free' => 'warranty-registration',

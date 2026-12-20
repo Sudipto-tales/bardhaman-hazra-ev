@@ -169,6 +169,7 @@
 <!-- SITE:DOCK -->
 @include('site.partials.dock', ['page' => 'our-story'])
 <!-- /SITE:DOCK -->
+@include('site.partials.api', ['page' => 'our-story'])
 <script src="{{ asset('scripts/chrome.js') }}" defer></script>
 <script src="{{ asset('scripts/data.js') }}" defer></script>
 <script src="{{ asset('scripts/site.js') }}" defer></script>

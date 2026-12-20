@@ -211,6 +211,7 @@ document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
 @include('site.partials.dock', ['page' => 'models'])
 <!-- /SITE:DOCK -->
 
+@include('site.partials.api', ['page' => 'models'])
 <script src="{{ asset('scripts/chrome.js') }}"></script>
 <script src="{{ asset('scripts/models.js') }}"></script>
 </body>

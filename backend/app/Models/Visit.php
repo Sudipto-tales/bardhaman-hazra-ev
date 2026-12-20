@@ -78,6 +78,11 @@ class Visit extends Model
         return $this->belongsTo(CustomerContact::class);
     }
 
+    public function enquiry()
+    {
+        return $this->belongsTo(Enquiry::class);
+    }
+
     public function items()
     {
         return $this->hasMany(VisitItem::class);

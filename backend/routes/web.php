@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Site\FormController;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -19,4 +21,19 @@ Route::domain(config('app.web_domain'))->group(function () {
     })->where('file', '[a-z0-9-]+')->name('site.html');
 
     Route::view('/privacy', 'privacy')->name('privacy');
+
+    // Website forms (Step 16b), posted by Hazra.send() in public/scripts/chrome.js (API base = this site, set
+    // in the page head). Anonymous, no session state to protect and the design JS sends no CSRF header → CSRF off;
+    // abuse is limited by the 'site-forms' rate limit.
+    Route::prefix('api')->name('site.form.')->middleware('throttle:site-forms')
+        ->withoutMiddleware(ValidateCsrfToken::class)
+        ->controller(FormController::class)->group(function () {
+            Route::post('enquiries', 'enquiry')->name('enquiry');
+            Route::post('leads', 'lead')->name('lead');
+            Route::post('contact', 'contact')->name('contact');
+            Route::post('dealer-enquiries', 'dealer')->name('dealer');
+            Route::post('service-requests', 'service')->name('service');
+            Route::post('callbacks', 'callback')->name('callback');
+            Route::post('newsletter', 'newsletter')->name('newsletter');
+        });
 });

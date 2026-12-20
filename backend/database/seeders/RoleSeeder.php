@@ -22,18 +22,21 @@ class RoleSeeder extends Seeder
             'visit' => ['view'],
             'alert' => ['view'],
             'dailysummary' => ['view'],
+            'enquiry' => ['view', 'update'],
         ],
         'hr' => [
             'employee' => ['view', 'create', 'update'],
             'attendance' => ['view', 'create', 'update'],
             'holiday' => ['view', 'create', 'update', 'delete'],
             'dailysummary' => ['view'],
+            'enquiry' => ['view'],
         ],
         'sales_coordinator' => [
             'employee' => ['view'],
             'customer' => ['view', 'create', 'update', 'delete'],
             'visit' => ['view'],
             'product' => ['view'],
+            'enquiry' => ['view', 'create', 'update', 'delete'],
         ],
         'website_editor' => [
             'product' => ['view', 'create', 'update', 'delete'],

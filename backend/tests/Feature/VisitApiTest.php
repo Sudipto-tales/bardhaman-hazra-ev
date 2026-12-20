@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Alert;
 use App\Models\Customer;
 use App\Models\Employee;
+use App\Models\Enquiry;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\Visit;
@@ -147,6 +148,16 @@ class VisitApiTest extends TestCase
         $this->product->update(['is_active' => false]);
 
         $this->send($payload)->assertCreated();
+    }
+
+    public function test_visit_can_link_a_website_enquiry(): void
+    {
+        $this->send($this->payload(['enquiry_id' => 999]))->assertUnprocessable()->assertJsonValidationErrors('enquiry_id');
+
+        $enquiry = Enquiry::create(['name' => 'Lead', 'phone' => '9000000009']);
+        $this->send($this->payload(['enquiry_id' => $enquiry->id]))->assertCreated();
+        $this->assertTrue(Visit::sole()->enquiry->is($enquiry));
+        $this->assertSame(1, $enquiry->visits()->count());
     }
 
     public function test_contact_id_must_belong_to_the_store(): void

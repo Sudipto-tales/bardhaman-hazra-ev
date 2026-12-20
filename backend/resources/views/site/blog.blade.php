@@ -67,6 +67,7 @@
 <!-- SITE:DOCK -->
 @include('site.partials.dock', ['page' => 'blog'])
 <!-- /SITE:DOCK -->
+@include('site.partials.api', ['page' => 'blog'])
 <script src="{{ asset('scripts/chrome.js') }}" defer></script>
 <script src="{{ asset('scripts/data.js') }}" defer></script>
 <script src="{{ asset('scripts/site.js') }}" defer></script>

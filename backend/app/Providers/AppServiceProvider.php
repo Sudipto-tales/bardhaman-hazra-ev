@@ -40,6 +40,12 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(20)->by($request->ip()),
         ]);
 
+        // Website forms (Step 16b): 5/min and 30/day per IP across all forms
+        RateLimiter::for('site-forms', fn (Request $request) => [
+            Limit::perMinute(5)->by($request->ip()),
+            Limit::perDay(30)->by($request->ip()),
+        ]);
+
         // DB stores UTC; admin shows/enters times in local time
         FilamentTimezone::set(config('app.display_timezone'));
 

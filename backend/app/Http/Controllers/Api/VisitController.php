@@ -67,6 +67,7 @@ class VisitController extends Controller
             'contact_id' => ['nullable', 'integer',
                 Rule::prohibitedIf(empty($payload['customer_id'])),           // new store → send `contact`
                 Rule::exists('customer_contacts', 'id')->where('customer_id', $payload['customer_id'] ?? 0)],
+            'enquiry_id' => ['nullable', 'integer', 'exists:enquiries,id'],      // Step 16
             'contact' => ['nullable', 'array'],
             'contact.name' => ['required_with:contact', 'string', 'max:255'],
             'contact.phone' => ['required_with:contact', 'digits_between:10,15'],
@@ -223,6 +224,7 @@ class VisitController extends Controller
             'employee_id' => $employee->id,
             'customer_id' => $customer->id,
             'contact_id' => $contactId,
+            'enquiry_id' => $data['enquiry_id'] ?? null,
             'outcome' => $outcome,
             'not_interested_reason' => $outcome === 'not_interested' ? $data['not_interested_reason'] : null,
             'follow_up_on' => $outcome === 'follow_up' ? $data['follow_up_on'] : null,

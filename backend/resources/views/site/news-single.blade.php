@@ -46,6 +46,7 @@
 <!-- SITE:DOCK -->
 @include('site.partials.dock', ['page' => 'news-single'])
 <!-- /SITE:DOCK -->
+@include('site.partials.api', ['page' => 'news-single'])
 <script src="{{ asset('scripts/chrome.js') }}" defer></script>
 <script src="{{ asset('scripts/data.js') }}" defer></script>
 <script src="{{ asset('scripts/site.js') }}" defer></script>

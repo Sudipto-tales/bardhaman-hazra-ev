@@ -50,6 +50,20 @@ class WebsiteTest extends TestCase
         $this->assertDoesNotMatchRegularExpression($hidden, $this->get(route('site.contact'))->getContent());
     }
 
+    public function test_forms_post_to_this_site_except_prototype_pages(): void
+    {
+        $live = '~<script>window\.HAZRA_API_BASE = \'http:\\\\/\\\\/'.preg_quote(config('app.web_domain'), '~').'(:\d+)?\';</script>~';
+        foreach (config('site.pages') as $page => $uri) {
+            $html = $this->get(route("site.$page"))->getContent();
+            if (in_array($page, config('site.prototype'), true)) {
+                $this->assertStringNotContainsString('HAZRA_API_BASE', $html, $page);
+            } else {
+                $this->assertMatchesRegularExpression($live, $html, $page);
+                $this->assertLessThan(strpos($html, 'scripts/chrome.js'), strpos($html, 'HAZRA_API_BASE'), $page);
+            }
+        }
+    }
+
     public function test_static_files_exist(): void
     {
         foreach (['styles/site.css', 'scripts/chrome.js', 'scripts/data.js', 'assets/hazraev.png'] as $file) {
@@ -69,6 +83,7 @@ class WebsiteTest extends TestCase
 
         foreach (config('site.pages') as $page => $uri) {
             $html = $this->get(route("site.$page"))->getContent();
+            $html = preg_replace('~<script>window\.HAZRA_API_BASE = [^<]*</script>~', '', $html); // partials/api (16b)
             $html = preg_replace("~$host/((?:assets|styles|scripts)/)~", '$1', $html);
             $html = preg_replace_callback("~$host(?:/([a-z0-9-]*))?(?=[\"?#])~", fn ($m) => $pageOf[$m[1] ?? ''].'.html', $html);
 

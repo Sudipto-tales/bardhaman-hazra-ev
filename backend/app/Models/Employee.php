@@ -106,6 +106,11 @@ class Employee extends Authenticatable
         return $this->hasMany(Visit::class);
     }
 
+    public function enquiries()
+    {
+        return $this->hasMany(Enquiry::class, 'assigned_employee_id');
+    }
+
     public function alerts()
     {
         return $this->hasMany(Alert::class);

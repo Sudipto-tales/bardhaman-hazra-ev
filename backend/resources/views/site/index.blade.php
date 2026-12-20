@@ -1553,6 +1553,7 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
 @include('site.partials.dock', ['page' => 'index'])
 <!-- /SITE:DOCK -->
 
+@include('site.partials.api', ['page' => 'index'])
 <script src="{{ asset('scripts/chrome.js') }}"></script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
