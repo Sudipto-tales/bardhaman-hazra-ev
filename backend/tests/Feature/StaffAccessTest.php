@@ -96,22 +96,6 @@ class StaffAccessTest extends TestCase
         $this->postJson("$api/consent", ['version' => config('tracker.privacy_version')])->assertNoContent();
     }
 
-    public function test_first_login_staff_goes_through_mfa_setup_then_password_change(): void
-    {
-        $admin = 'http://'.config('app.admin_domain');
-        $user = $this->staff('manager', ['must_change_password' => true]);
-        $this->actingAs($user);
-
-        // 1. Required 2FA not set up → Filament sends to MFA setup; ForcePasswordChange must let it through
-        $setup = $this->get("$admin/")->assertRedirect()->headers->get('Location');
-        $this->assertStringNotContainsString('profile', $setup);
-        $this->get($setup)->assertOk();
-
-        // 2. 2FA set up (column/setup per installed Filament MFA docs) → forced to the profile page
-        $user->forceFill(['app_authentication_secret' => encrypt('JBSWY3DPEHPK3PXP')])->save();
-        $this->get("$admin/")->assertRedirect(route('filament.admin.auth.profile'));
-    }
-
     public function test_employee_actions_check_the_record_policy(): void
     {
         $this->artisan('shield:generate', ['--all' => true, '--panel' => 'admin', '--option' => 'permissions']); // per installed Shield version

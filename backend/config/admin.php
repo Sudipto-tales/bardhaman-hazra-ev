@@ -1,0 +1,77 @@
+<?php
+
+use App\Models\Customer;
+use App\Models\Employee;
+use App\Models\User;
+use App\Models\Visit;
+use Spatie\Permission\Models\Role;
+
+/*
+ * Admin panel (Step 18), from html/admin/assets/admin.js (NAV, ROLES, MODULES).
+ * Menu items show only when their route exists and the user passes 'can' ([ability, model] or a permission).
+ * Later steps add their route (same name as below) and the item appears.
+ */
+return [
+    'nav' => [
+        ['label' => 'Overview', 'items' => [
+            ['route' => 'admin.dashboard', 'icon' => 'space_dashboard', 'label' => 'Dashboard'],
+            ['route' => 'admin.live-map', 'icon' => 'map', 'label' => 'Live map'],                       // 14
+        ]],
+        ['label' => 'People', 'items' => [
+            ['route' => 'admin.employees.index', 'icon' => 'badge', 'label' => 'Field employees', 'can' => ['viewAny', Employee::class]],
+            ['route' => 'admin.staff.index', 'icon' => 'manage_accounts', 'label' => 'Staff', 'can' => ['viewAny', User::class]],
+            ['route' => 'admin.roles.index', 'icon' => 'shield_person', 'label' => 'Roles', 'can' => ['viewAny', Role::class]],
+        ]],
+        ['label' => 'Attendance', 'items' => [                                                            // 11, 15
+            ['route' => 'admin.attendance.daily', 'icon' => 'how_to_reg', 'label' => 'Daily'],
+            ['route' => 'admin.attendance.index', 'icon' => 'fact_check', 'label' => 'All records'],
+            ['route' => 'admin.attendance.sheet', 'icon' => 'calendar_month', 'label' => 'Monthly sheet'],
+            ['route' => 'admin.holidays.index', 'icon' => 'beach_access', 'label' => 'Holidays & leave'],
+        ]],
+        ['label' => 'Sales', 'items' => [
+            ['route' => 'admin.visits.index', 'icon' => 'storefront', 'label' => 'Visit reports', 'can' => ['viewAny', Visit::class]],
+            ['route' => 'admin.customers.index', 'icon' => 'store', 'label' => 'Customers', 'can' => ['viewAny', Customer::class]],
+            ['route' => 'admin.products.index', 'icon' => 'inventory_2', 'label' => 'Products'],
+        ]],
+        ['label' => 'Monitoring', 'items' => [                                                            // 12, 15
+            ['route' => 'admin.alerts.index', 'icon' => 'notifications_active', 'label' => 'Alerts', 'count' => 'alerts'],
+            ['route' => 'admin.reports.distance', 'icon' => 'route', 'label' => 'Distance & time'],
+            ['route' => 'admin.reports.products', 'icon' => 'bar_chart', 'label' => 'Sales by product'],
+        ]],
+        ['label' => 'System', 'items' => [                                                                // 17, settings
+            ['route' => 'admin.app-releases.index', 'icon' => 'system_update', 'label' => 'App releases'],
+            ['route' => 'admin.settings', 'icon' => 'settings', 'label' => 'Settings'],
+        ]],
+    ],
+
+    // role name => label + one-line note (profile "My access")
+    'roles' => [
+        'super_admin' => ['Super Admin', 'Everything. Only a Super Admin can edit other Super Admins.'],
+        'manager' => ['Manager', 'Runs the field team day to day: map, people, visits, alerts.'],
+        'hr' => ['HR', 'People and attendance. No sales, no live map.'],
+        'sales_coordinator' => ['Sales Coordinator', "Customers and visit reports. Sees products, can't change them."],
+        'website_editor' => ['Website Editor', 'Product catalogue only (app list now, website pages in Step 16).'],
+    ],
+
+    // "My access" grid: module => [label, permission subject]. Permissions are "<Action>:<Subject>".
+    'modules' => [
+        'dashboard' => ['Dashboard', null],
+        'map' => ['Live map', 'LiveMap'],
+        'employee' => ['Field employees', 'Employee'],
+        'staff' => ['Staff', 'User'],
+        'role' => ['Roles', 'Role'],
+        'attendance' => ['Attendance', 'Attendance'],
+        'holiday' => ['Holidays & leave', 'Holiday'],
+        'visit' => ['Visit reports', 'Visit'],
+        'customer' => ['Customers', 'Customer'],
+        'product' => ['Products & categories', 'Product'],
+        'alert' => ['Alerts', 'Alert'],
+        'report_dist' => ['Distance & time report', 'DistanceReport'],
+        'report_sales' => ['Sales report', 'SalesReport'],
+        'app_release' => ['App releases', 'AppRelease'],
+        'settings' => ['Settings', 'Settings'],
+    ],
+
+    // avatar colours (from the demo data)
+    'avatar_colors' => ['#2f7a4d', '#5b4fb0', '#b4632a', '#2563a8', '#9a3d6b', '#3a7d7a', '#7a6a2a', '#4a5568'],
+];

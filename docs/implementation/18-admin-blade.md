@@ -7,6 +7,9 @@
 
 ## 18.1 Rules
 
+- **Decided 2026-12-20:** the demo builds the shell and every table in JS from `data.js`. The real admin renders that same markup on the server (Blade): shell, table card, toolbar, pager; search/filter/sort/paging via query string. `admin.js` has one small patch: when `.shell` is already in the page it skips building the shell, the demo role switcher/banner and `applyPerms`. Drawer forms come from `<template>` blocks with real `<form>`s.
+- **Split:** 18a = assets, layout, Fortify sign-in/2FA/forced password/reset, profile, dashboard placeholder, 403. 18b = staff, roles, employees. 18c = customers, visits, remove Filament + Shield. Until 18c Filament runs at `/filament`.
+
 - Copy, don't redesign. Page markup comes from `html/admin/<page>.html` as-is. Allowed changes only:
   - `href`/`src` → `route()` / `asset()`
   - sample rows/values from `assets/data.js` → Blade loops over real data

@@ -2,7 +2,6 @@
 
 namespace App\Providers\Filament;
 
-use App\Http\Middleware\ForcePasswordChange;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
@@ -29,7 +28,7 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
-            ->path('')
+            ->path('filament')                                  // temporary (Step 18a/b): Blade admin owns '/'; removed in 18c
             ->domain(config('app.admin_domain'))
             ->login()
             ->profile()                                          // built-in profile page with password change
@@ -62,7 +61,6 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-                ForcePasswordChange::class,
             ])
             ->plugins([
                 FilamentShieldPlugin::make(),                    // Roles page

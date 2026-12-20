@@ -61,6 +61,9 @@ class AppServiceProvider extends ServiceProvider
         // DB stores UTC; admin shows/enters times in local time
         FilamentTimezone::set(config('app.display_timezone'));
 
+        // Super Admin passes every check (was Shield's gate intercept; Shield goes in Step 18c)
+        Gate::before(fn ($user) => $user instanceof User && $user->hasRole('super_admin') ? true : null);
+
         // Shield's Role policy sits outside policy discovery (vendor model)
         Gate::policy(Role::class, RolePolicy::class);
 
