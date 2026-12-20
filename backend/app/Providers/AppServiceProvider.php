@@ -45,6 +45,7 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(5)->by($request->ip()),
             Limit::perDay(30)->by($request->ip()),
         ]);
+        RateLimiter::for('site-lookups', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
 
         // DB stores UTC; admin shows/enters times in local time
         FilamentTimezone::set(config('app.display_timezone'));

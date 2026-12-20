@@ -45,4 +45,5 @@ Each finished step adds one line: step number, date, one-line deviation from the
 - [x] 08 visit reports — 2026-12-07. §8.6 QR review skipped (Step 16). Map pin/mini map = OpenStreetMap links (no embedded map). Added Visit::flags()/scopeFlagged (MariaDB SQL), FilamentTimezone = display tz, AdminVisitPagesTest. Local php.ini post_max_size 8M < 16M (17 §17.3), not changed.
 - [~] 16a website pages — 2026-12-09. Pages only (forms still prototype). Assets in `public/` root, not `public/site/`; site privacy at `/privacy-policy`.
 - [~] 16b website forms — 2026-12-20. Forms post to `/api/*` on web domain (not api domain), CSRF off there; 16c pages stay prototype via `config('site.prototype')` (incl. service-support, needs showrooms). No honeypot. 16c open.
+- [~] 16c-1 showrooms + test rides — 2026-12-20. Showrooms seeded from design list (prototype data); 1 booking per hourly slot; homepage `#rideForm` still fake (design change needed). 16c-2 (OTP + warranty), 16c-3 (careers, contest, app-link, Turnstile) open.
 - Next: 09 (phone tests) → 16 website from `html/website/` → 18 admin in Blade from `html/admin/` (replaces Filament) → 11 → 12 → 10 → 13 → 14 → 15 → 17.

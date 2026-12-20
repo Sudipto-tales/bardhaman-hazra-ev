@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Site\FormController;
+use App\Http\Controllers\Site\ShowroomController;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -35,5 +36,15 @@ Route::domain(config('app.web_domain'))->group(function () {
             Route::post('service-requests', 'service')->name('service');
             Route::post('callbacks', 'callback')->name('callback');
             Route::post('newsletter', 'newsletter')->name('newsletter');
+        });
+
+    // Showroom locator + test rides (Step 16c): lookups get their own, looser rate limit
+    Route::prefix('api')->name('site.')->withoutMiddleware(ValidateCsrfToken::class)
+        ->controller(ShowroomController::class)->group(function () {
+            Route::middleware('throttle:site-lookups')->group(function () {
+                Route::get('showrooms', 'index')->name('showrooms');
+                Route::get('showrooms/{code}/slots', 'slots')->name('showrooms.slots');
+            });
+            Route::post('test-rides', 'book')->middleware('throttle:site-forms')->name('form.test-ride');
         });
 });

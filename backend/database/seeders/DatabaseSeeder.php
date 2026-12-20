@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
     {
         // Admin account: php artisan tracker:create-admin (Step 7). Run shield:generate --all first so roles get permissions.
         $this->call(RoleSeeder::class);
+        $this->call(ShowroomSeeder::class);
 
         $colors = ['#2563EB', '#DB2777', '#0E7490', '#4338CA', '#A21CAF']; // identity palette (design/02-foundations §4.2), never status colours
         foreach ($colors as $i => $color) {
