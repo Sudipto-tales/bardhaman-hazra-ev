@@ -3,8 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\ContactMessage;
+use App\Models\ContestEntry;
 use App\Models\DealerEnquiry;
 use App\Models\Enquiry;
+use App\Models\JobApplication;
 use App\Models\NewsletterSubscriber;
 use App\Models\Product;
 use App\Models\ProductCategory;
@@ -158,5 +160,46 @@ class SiteFormsTest extends TestCase
     {
         $this->post('http://'.config('app.admin_domain').'/api/contact', [], ['Accept' => 'application/json'])->assertNotFound();
         $this->assertSame(0, ContactMessage::count());
+    }
+
+    public function test_job_application_validates_and_stores_resume(): void
+    {
+        Storage::fake('local');
+        $this->send('applications', [])->assertStatus(422)->assertJsonValidationErrors(
+            ['position', 'name', 'mobile', 'email', 'city', 'experience', 'notice', 'resume', 'consent']);
+        $this->send('applications', ['experience' => '2', 'notice' => '45', 'profile_url' => 'ftp://x.in/me',
+            'resume' => UploadedFile::fake()->create('cv.exe', 10), 'consent' => 'on'])
+            ->assertStatus(422)->assertJsonValidationErrors(['experience', 'notice', 'profile_url', 'resume']);
+        $this->send('applications', ['resume' => UploadedFile::fake()->create('cv.pdf', 3000, 'application/pdf')])
+            ->assertStatus(422)->assertJsonValidationErrors('resume');
+
+        $this->send('applications', [
+            'position' => 'sales-exec-bwn', 'name' => 'Priya Sen', 'mobile' => '9830012345', 'email' => 'Priya@Mail.com', 'city' => 'Bardhaman',
+            'experience' => '1-2', 'notice' => '30', 'profile_url' => 'https://linkedin.com/in/priya', 'note' => 'Hi',
+            'resume' => UploadedFile::fake()->create('cv.pdf', 800, 'application/pdf'), 'consent' => 'on', 'page' => 'career',
+        ])->assertOk()->assertExactJson([]);
+
+        $a = JobApplication::sole();
+        $this->assertSame(['sales-exec-bwn', '9830012345', 'priya@mail.com', '1-2', '30', 'new', 'career'],
+            [$a->position, $a->phone, $a->email, $a->experience, $a->notice, $a->status, $a->page]);
+        Storage::disk('local')->assertExists($a->resume_path);
+    }
+
+    public function test_contest_entry_validates_and_blocks_same_post_twice(): void
+    {
+        $this->send('contest-entries', [])->assertStatus(422)->assertJsonValidationErrors(
+            ['contest', 'name', 'mobile', 'email', 'city', 'post_url', 'handle', 'terms']);
+        $this->send('contest-entries', ['post_url' => 'instagram.com/reel/1', 'handle' => '@a b', 'owner' => 'maybe', 'terms' => '1'])
+            ->assertStatus(422)->assertJsonValidationErrors(['post_url', 'handle', 'owner']);
+
+        $entry = ['contest' => 'monsoon-ride', 'name' => 'Amit Roy', 'mobile' => '9830012345', 'email' => 'amit@mail.com', 'city' => 'Durgapur',
+            'post_url' => 'https://www.instagram.com/reel/abc/', 'handle' => 'hazra.rider', 'owner' => 'yes', 'story' => 'Rain ride', 'terms' => '1', 'page' => 'contest'];
+        $this->send('contest-entries', $entry)->assertOk()->assertExactJson([]);
+        $e = ContestEntry::sole();
+        $this->assertSame(['monsoon-ride', '@hazra.rider', '9830012345', 'yes', 'new'], [$e->contest, $e->handle, $e->phone, $e->owner, $e->status]);
+
+        // same post, same contest → refused; another contest is fine
+        $this->send('contest-entries', $entry)->assertStatus(422)->assertJsonValidationErrors('post_url');
+        $this->send('contest-entries', [...$entry, 'contest' => 'diwali-lights'])->assertOk();
     }
 }

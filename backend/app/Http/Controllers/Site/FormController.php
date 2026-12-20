@@ -5,14 +5,18 @@ namespace App\Http\Controllers\Site;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Site\CallbackRequest;
 use App\Http\Requests\Site\ContactRequest;
+use App\Http\Requests\Site\ContestEntryRequest;
 use App\Http\Requests\Site\DealerEnquiryRequest;
 use App\Http\Requests\Site\EnquiryRequest;
+use App\Http\Requests\Site\JobApplicationRequest;
 use App\Http\Requests\Site\LeadRequest;
 use App\Http\Requests\Site\NewsletterRequest;
 use App\Http\Requests\Site\ServiceRequestRequest;
 use App\Models\ContactMessage;
+use App\Models\ContestEntry;
 use App\Models\DealerEnquiry;
 use App\Models\Enquiry;
+use App\Models\JobApplication;
 use App\Models\NewsletterSubscriber;
 use App\Models\Product;
 use App\Models\ServiceRequest;
@@ -20,7 +24,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Arr;
 
 /**
- * Public website forms (Step 16b). Contract: html/website/API-INTEGRATION.md.
+ * Public website forms (Step 16b; applications + contest entries 16c-3). Contract: html/website/API-INTEGRATION.md.
  * Sent by Hazra.send() (public/scripts/chrome.js) with Accept: application/json → errors are JSON 422 / 429.
  */
 class FormController extends Controller
@@ -120,6 +124,34 @@ class FormController extends Controller
             ['email' => strtolower($data['email'])],
             ['source' => $data['source'] ?? null, 'ip' => $request->ip()],
         );
+
+        return response()->json((object) []);
+    }
+
+    public function application(JobApplicationRequest $request): JsonResponse
+    {
+        $data = $request->validated();
+        JobApplication::create([
+            ...Arr::only($data, ['position', 'name', 'city', 'experience', 'notice', 'note']),
+            'email' => strtolower($data['email']),
+            'phone' => $data['mobile'],
+            'profile_url' => $data['profile_url'] ?? null,
+            'resume_path' => $request->file('resume')->store('job-applications', 'local'),
+            ...$request->meta(),
+        ]);
+
+        return response()->json((object) []);
+    }
+
+    public function contestEntry(ContestEntryRequest $request): JsonResponse
+    {
+        $data = $request->validated();
+        ContestEntry::create([
+            ...Arr::only($data, ['contest', 'name', 'city', 'post_url', 'handle', 'owner', 'story']),
+            'email' => strtolower($data['email']),
+            'phone' => $data['mobile'],
+            ...$request->meta(),
+        ]);
 
         return response()->json((object) []);
     }

@@ -38,6 +38,8 @@ Route::domain(config('app.web_domain'))->group(function () {
             Route::post('service-requests', 'service')->name('service');
             Route::post('callbacks', 'callback')->name('callback');
             Route::post('newsletter', 'newsletter')->name('newsletter');
+            Route::post('applications', 'application')->name('application');          // 16c-3
+            Route::post('contest-entries', 'contestEntry')->name('contest-entry');    // 16c-3
         });
 
     // Showroom locator + test rides (Step 16c): lookups get their own, looser rate limit

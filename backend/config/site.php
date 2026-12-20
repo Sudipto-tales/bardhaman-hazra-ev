@@ -30,12 +30,9 @@ return [
         'terms' => 'terms',
     ],
 
-    // Pages whose backend calls are not built yet (16c-3 careers + contest): they keep the design's prototype
-    // mode (nothing sent). All other pages post their forms to /api/*.
-    'prototype' => [
-        'career',
-        'contest',
-    ],
+    // Pages whose backend calls are not built yet: they keep the design's prototype mode (nothing sent).
+    // Empty since 16c-3: every page posts its forms to /api/*.
+    'prototype' => [],
 
     // test rides booked per showroom per hourly slot (Step 16c)
     'test_ride_slot_capacity' => 1,
