@@ -1,7 +1,7 @@
 # Tracker
 
 Field-employee tracking: Kotlin Android app + Laravel backend (website, Blade admin, API) on shared hosting.
-Full spec: `docs/PLAN.md`. Build steps: `docs/implementation/NN-*.md`. UI design: `docs/design/`; web UI = `html/website/` + `html/admin/` copied into Blade unchanged.
+Full spec: `docs/PLAN.md`. Build steps: `docs/implementation/NN-*.md`. UI design: `docs/design/`; web UI = `html/website/` + `html/admin/` copied into Blade unchanged; app UI = `html/app/` (Compose theme + `ui/Common.kt` match it).
 
 ## Layout
 - `backend/` Laravel: `tracker.test` (website), `admin.tracker.test` (Blade admin + Fortify), `api.tracker.test` (Sanctum API). Same `public/`, `Route::domain()`.

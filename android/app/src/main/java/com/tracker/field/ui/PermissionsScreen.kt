@@ -13,11 +13,13 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.tracker.field.R
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -41,7 +43,7 @@ private fun granted(context: Context, permission: String) =
     ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
 
 /** One snapshot of everything 9.14 checks. */
-private data class PermState(
+internal data class PermState(
     val location: Boolean,       // precise ("While using the app" is enough)
     val gpsOn: Boolean,
     val notifications: Boolean,  // 13+
@@ -65,7 +67,7 @@ private data class PermState(
 
 /** Re-read on every ON_RESUME: the employee may change permissions in Settings. */
 @Composable
-private fun rememberPermState(): PermState {
+internal fun rememberPermState(): PermState {
     val context = LocalContext.current
     var tick by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { tick++ }
@@ -105,25 +107,46 @@ fun PermissionsScreen() {
         if (blocked(permission)) settings() else scope.launch { c.session.markAsked(permission); launch() }
     }
 
-    Page {
-        Text("Before you start", style = MaterialTheme.typography.headlineMedium)
+    // Steps shown on this phone, in order; the first one not done yet is outlined (design "Permissions")
+    val steps = buildList {
+        add(state.location); add(state.gpsOn)
+        if (Build.VERSION.SDK_INT >= 33) add(state.notifications)
+        if (Build.VERSION.SDK_INT >= 29) add(state.activity)
+        add(state.battery)
+    }
+    val doneCount = steps.count { it }
+    val next = steps.indexOfFirst { !it }
+    var index = 0
+    @Composable
+    fun step(title: String, done: Boolean, icon: Int, text: String, action: String, required: Boolean = false, onClick: () -> Unit) {
+        Step(title, done, icon, text, action, required, highlight = index++ == next, onClick)
+    }
 
-        Step(
-            "Location (required)", state.location,
+    Page(bottom = {
+        if (!state.required) Text(
+            "Location is needed to start duty.", style = MaterialTheme.typography.bodySmall, color = TrackerTheme.colors.textTertiary,
+        )
+        PrimaryButton("Continue", enabled = state.required) { scope.launch { c.session.setOnboarded() } }
+    }) {
+        Heading("Before you start", "$doneCount of ${steps.size} done · location is required")
+        ProgressBar(doneCount / steps.size.toFloat())
+
+        step(
+            "Location", state.location, R.drawable.ic_my_location,
             "Allow location and choose Precise. \"While using the app\" is enough.",
-            if (blocked(Manifest.permission.ACCESS_FINE_LOCATION)) "Open settings" else "Allow location",
+            if (blocked(Manifest.permission.ACCESS_FINE_LOCATION)) "Open settings" else "Allow location", required = true,
         ) {
             request(Manifest.permission.ACCESS_FINE_LOCATION, {
                 foreground.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
             }, appSettings)
         }
 
-        Step("Location services (required)", state.gpsOn, "Turn on location (GPS) for the phone.", "Turn on") {
+        step("Location services", state.gpsOn, R.drawable.ic_location_on, "Turn on location (GPS) for the phone.", "Turn on", required = true) {
             context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
         }
 
-        if (Build.VERSION.SDK_INT >= 33) Step(
-            "Notifications", state.notifications,
+        if (Build.VERSION.SDK_INT >= 33) step(
+            "Notifications", state.notifications, R.drawable.ic_notifications,
             "Shows \"Tap to resume tracking\" and \"Duty ended\" reminders.",
             if (blocked(Manifest.permission.POST_NOTIFICATIONS)) "Open settings" else "Allow",
         ) {
@@ -132,47 +155,54 @@ fun PermissionsScreen() {
             }
         }
 
-        if (Build.VERSION.SDK_INT >= 29) Step(
-            "Physical activity", state.activity,
+        if (Build.VERSION.SDK_INT >= 29) step(
+            "Physical activity", state.activity, R.drawable.ic_directions_walk,
             "Saves battery: GPS slows down while you are not moving.",
             if (blocked(Manifest.permission.ACTIVITY_RECOGNITION)) "Open settings" else "Allow",
         ) {
             request(Manifest.permission.ACTIVITY_RECOGNITION, { single.launch(Manifest.permission.ACTIVITY_RECOGNITION) }, appSettings)
         }
 
-        Step(
-            "Run in background", state.battery,
-            "Lets tracking continue when the screen is off.", "Allow",
-        ) {
+        step("Run in background", state.battery, R.drawable.ic_battery_saver, "Lets tracking continue when the screen is off.", "Allow") {
             @Suppress("BatteryLife") // sideloaded APK (9.3)
             context.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg))
         }
 
         manufacturerHint()?.let { (text, brand) ->
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(Space.s5), verticalArrangement = Arrangement.spacedBy(Space.s3)) {
-                    Text("${Build.MANUFACTURER} phones", style = MaterialTheme.typography.titleMedium)
-                    Text(text, style = MaterialTheme.typography.bodyMedium)
-                    OutlinedButton({ context.startActivity(Intent(Intent.ACTION_VIEW, "https://dontkillmyapp.com/$brand".toUri())) }) {
-                        Text("Step-by-step guide")
-                    }
+            AppCard(border = true) {
+                Text("${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} phones", style = MaterialTheme.typography.titleMedium)
+                Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                SmallButton("Step-by-step guide", ink = false) {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, "https://dontkillmyapp.com/$brand".toUri()))
                 }
             }
         }
-
-        if (!state.location) Text("Location is needed to start duty.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        PrimaryButton("Continue", enabled = state.required) { scope.launch { c.session.setOnboarded() } }
     }
 }
 
 @Composable
-private fun Step(title: String, done: Boolean, text: String, action: String, onClick: () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(Space.s5), verticalArrangement = Arrangement.spacedBy(Space.s3)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (done) Text("✓ Done", style = MaterialTheme.typography.labelLarge, color = TrackerTheme.colors.success)
-            else OutlinedButton(onClick) { Text(action) }
+private fun Step(
+    title: String, done: Boolean, icon: Int, text: String, action: String,
+    required: Boolean, highlight: Boolean, onClick: () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    AppCard(highlight = highlight, padding = 14.dp) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (done || highlight) IconCircle(icon, cs.primaryContainer, cs.onPrimaryContainer)
+            else IconCircle(icon, cs.surfaceContainer, cs.onSurfaceVariant)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
+                    if (required && !done) Badge("Required", TrackerTheme.colors.alert)
+                }
+                Text(text, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                Row(Modifier.padding(top = Space.s3), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    if (done) {
+                        Ms(R.drawable.ic_check_circle, tint = TrackerTheme.colors.moving.text, size = 18.dp)
+                        Text("Done", color = TrackerTheme.colors.moving.text, style = MaterialTheme.typography.labelLarge)
+                    } else SmallButton(action, ink = highlight, onClick = onClick)
+                }
+            }
         }
     }
 }

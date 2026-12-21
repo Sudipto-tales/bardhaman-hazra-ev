@@ -1,12 +1,19 @@
 package com.tracker.field.ui
 
 import android.os.Build
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import com.tracker.field.R
+import com.tracker.field.ui.theme.Space
+import com.tracker.field.ui.theme.TrackerTheme
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,8 +28,6 @@ import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import com.tracker.field.container
 import com.tracker.field.data.LoginRequest
 import kotlinx.coroutines.launch
@@ -34,7 +39,6 @@ fun LoginScreen() {
     val scope = rememberCoroutineScope()
     var phone by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var show by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -52,22 +56,27 @@ fun LoginScreen() {
         loading = false
     }
 
-    Page {
-        Text("Sign in", style = MaterialTheme.typography.headlineMedium)
-        Text("Use the phone number and password from your manager.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        OutlinedTextField(
-            phone, { phone = it }, Modifier.fillMaxWidth().semantics { contentType = ContentType.Username },
-            label = { Text("Phone") }, singleLine = true,
+    Page(bottom = {
+        PrimaryButton("Sign in", loading, enabled = phone.isNotBlank() && password.isNotEmpty()) { submit() }
+        Text("Needs internet to sign in", style = MaterialTheme.typography.bodySmall, color = TrackerTheme.colors.textTertiary)
+    }) {
+        GradientCard(TrackerTheme.colors.sage, Modifier.padding(top = Space.s2), padding = 22.dp) {
+            Box(Modifier.size(52.dp).background(MaterialTheme.colorScheme.secondary, RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
+                Ms(R.drawable.ic_location_on, tint = MaterialTheme.colorScheme.onSecondary, size = 28.dp)
+            }
+            Text("Sign in", Modifier.padding(top = Space.s3), style = MaterialTheme.typography.headlineMedium)
+            Text("Use the phone number and password from your manager.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Field(
+            "Phone", phone, { phone = it }, R.drawable.ic_call,
+            Modifier.semantics { contentType = ContentType.Username }, placeholder = "10-digit mobile",
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Next),
         )
-        OutlinedTextField(
-            password, { password = it }, Modifier.fillMaxWidth().semantics { contentType = ContentType.Password },
-            label = { Text("Password") }, singleLine = true,
-            visualTransformation = if (show) VisualTransformation.None else PasswordVisualTransformation(),
+        Field(
+            "Password", password, { password = it }, R.drawable.ic_lock,
+            Modifier.semantics { contentType = ContentType.Password }, password = true, isError = error != null,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-            trailingIcon = { TextButton({ show = !show }) { Text(if (show) "Hide" else "Show") } },
         )
         ErrorText(error)
-        PrimaryButton("Sign in", loading, enabled = phone.isNotBlank() && password.isNotEmpty()) { submit() }
     }
 }

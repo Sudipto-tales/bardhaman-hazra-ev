@@ -1,11 +1,15 @@
 package com.tracker.field.ui
 
 import android.content.Intent
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.tracker.field.R
+import com.tracker.field.ui.theme.Space
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -50,28 +54,49 @@ fun ConsentScreen() {
         loading = false
     }
 
-    Page {
-        Text("Location tracking during duty hours", style = MaterialTheme.typography.headlineSmall)
-        Text(
-            buildAnnotatedString {
-                append("Tracker collects your ")
-                withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append("precise location, also while the app is closed or not in use") }
-                append(", ")
-                withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append("only while you are on duty") }
-                append(" (between Start duty and End duty, or your duty hours $hours). It is used to record your travel " +
-                    "route, distance, stops and customer visits for your employer, and is shared with your company's managers.")
-            },
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        Text(
-            "Location is not collected when you are off duty. A notification is shown while tracking is active.",
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        TextButton({ context.startActivity(Intent(Intent.ACTION_VIEW, (BuildConfig.WEB_URL + "privacy").toUri())) }) {
-            Text("Privacy policy")
-        }
+    val scroll = rememberScrollState()
+    val readToEnd = !scroll.canScrollForward   // must scroll to the end before agreeing (design 05)
+    Page(scroll = scroll, bottom = {
         ErrorText(error)
-        PrimaryButton("I agree", loading) { agree() }
-        OutlinedButton({ error = "Tracking stays off until you agree." }, Modifier.fillMaxWidth()) { Text("Not now") }
+        PrimaryButton(if (readToEnd) "I agree" else "Scroll to read all", loading, enabled = readToEnd) { agree() }
+        GhostButton("Sign out") { scope.launch { error = signOut(context) } }
+    }) {
+        Heading("Location tracking", "during duty hours", leading = {
+            IconCircle(R.drawable.ic_shield_person, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
+        })
+        AppCard {
+            Column {
+                KvRow("When", "Duty hours only · $hours")
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                KvRow("What", "GPS position, speed, battery")
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                KvRow("Why", "Route, distance, visits")
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                KvRow("Who sees it", "Your company's managers")
+            }
+        }
+        AppCard {
+            Text(
+                buildAnnotatedString {
+                    append("Tracker collects your ")
+                    withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append("precise location, also while the app is closed or not in use") }
+                    append(", ")
+                    withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append("only while you are on duty") }
+                    append(" (between Start duty and End duty, or your duty hours $hours). It is used to record your travel " +
+                        "route, distance, stops and customer visits for your employer, and is shared with your company's managers.")
+                },
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Text(
+                "Location is not collected when you are off duty. A notification is shown while tracking is active.",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                "Read the full privacy policy", Modifier.clickable {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, (BuildConfig.WEB_URL + "privacy").toUri()))
+                }.padding(vertical = Space.s2),
+                color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge,
+            )
+        }
     }
 }

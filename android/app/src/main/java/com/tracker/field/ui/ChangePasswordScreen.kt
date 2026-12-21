@@ -1,9 +1,13 @@
 package com.tracker.field.ui
 
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import com.tracker.field.R
+import com.tracker.field.ui.theme.TrackerTheme
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,7 +21,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.tracker.field.container
 import com.tracker.field.data.ChangePasswordRequest
 import kotlinx.coroutines.flow.first
@@ -60,23 +63,33 @@ fun ChangePasswordScreen() {
         loading = false
     }
 
-    Page {
-        Text("Set your password", style = MaterialTheme.typography.headlineMedium)
-        Text("Replace the temporary password from your manager.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        listOf(
-            Triple("Current (temporary) password", current) { v: String -> current = v },
-            Triple("New password (min 8)", password) { v: String -> password = v },
-            Triple("Confirm new password", confirm) { v: String -> confirm = v },
-        ).forEachIndexed { i, (label, value, set) ->
-            OutlinedTextField(
-                value, set,
-                Modifier.fillMaxWidth().semantics { contentType = if (i == 0) ContentType.Password else ContentType.NewPassword },
-                label = { Text(label) }, singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            )
+    Page(bottom = {
+        PrimaryButton("Save password", loading, enabled = current.isNotEmpty() && password.length >= 8 && password == confirm) { submit() }
+    }) {
+        Heading("Set your password", "Replace the temporary password from your manager.")
+        Field("Current (temporary) password", current, { current = it }, R.drawable.ic_key,
+            Modifier.semantics { contentType = ContentType.Password }, password = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
+        Field("New password", password, { password = it }, R.drawable.ic_lock,
+            Modifier.semantics { contentType = ContentType.NewPassword }, password = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
+        Field("Confirm new password", confirm, { confirm = it }, R.drawable.ic_lock,
+            Modifier.semantics { contentType = ContentType.NewPassword }, password = true, placeholder = "Type it again",
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
+        AppCard(border = true, padding = 12.dp) {
+            Rule("At least 8 characters", password.length >= 8)
+            Rule("Both passwords match", password.isNotEmpty() && password == confirm)
         }
         ErrorText(error)
-        PrimaryButton("Save password", loading, enabled = current.isNotEmpty() && password.isNotEmpty()) { submit() }
+    }
+}
+
+/** Password rule that ticks off as you type (design .rule). */
+@Composable
+private fun Rule(text: String, ok: Boolean) {
+    val color = if (ok) TrackerTheme.colors.moving.text else TrackerTheme.colors.textTertiary
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Ms(if (ok) R.drawable.ic_check_circle else R.drawable.ic_radio_button_unchecked, tint = color, size = 16.dp)
+        Text(text, color = color, style = MaterialTheme.typography.bodySmall)
     }
 }
