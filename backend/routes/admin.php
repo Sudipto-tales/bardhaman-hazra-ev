@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductImportController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\VisitController;
 use App\Models\Attendance;
@@ -79,6 +80,14 @@ Route::domain(config('app.admin_domain'))->name('admin.')->middleware(['auth:web
 
         // Monitoring (12)
         Route::get('alerts', [AlertController::class, 'index'])->name('alerts.index');
+
+        // Step 18e: Settings (super_admin; View:/Update:Settings)
+        Route::controller(SettingsController::class)->group(function () {
+            Route::get('settings', 'edit')->name('settings');
+            Route::put('settings', 'update')->name('settings.update');
+            Route::post('settings/privacy-version', 'publishPrivacy')->name('settings.privacy');
+            Route::post('settings/test-mail', 'testMail')->name('settings.test-mail');
+        });
 
         // Attendance (11). Static "records" before any binding; the daily page is the index.
         Route::controller(AttendanceController::class)->group(function () {

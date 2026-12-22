@@ -66,7 +66,7 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::confirmPasswordView(fn () => view('admin.auth.confirm-password'));
 
         RateLimiter::for('admin-login', function (Request $request) {
-            return Limit::perMinute(5)->by(app(LoginRateLimiter::class)->throttleKeyFor($request));
+            return Limit::perMinute((int) config('admin.login_limit', 5))->by(app(LoginRateLimiter::class)->throttleKeyFor($request));
         });
 
         RateLimiter::for('two-factor', function (Request $request) {

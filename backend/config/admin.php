@@ -13,6 +13,9 @@ use Spatie\Permission\Models\Role;
  * Later steps add their route (same name as below) and the item appears.
  */
 return [
+    // Staff sign-in: wrong passwords per minute before Fortify makes them wait (Settings → Security)
+    'login_limit' => 5,
+
     'nav' => [
         ['label' => 'Overview', 'items' => [
             ['route' => 'admin.dashboard', 'icon' => 'space_dashboard', 'label' => 'Dashboard'],
@@ -41,7 +44,7 @@ return [
         ]],
         ['label' => 'System', 'items' => [                                                                // 17, settings
             ['route' => 'admin.app-releases.index', 'icon' => 'system_update', 'label' => 'App releases'],
-            ['route' => 'admin.settings', 'icon' => 'settings', 'label' => 'Settings'],
+            ['route' => 'admin.settings', 'icon' => 'settings', 'label' => 'Settings', 'can' => 'View:Settings'],
         ]],
     ],
 

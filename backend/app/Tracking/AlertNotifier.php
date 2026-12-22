@@ -77,7 +77,7 @@ final class AlertNotifier
         if (! config('alerts.email_critical')) {
             return;
         }
-        $emails = $staff->pluck('email')->filter()->values()->all();
+        $emails = config('alerts.email_to') ?: $staff->pluck('email')->filter()->values()->all();
         foreach (collect($alerts)->where('severity', 'critical') as $alert) {
             $body = "{$alert->message}\nEmployee: {$alert->employee->name} ({$alert->employee->phone})\nTime: {$time($alert)}\n\n".$url;
             $subject = "[Critical] {$line($alert)}";

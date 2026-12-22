@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Policies\RolePolicy;
 use App\Services\Sms\LogSmsSender;
 use App\Services\Sms\SmsSender;
+use App\Support\Settings;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -39,6 +40,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // All input goes through validated requests. Never pass $request->all() to create/update/fill.
         Model::unguard();
+
+        // Step 18e: admin-edited settings override config() before anything reads it
+        Settings::apply();
 
         // App login: 5/min per phone+IP, 20/min per IP (stops phone-number spraying).
         RateLimiter::for('login', fn (Request $request) => [

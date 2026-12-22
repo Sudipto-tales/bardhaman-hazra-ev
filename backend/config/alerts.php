@@ -26,5 +26,6 @@ return [
     'low_battery_pct' => 15,
 
     'email_critical' => (bool) env('ALERT_EMAIL_CRITICAL', false),
+    'email_to' => [],               // Step 18e: empty = every staff member who can see Alerts
     'retention_days' => 180,
 ];
