@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Alert;
 use App\Models\Attendance;
+use App\Models\Holiday;
 use App\Tracking\DayAnalyzer;
+use App\Tracking\WorkCalendar;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
@@ -71,6 +74,24 @@ class AttendanceController extends Controller
         if ($attendance->is_mock) {
             $employee->raiseAlert('mock_location', 'Fake GPS at '.str_replace('_', ' ', $attendance->type),
                 at: $attendance->at);   // event time, not upload time (offline phones upload late)
+        }
+
+        if ($attendance->type === 'in') {
+            $employee->resolveAlerts('not_checked_in');
+
+            $tz = config('app.display_timezone');
+            $local = $attendance->at->copy()->tz($tz);
+            $dutyStart = Carbon::parse($local->toDateString().' '.$employee->duty_start, $tz);
+            $late = (int) $dutyStart->diffInMinutes($attendance->at, false);   // negative = early
+            $offDay = WorkCalendar::offRule($local, Holiday::all(), $employee->id) !== null;   // no duty hours: never late
+            if (! $offDay && $late > config('attendance.late_grace_min')) {
+                $employee->raiseAlert('late_check_in', "Checked in {$late} min late", at: $attendance->at, dedupeMinutes: Alert::PER_DAY);
+            }
+        }
+
+        if ($attendance->clock_suspect) {
+            $employee->raiseAlert('clock_changed', 'Phone clock changed (attendance time may be wrong)',
+                at: $attendance->at, dedupeMinutes: Alert::PER_DAY);
         }
 
         return response()->json(['id' => $attendance->id], 201);

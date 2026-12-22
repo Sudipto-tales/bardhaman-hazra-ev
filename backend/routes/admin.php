@@ -1,11 +1,12 @@
 <?php
 
 use App\Http\Controllers\Admin\AccountSetupController;
+use App\Http\Controllers\Admin\AlertController;
 use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\CustomerController;
-use App\Http\Controllers\Admin\HolidayController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EmployeeController;
+use App\Http\Controllers\Admin\HolidayController;
 use App\Http\Controllers\Admin\ProductCategoryController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductImportController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\VisitController;
+use App\Models\Attendance;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
@@ -75,6 +77,9 @@ Route::domain(config('app.admin_domain'))->name('admin.')->middleware(['auth:web
         Route::get('visits', [VisitController::class, 'index'])->name('visits.index');
         Route::get('visits/{visit}', [VisitController::class, 'show'])->name('visits.show');
 
+        // Monitoring (12)
+        Route::get('alerts', [AlertController::class, 'index'])->name('alerts.index');
+
         // Attendance (11). Static "records" before any binding; the daily page is the index.
         Route::controller(AttendanceController::class)->group(function () {
             Route::get('attendance', 'daily')->name('attendance.daily');
@@ -121,7 +126,7 @@ Route::domain(config('app.admin_domain'))->name('admin.')->middleware(['auth:web
  * the route authorizes itself. Session cookie is on this domain, so auth()->user() is the staff member.
  */
 Route::domain(config('app.admin_domain'))->name('admin.')->group(function () {
-    Route::get('attendance-selfie/{attendance}', function (App\Models\Attendance $attendance) {
+    Route::get('attendance-selfie/{attendance}', function (Attendance $attendance) {
         abort_unless(auth()->user()?->can('view', $attendance), 403);
         abort_unless($attendance->selfie_path && Storage::disk('local')->exists($attendance->selfie_path), 404);
 

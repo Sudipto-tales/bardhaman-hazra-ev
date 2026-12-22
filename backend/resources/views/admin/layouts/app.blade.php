@@ -11,7 +11,13 @@
         return $group;
     })->filter(fn ($group) => $group['items']);
     $active = $navActive ?? $current;
-    $openAlerts = 0; // Step 12
+    // Step 12: nav badge = active (unresolved) state alerts; bell = this staff member's unread notifications.
+    $canAlerts = $me->can('viewAny', \App\Models\Alert::class);
+    $openAlerts = $canAlerts
+        ? \App\Models\Alert::whereNull('resolved_at')
+            ->whereIn('type', collect(config('alerts.types'))->filter(fn ($t) => $t[2])->keys())->count()
+        : 0;
+    $bell = $me->unreadNotifications()->latest()->take(8)->get();
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -58,8 +64,16 @@
         <label class="search"><span class="ms " aria-hidden="true">search</span><input type="search" placeholder="Search employees, stores…" aria-label="Search"><kbd>Ctrl K</kbd></label>
         <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"><span class="ms " aria-hidden="true">dark_mode</span></button>
         <div style="position:relative">
-          <button class="icon-btn" id="bellBtn" aria-label="Alerts" aria-haspopup="true"><span class="ms " aria-hidden="true">notifications</span>@if ($openAlerts)<span class="dot"></span>@endif</button>
-          <div class="dropdown" id="bellDd" role="menu"><div class="dd-head"><b>Open alerts</b></div><div class="dd-item"><span class="ms " aria-hidden="true">notifications_off</span><div><div class="t">No open alerts</div></div></div></div>
+          <button class="icon-btn" id="bellBtn" aria-label="Alerts" aria-haspopup="true"><span class="ms " aria-hidden="true">notifications</span>@if ($bell->isNotEmpty())<span class="dot"></span>@endif</button>
+          <div class="dropdown" id="bellDd" role="menu">
+            <div class="dd-head"><b>New alerts</b></div>
+            @forelse ($bell as $n)
+              <a class="dd-item" href="{{ $n->data['url'] ?? route('admin.alerts.index') }}"><span class="ms {{ ($n->data['color'] ?? '') === 'alert' ? 'fill' : '' }}" aria-hidden="true">{{ $n->data['icon'] ?? 'notifications' }}</span><div><div class="t">{{ $n->data['title'] ?? 'Alert' }}</div><div class="s">{{ $n->data['body'] ?? '' }}</div></div></a>
+            @empty
+              <div class="dd-item"><span class="ms " aria-hidden="true">notifications_off</span><div><div class="t">No new alerts</div></div></div>
+            @endforelse
+            @if ($canAlerts)<a class="dd-item" href="{{ route('admin.alerts.index') }}"><span class="ms " aria-hidden="true">list</span><div><div class="t">See all alerts</div></div></a>@endif
+          </div>
         </div>
         <div style="position:relative">
           <button class="me" id="meBtn" aria-haspopup="true">@include('admin.partials.av', ['u' => $me, 'size' => 'sm'])<div class="txt"><div class="n">{{ $me->name }}</div><div class="r">{{ $me->roleLabel() }}</div></div><span class="ms " aria-hidden="true">expand_more</span></button>

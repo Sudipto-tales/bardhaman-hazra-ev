@@ -4,6 +4,7 @@ use App\Models\Attendance;
 use App\Models\Employee;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -59,6 +60,12 @@ Schedule::call(function () {
 })->daily()->name('attendance:prune-selfies');
 
 Schedule::command('model:prune')->daily()->withoutOverlapping(10);
+
+// Time-based alerts (offline, no location, long stop, long break, not checked in). One digest per run.
+Schedule::command('alerts:check')->everyFiveMinutes()->withoutOverlapping(10);
+// Bell notifications are the only read state; prune after 30 days (12.2).
+Schedule::call(fn () => DB::table('notifications')->where('created_at', '<', now()->subDays(30))->delete())
+    ->daily()->name('notifications:prune');
 Schedule::command('tracker:summarize')->everyFiveMinutes()->withoutOverlapping(10)
     ->thenPingIf(filled(config('services.healthchecks.summarize')), (string) config('services.healthchecks.summarize')); // dead-scheduler alert, see 17 §17.10 Monitoring
 Schedule::command('tracker:geocode')->everyFiveMinutes()->withoutOverlapping(10)->runInBackground(); // ~1 req/s Nominatim: don't delay alerts / auto check-out (11.7, 12.7)

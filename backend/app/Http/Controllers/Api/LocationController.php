@@ -73,7 +73,7 @@ class LocationController extends Controller
         }
 
         // Only a fresh point says anything about the battery now (an old backlog point doesn't)
-        if ($last && $last['battery'] !== null && $last['battery'] < 15
+        if ($last && $last['battery'] !== null && $last['battery'] < config('alerts.low_battery_pct')
             && $last['recorded_at']->gt($now->copy()->subMinutes(15))) {
             $employee->raiseAlert('low_battery', "Battery at {$last['battery']}%", at: $last['recorded_at']);
         }
