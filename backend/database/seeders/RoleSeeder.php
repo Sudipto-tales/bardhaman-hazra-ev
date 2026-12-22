@@ -21,14 +21,16 @@ class RoleSeeder extends Seeder
             'holiday' => ['view'],
             'visit' => ['view'],
             'alert' => ['view'],
-            'dailysummary' => ['view'],
+            'livemap' => ['view'],
+            'distancereport' => ['view'],
             'enquiry' => ['view', 'update'],
         ],
         'hr' => [
             'employee' => ['view', 'create', 'update'],
             'attendance' => ['view', 'create', 'update'],
             'holiday' => ['view', 'create', 'update', 'delete'],
-            'dailysummary' => ['view'],
+            'livemap' => ['view'],
+            'distancereport' => ['view'],
             'enquiry' => ['view'],
         ],
         'sales_coordinator' => [
@@ -48,7 +50,7 @@ class RoleSeeder extends Seeder
      * Permissions are "<Action>:<Subject>" (the names Filament Shield used to generate, kept so policies don't change).
      * A new admin page adds its subject here (Step 18: no generator any more).
      */
-    public const SUBJECTS = ['Employee', 'User', 'Role', 'Customer', 'Visit', 'Product', 'ProductCategory', 'Attendance', 'Holiday', 'Alert', 'Settings'];  // Settings: super_admin only (Gate::before), no MATRIX row
+    public const SUBJECTS = ['Employee', 'User', 'Role', 'Customer', 'Visit', 'Product', 'ProductCategory', 'Attendance', 'Holiday', 'Alert', 'Settings', 'LiveMap', 'DistanceReport'];  // Settings: super_admin only (Gate::before), no MATRIX row
 
     public const ACTIONS = ['ViewAny', 'View', 'Create', 'Update', 'Delete', 'DeleteAny',
         'Restore', 'RestoreAny', 'ForceDelete', 'ForceDeleteAny', 'Replicate', 'Reorder'];

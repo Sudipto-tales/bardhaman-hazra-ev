@@ -18,5 +18,14 @@ return [
     'apk_url' => env('APK_URL'),                          // where the app downloads the update
     'privacy_version' => env('PRIVACY_VERSION', '2026-12-05'), // bump when /privacy text changes → app asks again
     'retention_days' => 90,                               // raw locations (Step 3 prune)
-    'purge_after_months' => 12,                           // deactivated employee PII purge (Step 7)
+    'purge_after_months' => 12,
+
+    // Admin live map (Step 14)
+    'map' => [
+        'poll_sec' => 30,
+        'fresh_min' => 5,           // design 03-map §3.2
+        'offline_min' => 15,
+        'moving_speed_ms' => 1.0,   // ≥ 3.6 km/h = moving
+        'gap_min' => 10,            // route: dashed line across gaps longer than this
+    ],                           // deactivated employee PII purge (Step 7)
 ];

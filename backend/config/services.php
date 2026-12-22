@@ -40,4 +40,10 @@ return [
         'driver' => env('SMS_DRIVER', 'log'),
     ],
 
+    // Admin live map (Step 14). Both optional: empty = "Map not set up yet", the rest of the page works.
+    'google_maps' => [
+        'js_key' => env('GOOGLE_MAPS_JS_KEY'),
+        'map_id' => env('GOOGLE_MAPS_MAP_ID'),
+    ],
+
 ];

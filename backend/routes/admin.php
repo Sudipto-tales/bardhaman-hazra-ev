@@ -5,8 +5,10 @@ use App\Http\Controllers\Admin\AlertController;
 use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DistanceReportController;
 use App\Http\Controllers\Admin\EmployeeController;
 use App\Http\Controllers\Admin\HolidayController;
+use App\Http\Controllers\Admin\LiveMapController;
 use App\Http\Controllers\Admin\ProductCategoryController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductImportController;
@@ -80,6 +82,15 @@ Route::domain(config('app.admin_domain'))->name('admin.')->middleware(['auth:web
 
         // Monitoring (12)
         Route::get('alerts', [AlertController::class, 'index'])->name('alerts.index');
+
+        // Step 14: live map + Distance & time report
+        Route::controller(LiveMapController::class)->group(function () {
+            Route::get('live-map', 'index')->name('live-map');
+            Route::get('live-map/positions', 'positions')->name('live-map.positions');
+            Route::get('live-map/route/{employee}', 'dayRoute')->name('live-map.route');
+            Route::get('live-map/customers', 'customers')->name('live-map.customers');
+        });
+        Route::get('reports/distance', [DistanceReportController::class, 'index'])->name('reports.distance');
 
         // Step 18e: Settings (super_admin; View:/Update:Settings)
         Route::controller(SettingsController::class)->group(function () {

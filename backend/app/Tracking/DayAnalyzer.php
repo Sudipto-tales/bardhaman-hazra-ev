@@ -20,47 +20,8 @@ class DayAnalyzer
     public function analyze(array $points): array
     {
         // 1. Drop mock points and GPS jumps
-        $mock = 0;
-        $kept = [];
-        $rejectStreak = 0;
-
-        foreach ($points as $p) {
-            if (! empty($p['is_mock'])) {
-                $mock++;
-
-                continue;
-            }
-
-            $prev = end($kept);
-
-            // Keep-alive fix (09 §9.9): the phone only sends it when it has NOT moved, and its
-            // position may be a 100 m Wi-Fi guess. Re-use the last real position with the new time:
-            // stops keep growing, distance adds 0, the jump filter never sees the noisy fix.
-            if (! empty($p['is_heartbeat'])) {
-                if ($prev && $p['ts'] > $prev['ts']) {
-                    $kept[] = ['lat' => $prev['lat'], 'lng' => $prev['lng'], 'speed' => 0.0, 'ts' => $p['ts']];
-                }
-
-                continue;
-            }
-
-            if ($prev) {
-                $dt = $p['ts'] - $prev['ts'];
-                if ($dt <= 0) {
-                    continue;
-                }
-
-                if (self::distance($prev, $p) / $dt * 3.6 > $this->maxSpeedKmh) {
-                    if (++$rejectStreak < 3) {
-                        continue;
-                    }
-                    array_pop($kept); // 3 points in a row disagree → previous point was the bad one
-                }
-            }
-
-            $rejectStreak = 0;
-            $kept[] = $p;
-        }
+        $mock = count(array_filter($points, fn ($p) => ! empty($p['is_mock'])));
+        $kept = $this->clean($points);
 
         // 2. Stay-point stop detection
         $n = count($kept);
@@ -132,6 +93,51 @@ class DayAnalyzer
     }
 
     /** Haversine distance in meters. */
+    /** Points without fake GPS and speed jumps (also used to draw the admin route, Step 14). */
+    public function clean(array $points): array
+    {
+        $kept = [];
+        $rejectStreak = 0;
+
+        foreach ($points as $p) {
+            if (! empty($p['is_mock'])) {
+                continue;
+            }
+
+            $prev = end($kept);
+
+            // Keep-alive fix (09 §9.9): the phone only sends it when it has NOT moved, and its
+            // position may be a 100 m Wi-Fi guess. Re-use the last real position with the new time:
+            // stops keep growing, distance adds 0, the jump filter never sees the noisy fix.
+            if (! empty($p['is_heartbeat'])) {
+                if ($prev && $p['ts'] > $prev['ts']) {
+                    $kept[] = ['lat' => $prev['lat'], 'lng' => $prev['lng'], 'speed' => 0.0, 'ts' => $p['ts']];
+                }
+
+                continue;
+            }
+
+            if ($prev) {
+                $dt = $p['ts'] - $prev['ts'];
+                if ($dt <= 0) {
+                    continue;
+                }
+
+                if (self::distance($prev, $p) / $dt * 3.6 > $this->maxSpeedKmh) {
+                    if (++$rejectStreak < 3) {
+                        continue;
+                    }
+                    array_pop($kept); // 3 points in a row disagree → previous point was the bad one
+                }
+            }
+
+            $rejectStreak = 0;
+            $kept[] = $p;
+        }
+
+        return $kept;
+    }
+
     public static function distance(array $a, array $b): float
     {
         $dLat = deg2rad($b['lat'] - $a['lat']);

@@ -19,7 +19,7 @@ return [
     'nav' => [
         ['label' => 'Overview', 'items' => [
             ['route' => 'admin.dashboard', 'icon' => 'space_dashboard', 'label' => 'Dashboard'],
-            ['route' => 'admin.live-map', 'icon' => 'map', 'label' => 'Live map'],                       // 14
+            ['route' => 'admin.live-map', 'icon' => 'map', 'label' => 'Live map', 'can' => 'ViewAny:LiveMap'],                       // 14
         ]],
         ['label' => 'People', 'items' => [
             ['route' => 'admin.employees.index', 'icon' => 'badge', 'label' => 'Field employees', 'can' => ['viewAny', Employee::class]],
@@ -39,7 +39,7 @@ return [
         ]],
         ['label' => 'Monitoring', 'items' => [                                                            // 12, 15
             ['route' => 'admin.alerts.index', 'icon' => 'notifications_active', 'label' => 'Alerts', 'count' => 'alerts'],
-            ['route' => 'admin.reports.distance', 'icon' => 'route', 'label' => 'Distance & time'],
+            ['route' => 'admin.reports.distance', 'icon' => 'route', 'label' => 'Distance & time', 'can' => 'ViewAny:DistanceReport'],
             ['route' => 'admin.reports.products', 'icon' => 'bar_chart', 'label' => 'Sales by product'],
         ]],
         ['label' => 'System', 'items' => [                                                                // 17, settings
