@@ -4,6 +4,9 @@ use App\Http\Controllers\Admin\AccountSetupController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EmployeeController;
+use App\Http\Controllers\Admin\ProductCategoryController;
+use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ProductImportController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\StaffController;
@@ -68,5 +71,29 @@ Route::domain(config('app.admin_domain'))->name('admin.')->middleware(['auth:web
 
         Route::get('visits', [VisitController::class, 'index'])->name('visits.index');
         Route::get('visits/{visit}', [VisitController::class, 'show'])->name('visits.show');
+
+        // Products (18d). Static paths before the {product} binding.
+        Route::get('products/import', [ProductImportController::class, 'form'])->name('products.import');
+        Route::get('products/import/template', [ProductImportController::class, 'template'])->name('products.import.template');
+        Route::post('products/import/preview', [ProductImportController::class, 'preview'])->name('products.import.preview');
+        Route::post('products/import/commit', [ProductImportController::class, 'commit'])->name('products.import.commit');
+
+        Route::controller(ProductCategoryController::class)->group(function () {
+            Route::post('categories', 'store')->name('categories.store');
+            Route::put('categories/{category}', 'update')->name('categories.update');
+            Route::delete('categories/{category}', 'destroy')->name('categories.destroy');
+        });
+
+        Route::controller(ProductController::class)->group(function () {
+            Route::get('products', 'index')->name('products.index');
+            Route::post('products/bulk', 'bulk')->name('products.bulk');
+            Route::get('products/create', 'create')->name('products.create');
+            Route::post('products', 'store')->name('products.store');
+            Route::get('products/{product}', 'show')->name('products.show');
+            Route::get('products/{product}/edit', 'edit')->name('products.edit');
+            Route::put('products/{product}', 'update')->name('products.update');
+            Route::delete('products/{product}', 'destroy')->name('products.destroy');
+            Route::post('products/{product}/duplicate', 'duplicate')->name('products.duplicate');
+        });
     });
 });
