@@ -25,7 +25,7 @@
         <td>{{ $e->phone }}</td>
         <td>@if (! $e->is_active)<span class="badge neutral"><span class="ms">block</span>Inactive</span>@elseif ($e->must_change_password)<span class="badge warn"><span class="ms">password</span>First login pending</span>@else<span class="badge success"><span class="ms">check_circle</span>Active</span>@endif</td>
         <td class="r">@include('admin.partials.battery', ['b' => $e->last_battery])</td>
-        <td><span class="faint">{{ $e->last_seen_at?->diffForHumans() ?? 'Never' }}</span></td>
+        <td><span class="faint">{{ $e->last_seen_at?->diffForHumans() ?? 'Never' }}</span>@if ($summary = $e->phoneSummary())<div class="s" style="font-size:11px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="{{ $summary }}">{{ $summary }}</div>@endif</td>
         <td class="r">{{ $e->km_today !== null ? number_format($e->km_today / 1000, 1) : '—' }}</td>
         <td class="r"><a class="btn btn-ghost btn-sm btn-icon" href="{{ route('admin.employees.show', $e) }}" aria-label="Open"><span class="ms">chevron_right</span></a></td>
       </tr>

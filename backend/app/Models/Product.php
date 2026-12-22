@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 class Product extends Model
 {
+    use HasFactory;
+
     protected static function booted(): void
     {
         // slug from name when not given (unique: -2, -3 …)
@@ -37,4 +40,6 @@ class Product extends Model
     public function enquiries() { return $this->hasMany(Enquiry::class); }
 
     public function category() { return $this->belongsTo(ProductCategory::class, 'product_category_id'); }
+
+    public function visitItems() { return $this->hasMany(VisitItem::class); }
 }

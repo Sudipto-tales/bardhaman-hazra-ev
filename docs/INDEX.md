@@ -24,13 +24,17 @@ No line numbers on purpose (they go stale). Keep this file updated when a doc ga
 | 15 | 15-reports-export.md | 42K | Excel exports + PDF via print CSS (no Dompdf): distance & time, attendance sheet, sales by employee/product | Export, AttendanceSheet, ProductSales |
 | 16 | 16-website-enquiries.md | 6K | Website = `html/website/` copied into Blade unchanged (§16.0). Product page fields, storage idea, open questions; QR store review (from 08) + Turnstile | `resources/views/site/*`; 16b: tables enquiries, contact_messages, dealer_enquiries, service_requests, newsletter_subscribers; web-domain `POST /api/{enquiries,leads,contact,dealer-enquiries,service-requests,callbacks,newsletter}` (`Site\FormController`); 16c-1: tables showrooms, test_rides; `GET /api/showrooms`, `GET /api/showrooms/{code}/slots`, `POST /api/test-rides` (`Site\ShowroomController`); 16c-2: tables warranty_registrations, extended_warranties; `POST /api/otp/{send,verify}`, `/api/warranty/{registrations,extended,lookup}` (`Site\OtpController`, `Site\WarrantyController`, `App\Services\Otp`, `config/warranty.php`); 16c-3: tables job_applications, contest_entries; `POST /api/{applications,contest-entries}` |
 | 18 | 18-admin-blade.md | 5K | Admin rebuilt in Blade from `html/admin/` (replaces Filament + Shield), Fortify login/2FA/reset/profile, layout, permissions, page map demo → step | `resources/views/admin/*`, Fortify |
+| 18d | 18d-products.md | 6K | Products admin (plan gap): products list/view/form, categories, bulk actions, CSV import. Adds Product/ProductCategory perms + policies | `Admin/ProductController`, `ProductImportController`, `resources/views/admin/products/*` |
+| 18e | 18e-settings.md | 3K | Settings admin (plan gap, build after 12): general/tracking/attendance/alerts/retention/privacy/email/security | `Admin/SettingsController`, `Setting` model, `resources/views/admin/settings.blade.php` |
 | 17 | 17-deployment.md | 58K | Skeleton deploy after 04, credentials, server reqs + upload limits table (§17.3), go-live gates, first deploy, sideloaded APK release + forced update, GitHub Actions deploy/rollback, rclone backups, monitoring, security | — |
 
 ## Build order notes
 
-- Order: 01 → 02 → 03 → 04 → (17.2–17.6 skeleton deploy) → 05 → 06 → 07 → 08 → 09 → 16 → 18 → 11 → 12 → 10 → 13 → 14 → 15 → 17 rest.
+- Order: 01 → 02 → 03 → 04 → (17.2–17.6 skeleton deploy) → 05 → 06 → 07 → 08 → 09 → 16 → 18 → 18d → 11 → 12 → 18e → 10 → 13 → 14 → 15 → 17 rest.
+  (18d products and 18e settings are plan gaps found 2026-12-22: `html/admin/` pages no step owned. 18d needs nothing new; 18e builds after 12 so its tracking/attendance/alert options exist.)
 - UI (decided 2026-12-08): website and admin copy `html/website/` and `html/admin/` unchanged. Steps 11–15 docs describe Filament resources: keep their logic and tests, build the admin screens in Blade from the matching `html/admin/*.html` (page map: 18 §18.5).
 - Why 11 and 12 before 10: attendance (duty window, breaks) controls tracking, and 11 §11.12 / 12 §12.10 change the step 9 app code. Building them before visits (10) avoids rework.
+  - **Revised 2026-12-22:** only 11/12's *server + Blade admin* come before 10. Their **Android halves (11 §11.9–11.12, 12 app code) land with Step 10** — they need Step 10's `visit.capture`/`Fix`/`Photos` (camera + one-shot GPS + photo stamping), which don't exist earlier. Step 11 server+admin is built; see CLAUDE.md status.
 - After the skeleton deploy, deploy after every finished step.
 - Upload/PHP limits live only in 17 §17.3 limits table.
 

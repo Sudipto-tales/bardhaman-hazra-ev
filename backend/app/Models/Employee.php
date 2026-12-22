@@ -2,9 +2,13 @@
 
 namespace App\Models;
 
+use App\Tracking\AlertNotifier;
+use App\Tracking\AttendanceDay;
+use App\Tracking\WorkCalendar;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Laravel\Sanctum\HasApiTokens;
 
 class Employee extends Authenticatable
@@ -45,6 +49,9 @@ class Employee extends Authenticatable
             'consented_at' => 'datetime',
             'must_change_password' => 'boolean',
             'deactivated_at' => 'datetime',
+            'device_state' => 'array',
+            'heartbeat_at' => 'datetime',
+            'last_contact_at' => 'datetime',
         ];
     }
 
@@ -77,26 +84,76 @@ class Employee extends Authenticatable
         return Attribute::set(fn ($v) => self::normalizePhone($v));
     }
 
-    /** Once per type per hour of event time; with $key (e.g. "visit:123") once ever per key. Push to admin: Step 12. */
-    public function raiseAlert(string $type, string $message, array $data = [], ?\DateTimeInterface $at = null, ?string $key = null): void
+    /**
+     * $at = when it happened on the phone (offline uploads arrive late); default now.
+     * $key (e.g. "visit:123"): once ever per key (Step 5). Without: once per type in the dedupe window around $at —
+     * ±$dedupeMinutes, or with Alert::PER_DAY the calendar day of $at in IST.
+     * State alerts: also skipped while one of the same type is still active (unresolved).
+     */
+    public function raiseAlert(string $type, string $message, array $data = [], ?\DateTimeInterface $at = null,
+        ?string $key = null, int $dedupeMinutes = 60): ?Alert
     {
-        $at = Carbon::instance($at ?? now()); // event time (a backlog upload must not stamp "now")
+        [, $severity, $isState] = config("alerts.types.$type", [$type, 'warning', false]);
+        $at = Carbon::instance($at ?? now())->utc();
 
-        $recent = $this->alerts()
-            ->where('type', $type)
-            ->when($key,
-                fn ($q) => $q->where('data->key', $key),
-                fn ($q) => $q->whereBetween('occurred_at', [$at->copy()->subHour(), $at->copy()->addHour()]))
+        if ($dedupeMinutes === Alert::PER_DAY) {
+            $from = $at->copy()->tz(config('app.display_timezone'))->startOfDay()->utc();
+            $to = $from->copy()->addDay();
+        } else {
+            [$from, $to] = [$at->copy()->subMinutes($dedupeMinutes), $at->copy()->addMinutes($dedupeMinutes)];
+        }
+
+        $exists = $this->alerts()->where('type', $type)
+            ->where(fn ($q) => $q
+                ->when($key,
+                    fn ($q) => $q->where('data->key', $key),
+                    fn ($q) => $q->where('occurred_at', '>=', $from)->where('occurred_at', '<', $to))
+                ->when($isState, fn ($q) => $q->orWhereNull('resolved_at')))
             ->exists();
 
-        if (! $recent) {
-            $this->alerts()->create([
-                'type' => $type,
-                'message' => $message,
-                'data' => ($key ? ['key' => $key] : []) + $data ?: null,
-                'occurred_at' => $at,
-            ]);
+        if ($exists) {
+            return null;
         }
+
+        $alert = $this->alerts()->create([
+            'type' => $type,
+            'severity' => $severity,
+            'message' => $message,
+            'data' => ($key ? ['key' => $key] : []) + $data ?: null,
+            'occurred_at' => $at,
+        ]);
+
+        AlertNotifier::send($alert);
+
+        return $alert;
+    }
+
+    /** Condition cleared → close the active state alert(s) of this type. */
+    public function resolveAlerts(string $type): void
+    {
+        $this->alerts()->where('type', $type)->whereNull('resolved_at')->update(['resolved_at' => now()]);
+    }
+
+    /** "GPS on · Location allowed · 54% · Battery saver · v1.0.0 · Xiaomi Redmi Note 12" */
+    public function phoneSummary(): ?string
+    {
+        $s = $this->device_state;
+        if (! $s) {
+            return null;
+        }
+
+        return collect([
+            $s['gps_on'] ? 'GPS on' : 'GPS OFF',
+            ['granted' => 'Location allowed', 'denied' => 'Permission denied'][$s['permission']] ?? null,
+            $s['precise'] ? null : 'Approximate',
+            isset($s['battery']) ? $s['battery'].'%'.(($s['charging'] ?? false) ? ' charging' : '') : null,
+            ($s['power_save'] ?? false) ? 'Battery saver' : null,
+            ($s['battery_optimized'] ?? false) ? 'Battery optimisation ON' : null,
+            ($s['notifications'] ?? true) ? null : 'Notifications off',
+            ($s['pending_points'] ?? 0) ? $s['pending_points'].' points waiting' : null,
+            isset($s['app_version']) ? 'v'.$s['app_version'] : null,
+            $s['device'] ?? null,
+        ])->filter()->join(' · ');
     }
 
     public function locations()
@@ -117,6 +174,70 @@ class Employee extends Authenticatable
     public function attendances()
     {
         return $this->hasMany(Attendance::class);
+    }
+
+    /**
+     * Restores "checked in" / "on break" after login on a new phone or reinstall (11.10);
+     * off_reason + date for the Home card and the check-in reminder.
+     */
+    public function attendanceToday(): array
+    {
+        $now = now(config('app.display_timezone'));
+        $today = $this->attendances()->where('at', '>=', $now->copy()->startOfDay()->utc());
+
+        $last = (clone $today)->latest('at')->latest('id')->first(['type', 'at', 'break_type']);
+        $checkedIn = in_array($last?->type, ['in', 'break_start', 'break_end'], true);
+        $onBreak = $last?->type === 'break_start';
+
+        return [
+            'date' => $now->toDateString(),
+            'checked_in' => $checkedIn,
+            'since' => $checkedIn ? (clone $today)->where('type', 'in')->latest('at')->first(['at'])?->at->getTimestampMs() : null,
+            'on_break_since' => $onBreak ? $last->at->getTimestampMs() : null,
+            'break_type' => $onBreak ? $last->break_type : null,
+            'off_reason' => WorkCalendar::offReason($now, Holiday::all(), $this->id), // "Diwali", a leave reason, or null
+        ];
+    }
+
+    /**
+     * AttendanceDay summaries for local dates $from … $to (Y-m-d), one query for all employees.
+     * A day belongs to an employee from the day they were added until the day they were deactivated (Step 7
+     * `deactivated_at`); other days and future days → null (blank, not Absent). Same answer for any range.
+     *
+     * @return Collection<int, array{employee: Employee, days: array<string, ?array>}> keyed by employee id, sorted by name
+     */
+    public static function attendanceDays(string $from, string $to): Collection
+    {
+        $tz = config('app.display_timezone');
+        $start = Carbon::parse($from, $tz)->startOfDay();
+        $end = Carbon::parse($to, $tz)->addDay()->startOfDay();
+        $now = now();
+        $today = $now->copy()->tz($tz)->toDateString();
+        $holidays = Holiday::whereNull('employee_id')->orWhereBetween('date', [$from, $to])->get();   // company rules + leave in range
+
+        $records = Attendance::where('at', '>=', $start->copy()->utc())->where('at', '<', $end->copy()->utc())
+            ->orderBy('at')->orderBy('id')->get()
+            ->groupBy(fn (Attendance $a) => $a->employee_id.'|'.$a->at->copy()->tz($tz)->toDateString());
+
+        return static::where('is_active', true)->orWhere('deactivated_at', '>=', $start->copy()->utc())->orderBy('name')->get()
+            ->mapWithKeys(function (Employee $e) use ($start, $end, $tz, $now, $today, $holidays, $records) {
+                $joined = $e->created_at->copy()->tz($tz)->toDateString();
+                $left = $e->is_active ? null : $e->deactivated_at?->copy()->tz($tz)->toDateString();
+                $days = [];
+                for ($d = $start->copy(); $d->lt($end); $d->addDay()) {
+                    $date = $d->toDateString();
+                    if ($date > $today || $date < $joined || ($left && $date > $left)) {
+                        $days[$date] = null;
+
+                        continue;
+                    }
+                    $rule = WorkCalendar::offRule($d, $holidays, $e->id);
+                    $days[$date] = AttendanceDay::summarize($e->duty_start, $e->duty_end, $records->get("{$e->id}|$date", []),
+                        $date, $tz, $now, config('attendance'), $rule?->reason, WorkCalendar::isLeave($rule));
+                }
+
+                return [$e->id => ['employee' => $e, 'days' => $days]];
+            });
     }
 
     public function visits()

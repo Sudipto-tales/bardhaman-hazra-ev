@@ -1,0 +1,285 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Customer;
+use App\Models\Employee;
+use App\Models\Product;
+use App\Models\ProductCategory;
+use App\Models\Visit;
+use App\Models\VisitItem;
+use Database\Seeders\RoleSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Spatie\Permission\Models\Role;
+use Tests\Concerns\CreatesStaff;
+use Tests\TestCase;
+
+/** Step 18d: Products, categories, bulk actions, CSV import (Blade). */
+class AdminProductsTest extends TestCase
+{
+    use CreatesStaff, RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(RoleSeeder::class);
+    }
+
+    /** A visit_item linking the product, so "used in reports" / deal-line stats have data. */
+    private function usedInVisit(Product $product, float $deal = 1000): VisitItem
+    {
+        $employee = Employee::create(['name' => 'Ravi', 'phone' => '90000'.random_int(10000, 99999), 'password' => 'x']);
+        $store = Customer::create(['name' => 'Sharma Traders', 'phone' => '98'.random_int(100000000, 999999999)]);
+        $visit = Visit::create([
+            'uuid' => (string) Str::uuid(), 'employee_id' => $employee->id, 'customer_id' => $store->id,
+            'outcome' => 'order', 'total_amount' => $deal, 'paid_amount' => 0,
+            'started_at' => now(), 'submitted_at' => now(), 'lat' => 22.5, 'lng' => 88.3,
+        ]);
+
+        return VisitItem::create([
+            'visit_id' => $visit->id, 'product_id' => $product->id, 'product_name' => $product->name,
+            'quantity' => 1, 'deal_amount' => $deal, 'paid_amount' => 0,
+        ]);
+    }
+
+    // ---------- List ----------
+
+    public function test_list_search_and_filter_for_a_permitted_role(): void
+    {
+        $cat = ProductCategory::factory()->create(['name' => 'Scooters']);
+        Product::factory()->create(['name' => 'Volt X1', 'sku' => 'SC-X1', 'product_category_id' => $cat->id]);
+        Product::factory()->create(['name' => 'Bolt Pro', 'sku' => 'SC-BP', 'is_active' => false]);
+
+        $this->actingAs($this->staff('website_editor'));
+
+        $this->get($this->adminUrl('products'))->assertOk()->assertSee('Volt X1')->assertSee('Bolt Pro');
+        $this->get($this->adminUrl('products?q=volt'))->assertSee('Volt X1')->assertDontSee('Bolt Pro');
+        $this->get($this->adminUrl('products?q=SC-BP'))->assertSee('Bolt Pro')->assertDontSee('Volt X1');
+        $this->get($this->adminUrl("products?category={$cat->id}"))->assertSee('Volt X1')->assertDontSee('Bolt Pro');
+        $this->get($this->adminUrl('products?status=hidden'))->assertSee('Bolt Pro')->assertDontSee('Volt X1');
+    }
+
+    public function test_sales_coordinator_sees_products_read_only(): void
+    {
+        Product::factory()->create(['name' => 'Volt X1']);
+        $this->actingAs($this->staff('sales_coordinator'));
+
+        $this->get($this->adminUrl('products'))->assertOk()->assertSee('Volt X1')->assertDontSee('New product');
+        $this->get($this->adminUrl('products/create'))->assertForbidden();
+    }
+
+    public function test_role_without_product_permission_is_forbidden(): void
+    {
+        $this->actingAs($this->staff('hr'));
+        $this->get($this->adminUrl('products'))->assertForbidden();
+    }
+
+    public function test_products_page_uses_published_admin_assets(): void
+    {
+        $this->assertFileExists(public_path('admin-assets/admin.css'));
+        $this->assertFileExists(public_path('admin-assets/admin.js'));
+    }
+
+    // ---------- Create / update ----------
+
+    public function test_create_validates_then_saves_with_slug_and_specs(): void
+    {
+        $cat = ProductCategory::factory()->create();
+        $this->actingAs($this->staff('website_editor'));
+
+        $this->post($this->adminUrl('products'), ['name' => '', 'product_category_id' => 999])
+            ->assertSessionHasErrors(['name', 'product_category_id']);
+
+        $this->post($this->adminUrl('products'), [
+            'name' => 'Volt X1', 'sku' => 'SC-X1', 'product_category_id' => $cat->id,
+            'short_description' => 'Fast scooter', 'sort_order' => 3, 'is_active' => '1',
+            'specs' => ['label' => ['Voltage', ''], 'value' => ['60 V', '']],
+        ])->assertRedirect();
+
+        $product = Product::where('sku', 'SC-X1')->sole();
+        $this->assertSame('volt-x1', $product->slug);
+        $this->assertSame(['Voltage' => '60 V'], $product->specs);
+        $this->assertTrue($product->is_active);
+    }
+
+    public function test_duplicate_sku_is_rejected(): void
+    {
+        $cat = ProductCategory::factory()->create();
+        Product::factory()->create(['sku' => 'SC-X1']);
+        $this->actingAs($this->staff('website_editor'));
+
+        $this->post($this->adminUrl('products'), ['name' => 'Dup', 'sku' => 'SC-X1', 'product_category_id' => $cat->id])
+            ->assertSessionHasErrors('sku');
+    }
+
+    public function test_update_changes_fields(): void
+    {
+        $product = Product::factory()->create(['name' => 'Old', 'sort_order' => 1]);
+        $this->actingAs($this->staff('website_editor'));
+
+        $this->put($this->adminUrl("products/{$product->id}"), [
+            'name' => 'New name', 'product_category_id' => $product->product_category_id, 'sort_order' => 5, 'is_active' => '1',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('products', ['id' => $product->id, 'name' => 'New name', 'sort_order' => 5]);
+    }
+
+    // ---------- Delete ----------
+
+    public function test_delete_is_blocked_when_used_in_a_report(): void
+    {
+        $product = Product::factory()->create();
+        $this->usedInVisit($product);
+        $this->actingAs($this->staff('website_editor'));
+
+        $this->delete($this->adminUrl("products/{$product->id}"))->assertRedirect();
+        $this->assertDatabaseHas('products', ['id' => $product->id]);
+    }
+
+    public function test_delete_removes_an_unused_product(): void
+    {
+        $product = Product::factory()->create();
+        $this->actingAs($this->staff('website_editor'));
+
+        $this->delete($this->adminUrl("products/{$product->id}"))->assertRedirect($this->adminUrl('products'));
+        $this->assertDatabaseMissing('products', ['id' => $product->id]);
+    }
+
+    // ---------- Bulk ----------
+
+    public function test_bulk_hide_show_and_move_category(): void
+    {
+        $a = Product::factory()->create(['is_active' => true]);
+        $b = Product::factory()->create(['is_active' => true]);
+        $target = ProductCategory::factory()->create();
+        $this->actingAs($this->staff('website_editor'));
+
+        $this->post($this->adminUrl('products/bulk'), ['action' => 'hide', 'ids' => [$a->id, $b->id]])->assertRedirect();
+        $this->assertSame(0, Product::where('is_active', true)->count());
+
+        $this->post($this->adminUrl('products/bulk'), ['action' => 'category', 'ids' => [$a->id], 'category_id' => $target->id])->assertRedirect();
+        $this->assertSame($target->id, $a->fresh()->product_category_id);
+    }
+
+    public function test_bulk_delete_keeps_products_used_in_reports(): void
+    {
+        $free = Product::factory()->create();
+        $used = Product::factory()->create();
+        $this->usedInVisit($used);
+        $this->actingAs($this->staff('website_editor'));
+
+        $this->post($this->adminUrl('products/bulk'), ['action' => 'delete', 'ids' => [$free->id, $used->id]])->assertRedirect();
+        $this->assertDatabaseMissing('products', ['id' => $free->id]);
+        $this->assertDatabaseHas('products', ['id' => $used->id]);
+    }
+
+    public function test_read_only_role_cannot_bulk_delete(): void
+    {
+        Role::findByName('sales_coordinator', 'web'); // has only View:Product
+        $product = Product::factory()->create();
+        $this->actingAs($this->staff('sales_coordinator'));
+
+        $this->post($this->adminUrl('products/bulk'), ['action' => 'delete', 'ids' => [$product->id]])->assertForbidden();
+        $this->assertDatabaseHas('products', ['id' => $product->id]);
+    }
+
+    // ---------- Categories ----------
+
+    public function test_category_create_rename_and_delete(): void
+    {
+        $this->actingAs($this->staff('website_editor'));
+
+        $this->post($this->adminUrl('categories'), ['name' => 'Scooters', 'sort_order' => 1, 'is_active' => '1'])->assertRedirect();
+        $cat = ProductCategory::where('name', 'Scooters')->sole();
+        $this->assertSame('scooters', $cat->slug);
+
+        $this->put($this->adminUrl("categories/{$cat->id}"), ['name' => 'E-Scooters', 'is_active' => '1'])->assertRedirect();
+        $this->assertDatabaseHas('product_categories', ['id' => $cat->id, 'name' => 'E-Scooters']);
+
+        $this->delete($this->adminUrl("categories/{$cat->id}"))->assertRedirect();
+        $this->assertDatabaseMissing('product_categories', ['id' => $cat->id]);
+    }
+
+    public function test_category_delete_blocked_while_it_has_products(): void
+    {
+        $cat = ProductCategory::factory()->create();
+        Product::factory()->create(['product_category_id' => $cat->id]);
+        $this->actingAs($this->staff('website_editor'));
+
+        $this->delete($this->adminUrl("categories/{$cat->id}"))->assertRedirect();
+        $this->assertDatabaseHas('product_categories', ['id' => $cat->id]);
+    }
+
+    // ---------- CSV import ----------
+
+    private function csv(array $lines): UploadedFile
+    {
+        return UploadedFile::fake()->createWithContent('products.csv', implode("\n", $lines));
+    }
+
+    public function test_import_preview_classifies_without_writing(): void
+    {
+        $cat = ProductCategory::factory()->create(['name' => 'Scooters']);
+        Product::factory()->create(['sku' => 'SC-X1', 'product_category_id' => $cat->id]);
+        $this->actingAs($this->staff('website_editor'));
+
+        $file = $this->csv([
+            'sku,name,category,spec:Voltage',
+            'SC-X1,Volt X1 updated,Scooters,60 V',   // update (existing sku)
+            'SC-NEW,Bolt,Scooters,48 V',             // new
+            'SC-BAD,,Scooters,',                     // error (no name)
+            'SC-UNK,Thing,Unknowns,',                // error (unknown category)
+        ]);
+
+        $this->post($this->adminUrl('products/import/preview'), ['file' => $file, 'mode' => 'both'])
+            ->assertOk()->assertSee('Update')->assertSee('New')->assertSee('Error');
+
+        // nothing written yet
+        $this->assertDatabaseMissing('products', ['sku' => 'SC-NEW']);
+        $this->assertSame(1, Product::count());
+    }
+
+    public function test_import_commit_creates_and_updates_per_mode(): void
+    {
+        $cat = ProductCategory::factory()->create(['name' => 'Scooters']);
+        $existing = Product::factory()->create(['sku' => 'SC-X1', 'name' => 'Old', 'product_category_id' => $cat->id]);
+        $this->actingAs($this->staff('website_editor'));
+
+        $file = $this->csv([
+            'sku,name,category,spec:Voltage',
+            'SC-X1,Volt X1 new,Scooters,60 V',
+            'SC-NEW,Bolt,Scooters,48 V',
+        ]);
+        $preview = $this->post($this->adminUrl('products/import/preview'), ['file' => $file, 'mode' => 'both']);
+        $token = $preview->viewData('token');
+
+        $this->post($this->adminUrl('products/import/commit'), ['token' => $token, 'mode' => 'both'])
+            ->assertRedirect($this->adminUrl('products'));
+
+        $this->assertSame('Volt X1 new', $existing->fresh()->name);
+        $this->assertDatabaseHas('products', ['sku' => 'SC-NEW', 'name' => 'Bolt']);
+        $this->assertSame('60 V', Product::where('sku', 'SC-X1')->value('specs')['Voltage'] ?? null);
+    }
+
+    public function test_import_commit_can_create_missing_categories_and_hide_new(): void
+    {
+        $this->actingAs($this->staff('website_editor'));
+
+        $file = $this->csv([
+            'sku,name,category',
+            'SC-NEW,Bolt,Brand New Cat',
+        ]);
+        $token = $this->post($this->adminUrl('products/import/preview'), ['file' => $file, 'mode' => 'both'])->viewData('token');
+
+        $this->post($this->adminUrl('products/import/commit'), [
+            'token' => $token, 'mode' => 'both', 'make_categories' => '1', 'new_hidden' => '1',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('product_categories', ['name' => 'Brand New Cat']);
+        $product = Product::where('sku', 'SC-NEW')->sole();
+        $this->assertFalse($product->is_active);
+    }
+}

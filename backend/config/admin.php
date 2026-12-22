@@ -2,6 +2,7 @@
 
 use App\Models\Customer;
 use App\Models\Employee;
+use App\Models\Product;
 use App\Models\User;
 use App\Models\Visit;
 use Spatie\Permission\Models\Role;
@@ -31,7 +32,7 @@ return [
         ['label' => 'Sales', 'items' => [
             ['route' => 'admin.visits.index', 'icon' => 'storefront', 'label' => 'Visit reports', 'can' => ['viewAny', Visit::class]],
             ['route' => 'admin.customers.index', 'icon' => 'store', 'label' => 'Customers', 'can' => ['viewAny', Customer::class]],
-            ['route' => 'admin.products.index', 'icon' => 'inventory_2', 'label' => 'Products'],
+            ['route' => 'admin.products.index', 'icon' => 'inventory_2', 'label' => 'Products', 'can' => ['viewAny', Product::class]],
         ]],
         ['label' => 'Monitoring', 'items' => [                                                            // 12, 15
             ['route' => 'admin.alerts.index', 'icon' => 'notifications_active', 'label' => 'Alerts', 'count' => 'alerts'],

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Alert;
 use App\Models\Customer;
 use App\Models\Employee;
 use App\Models\Product;
@@ -166,6 +167,11 @@ class VisitController extends Controller
             $employee->raiseAlert('visit_far_from_store',
                 "Visit report for {$visit->customer->name} submitted {$visit->distance_from_store_m} m from the store",
                 ['visit_id' => $visit->id], $visit->submitted_at, $key);
+        }
+
+        if ($visit->clock_suspect) {
+            $employee->raiseAlert('clock_changed', "Phone clock changed (visit to {$visit->customer->name})",
+                at: $visit->submitted_at, dedupeMinutes: Alert::PER_DAY);
         }
 
         return response()->json($this->result($visit), 201);

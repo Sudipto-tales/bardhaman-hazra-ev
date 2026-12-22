@@ -1,0 +1,140 @@
+@extends('admin.layouts.app', [
+    'title' => $product->exists ? 'Edit product' : 'New product',
+    'crumb' => 'Sales / Products',
+    'navActive' => 'admin.products.index',
+])
+
+@php
+    use Illuminate\Support\Facades\Storage;
+    $action = $product->exists ? route('admin.products.update', $product) : route('admin.products.store');
+    $specs = old('specs') ? array_map(null, old('specs.label', []), old('specs.value', [])) : collect($product->specs)->map(fn ($v, $k) => [$k, $v])->values()->all();
+@endphp
+
+@push('head')
+<style>
+  .req::after { content: " *"; color: var(--alert-t); }
+  .web-card { border: 1px dashed var(--line-strong); }
+  .web-card > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; }
+  .web-card > summary::-webkit-details-marker { display: none; }
+  .web-card[open] > summary .chev { transform: rotate(180deg); }
+  .chev { transition: transform .25s; margin-left: auto; }
+  .media-tile { aspect-ratio: 1; }
+</style>
+@endpush
+
+@section('content')
+  <div class="page-head">
+    <div class="row wrap" style="gap:10px"><a class="btn btn-ghost btn-sm" href="{{ route('admin.products.index') }}"><span class="ms">arrow_back</span>Products</a><span class="lead">Fields marked * are needed for the app.</span></div>
+  </div>
+
+  <div class="form-layout">
+    <nav class="card snav" aria-label="Form sections">
+      <div class="snav-label">App (now)</div>
+      <a href="#basic" class="on"><span class="ms">info</span>Basic</a>
+      <a href="#photos"><span class="ms">photo_library</span>Photos</a>
+      <a href="#specs"><span class="ms">list_alt</span>Specs</a>
+      <a href="#brochure"><span class="ms">picture_as_pdf</span>Brochure</a>
+      <div class="snav-label">Website (Step 16)</div>
+      <a href="#web"><span class="ms">language</span>Product page</a>
+      <a href="#seo"><span class="ms">travel_explore</span>SEO</a>
+    </nav>
+
+    <form class="form-sections" id="form" method="POST" action="{{ $action }}" enctype="multipart/form-data">
+      @csrf
+      @if ($product->exists)@method('PUT')@endif
+
+      <section class="card" id="basic">
+        <div class="sec-title">Basic</div><div class="sec-sub">What staff see in the visit form product picker.</div>
+        <div class="form-grid mt-3">
+          <div class="field full @error('name') bad @enderror"><label class="req" for="fName">Name</label><input class="input" id="fName" name="name" value="{{ old('name', $product->name) }}" placeholder="e.g. Volt X1" required>@error('name')<span class="err-msg">{{ $message }}</span>@enderror</div>
+          <div class="field @error('sku') bad @enderror"><label for="fSku">SKU / model code</label><input class="input" id="fSku" name="sku" value="{{ old('sku', $product->sku) }}" placeholder="e.g. SC-X1" style="text-transform:uppercase">@error('sku')<span class="err-msg">{{ $message }}</span>@enderror<span class="hint">Unique. Used to match rows in bulk upload.</span></div>
+          <div class="field @error('product_category_id') bad @enderror"><label class="req" for="fCat">Category</label><select class="select" id="fCat" name="product_category_id" required><option value="">Choose…</option>@foreach ($categories as $c)<option value="{{ $c->id }}" @selected((int) old('product_category_id', $product->product_category_id) === $c->id)>{{ $c->name }}</option>@endforeach</select>@error('product_category_id')<span class="err-msg">{{ $message }}</span>@enderror</div>
+          <div class="field full"><label for="fShort">Short description</label><textarea class="textarea" id="fShort" name="short_description" maxlength="500" rows="2" placeholder="One line, shown under the name in the app">{{ old('short_description', $product->short_description) }}</textarea></div>
+          <div class="field"><label for="fSort">Sort order</label><input class="input" id="fSort" name="sort_order" inputmode="numeric" value="{{ old('sort_order', $product->sort_order ?? 0) }}"><span class="hint">Lower shows first in the app.</span></div>
+          <div class="field"><label>Shown in the app</label><div class="row"><label class="switch"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $product->is_active))><i></i></label><span class="faint" style="font-size:12.5px">Off = hidden on next sync, old reports keep it</span></div></div>
+        </div>
+      </section>
+
+      <section class="card" id="photos">
+        <div class="sec-title">Photos</div><div class="sec-sub">JPG, PNG or WebP, up to 5 MB each. The first one is the cover.</div>
+        @if ($product->exists && count((array) $product->images))
+        <div class="media-grid mt-3">
+          @foreach ((array) $product->images as $path)
+            <div class="media-tile" style="position:relative">
+              <img src="{{ Storage::disk('public')->url($path) }}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:10px">
+              <label class="row" style="gap:6px;font-size:12px;margin-top:4px"><input type="checkbox" class="check" name="remove_images[]" value="{{ $path }}">Remove</label>
+            </div>
+          @endforeach
+        </div>
+        @endif
+        <label class="dropzone mt-3" id="dz"><input type="file" accept="image/*" multiple name="images[]" id="fPhotos"><span class="ms">add_photo_alternate</span><b>Drop photos here or click to choose</b><span>Added when you save</span></label>
+        @error('images.*')<span class="err-msg">{{ $message }}</span>@enderror
+      </section>
+
+      <section class="card" id="specs">
+        <div class="row"><div><div class="sec-title">Specs</div><div class="sec-sub">Label → value. The app shows them as a list ("Voltage: 60 V").</div></div><span class="spacer"></span><button type="button" class="btn btn-ghost btn-sm" id="addSpec"><span class="ms">add</span>Add row</button></div>
+        <div class="stack mt-3" id="specRows" style="gap:8px">
+          @forelse ($specs as [$label, $value])
+            <div class="row spec-row" style="gap:8px"><input class="input" name="specs[label][]" value="{{ $label }}" placeholder="Label, e.g. Voltage"><input class="input" name="specs[value][]" value="{{ $value }}" placeholder="Value, e.g. 60 V"><button type="button" class="btn btn-icon btn-sm rm-spec" aria-label="Remove row"><span class="ms">close</span></button></div>
+          @empty
+            <div class="row spec-row" style="gap:8px"><input class="input" name="specs[label][]" placeholder="Label, e.g. Voltage"><input class="input" name="specs[value][]" placeholder="Value, e.g. 60 V"><button type="button" class="btn btn-icon btn-sm rm-spec" aria-label="Remove row"><span class="ms">close</span></button></div>
+          @endforelse
+        </div>
+      </section>
+
+      <section class="card" id="brochure">
+        <div class="sec-title">Brochure</div><div class="sec-sub">Optional PDF up to 10 MB. Staff can share it from the app.</div>
+        @if ($product->brochure_path)
+        <div class="row mt-3" style="gap:10px"><a class="btn btn-ghost btn-sm" href="{{ Storage::disk('public')->url($product->brochure_path) }}" target="_blank"><span class="ms">picture_as_pdf</span>Current brochure</a><label class="row" style="gap:6px;font-size:13px"><input type="checkbox" class="check" name="remove_brochure" value="1">Remove</label></div>
+        @endif
+        <label class="dropzone mt-3"><input type="file" accept="application/pdf" name="brochure"><span class="ms">upload_file</span><b>Upload brochure PDF</b><span>Replaces the current one</span></label>
+        @error('brochure')<span class="err-msg">{{ $message }}</span>@enderror
+      </section>
+
+      <details class="card web-card" id="web">
+        <summary><span class="icon-circle" style="background:var(--g-lilac);border:0"><span class="ms">language</span></span><div><div class="sec-title">Website product page <span class="tag web">Step 16</span></div><div class="sec-sub">Saved now; the public site is built in Step 16.</div></div><span class="ms chev">expand_more</span></summary>
+        <div class="form-grid mt-3">
+          <div class="field full"><label for="fDesc">Long description</label><textarea class="textarea" id="fDesc" name="description" rows="4">{{ old('description', $product->description) }}</textarea></div>
+          <div class="field"><label for="fPrice">Starting price (₹)</label><input class="input" id="fPrice" name="price" inputmode="numeric" value="{{ old('price', $product->price) }}"><span class="hint">Never shown in the app.</span></div>
+          <div class="field"><label>Show price on website</label><div class="row"><label class="switch"><input type="checkbox" name="show_price" value="1" @checked(old('show_price', $product->show_price))><i></i></label><span class="faint" style="font-size:12.5px">Off = "Price on request"</span></div></div>
+          <div class="field"><label>Featured on home page</label><label class="switch"><input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $product->is_featured))><i></i></label></div>
+        </div>
+        <div class="callout mt-3"><span class="ms">info</span><div>More website fields (tagline, hero stats, colours, riding modes, gallery, related products) come with Step 16. See <span class="faint">docs/implementation/16</span>.</div></div>
+      </details>
+
+      <details class="card web-card" id="seo">
+        <summary><span class="icon-circle" style="background:var(--g-mint);border:0"><span class="ms">travel_explore</span></span><div><div class="sec-title">SEO <span class="tag web">Step 16</span></div><div class="sec-sub">How the product looks in Google.</div></div><span class="ms chev">expand_more</span></summary>
+        <div class="form-grid mt-3">
+          <div class="field full"><label for="mT">Meta title</label><input class="input" id="mT" name="meta_title" maxlength="255" value="{{ old('meta_title', $product->meta_title) }}"></div>
+          <div class="field full"><label for="mD">Meta description</label><textarea class="textarea" id="mD" name="meta_description" maxlength="300" rows="2">{{ old('meta_description', $product->meta_description) }}</textarea></div>
+        </div>
+      </details>
+
+      <div class="savebar">
+        <span class="ms">save</span><span>{{ $product->exists ? 'Edit product' : 'New product' }}</span>
+        <span class="spacer"></span>
+        <a class="btn btn-ghost btn-sm" href="{{ route('admin.products.index') }}">Cancel</a>
+        <button type="submit" class="btn btn-brand btn-sm"><span class="ms">check</span>Save</button>
+      </div>
+    </form>
+  </div>
+
+  {{-- spec row template --}}
+  <template id="specTpl">
+    <div class="row spec-row" style="gap:8px"><input class="input" name="specs[label][]" placeholder="Label, e.g. Voltage"><input class="input" name="specs[value][]" placeholder="Value, e.g. 60 V"><button type="button" class="btn btn-icon btn-sm rm-spec" aria-label="Remove row"><span class="ms">close</span></button></div>
+  </template>
+
+  @include('admin.partials.form-errors-style')
+@endsection
+
+@push('scripts')
+<script>
+  const { $, $$ } = Admin;
+  $("#addSpec")?.addEventListener("click", () => $("#specRows").appendChild($("#specTpl").content.cloneNode(true)));
+  document.addEventListener("click", ev => { if (ev.target.closest(".rm-spec")) ev.target.closest(".spec-row").remove(); });
+  // Open the Website / SEO details if they hold a validation error
+  @if ($errors->hasAny(['description','price','meta_title','meta_description']))
+    document.getElementById("web").open = document.getElementById("seo").open = true;
+  @endif
+</script>
+@endpush
