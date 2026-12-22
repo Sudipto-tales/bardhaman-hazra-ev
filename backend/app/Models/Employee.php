@@ -2,9 +2,12 @@
 
 namespace App\Models;
 
+use App\Tracking\AttendanceDay;
+use App\Tracking\WorkCalendar;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Laravel\Sanctum\HasApiTokens;
 
 class Employee extends Authenticatable
@@ -117,6 +120,69 @@ class Employee extends Authenticatable
     public function attendances()
     {
         return $this->hasMany(Attendance::class);
+    }
+
+    /**
+     * Restores "checked in" / "on break" after login on a new phone or reinstall (11.10);
+     * off_reason + date for the Home card and the check-in reminder.
+     */
+    public function attendanceToday(): array
+    {
+        $now = now(config('app.display_timezone'));
+        $today = $this->attendances()->where('at', '>=', $now->copy()->startOfDay()->utc());
+
+        $last = (clone $today)->latest('at')->latest('id')->first(['type', 'at', 'break_type']);
+        $checkedIn = in_array($last?->type, ['in', 'break_start', 'break_end'], true);
+        $onBreak = $last?->type === 'break_start';
+
+        return [
+            'date' => $now->toDateString(),
+            'checked_in' => $checkedIn,
+            'since' => $checkedIn ? (clone $today)->where('type', 'in')->latest('at')->first(['at'])?->at->getTimestampMs() : null,
+            'on_break_since' => $onBreak ? $last->at->getTimestampMs() : null,
+            'break_type' => $onBreak ? $last->break_type : null,
+            'off_reason' => WorkCalendar::offReason($now, Holiday::all(), $this->id), // "Diwali", a leave reason, or null
+        ];
+    }
+
+    /**
+     * AttendanceDay summaries for local dates $from … $to (Y-m-d), one query for all employees.
+     * A day belongs to an employee from the day they were added until the day they were deactivated (Step 7
+     * `deactivated_at`); other days and future days → null (blank, not Absent). Same answer for any range.
+     *
+     * @return Collection<int, array{employee: Employee, days: array<string, ?array>}>  keyed by employee id, sorted by name
+     */
+    public static function attendanceDays(string $from, string $to): Collection
+    {
+        $tz = config('app.display_timezone');
+        $start = Carbon::parse($from, $tz)->startOfDay();
+        $end = Carbon::parse($to, $tz)->addDay()->startOfDay();
+        $now = now();
+        $today = $now->copy()->tz($tz)->toDateString();
+        $holidays = Holiday::whereNull('employee_id')->orWhereBetween('date', [$from, $to])->get();   // company rules + leave in range
+
+        $records = Attendance::where('at', '>=', $start->copy()->utc())->where('at', '<', $end->copy()->utc())
+            ->orderBy('at')->orderBy('id')->get()
+            ->groupBy(fn (Attendance $a) => $a->employee_id.'|'.$a->at->copy()->tz($tz)->toDateString());
+
+        return static::where('is_active', true)->orWhere('deactivated_at', '>=', $start->copy()->utc())->orderBy('name')->get()
+            ->mapWithKeys(function (Employee $e) use ($start, $end, $tz, $now, $today, $holidays, $records) {
+                $joined = $e->created_at->copy()->tz($tz)->toDateString();
+                $left = $e->is_active ? null : $e->deactivated_at?->copy()->tz($tz)->toDateString();
+                $days = [];
+                for ($d = $start->copy(); $d->lt($end); $d->addDay()) {
+                    $date = $d->toDateString();
+                    if ($date > $today || $date < $joined || ($left && $date > $left)) {
+                        $days[$date] = null;
+                        continue;
+                    }
+                    $rule = WorkCalendar::offRule($d, $holidays, $e->id);
+                    $days[$date] = AttendanceDay::summarize($e->duty_start, $e->duty_end, $records->get("{$e->id}|$date", []),
+                        $date, $tz, $now, config('attendance'), $rule?->reason, WorkCalendar::isLeave($rule));
+                }
+
+                return [$e->id => ['employee' => $e, 'days' => $days]];
+            });
     }
 
     public function visits()

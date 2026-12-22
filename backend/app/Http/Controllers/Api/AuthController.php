@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Employee;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -98,6 +99,11 @@ class AuthController extends Controller
             'consent_version' => $employee->consent_version,
             'must_change_password' => $employee->must_change_password,
             'visit_options' => config('visits'),
+            'attendance' => Arr::only(config('attendance'), [
+                    'office', 'office_required', 'selfie_on_checkout', 'break_types', 'break_reminder_min', 'checkin_reminder_min',
+                ])
+                + ['timezone' => config('app.display_timezone')],   // the day ends at 12 midnight in this zone
+            'attendance_today' => $employee->attendanceToday(),
             'privacy_version' => config('tracker.privacy_version'),
             'min_app_version' => (int) config('tracker.min_app_version'),
             'apk_url' => config('tracker.apk_url'),

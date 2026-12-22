@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\AccountSetupController;
+use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\HolidayController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EmployeeController;
 use App\Http\Controllers\Admin\ProductCategoryController;
@@ -12,6 +14,7 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\VisitController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 /*
  * Staff admin panel (Step 18), Blade pages copied from html/admin.
@@ -72,6 +75,20 @@ Route::domain(config('app.admin_domain'))->name('admin.')->middleware(['auth:web
         Route::get('visits', [VisitController::class, 'index'])->name('visits.index');
         Route::get('visits/{visit}', [VisitController::class, 'show'])->name('visits.show');
 
+        // Attendance (11). Static "records" before any binding; the daily page is the index.
+        Route::controller(AttendanceController::class)->group(function () {
+            Route::get('attendance', 'daily')->name('attendance.daily');
+            Route::get('attendance/records', 'records')->name('attendance.index');
+            Route::post('attendance', 'addRecord')->name('attendance.add');
+        });
+
+        Route::controller(HolidayController::class)->group(function () {
+            Route::get('holidays', 'index')->name('holidays.index');
+            Route::post('holidays', 'store')->name('holidays.store');
+            Route::put('holidays/{holiday}', 'update')->name('holidays.update');
+            Route::delete('holidays/{holiday}', 'destroy')->name('holidays.destroy');
+        });
+
         // Products (18d). Static paths before the {product} binding.
         Route::get('products/import', [ProductImportController::class, 'form'])->name('products.import');
         Route::get('products/import/template', [ProductImportController::class, 'template'])->name('products.import.template');
@@ -96,4 +113,20 @@ Route::domain(config('app.admin_domain'))->name('admin.')->middleware(['auth:web
             Route::post('products/{product}/duplicate', 'duplicate')->name('products.duplicate');
         });
     });
+});
+
+/*
+ * Private attendance selfie (11.8): a face photo on the local disk, served only to a logged-in staff
+ * member with the attendance permission. No auth middleware so a guest gets 403 (not a login redirect);
+ * the route authorizes itself. Session cookie is on this domain, so auth()->user() is the staff member.
+ */
+Route::domain(config('app.admin_domain'))->name('admin.')->group(function () {
+    Route::get('attendance-selfie/{attendance}', function (App\Models\Attendance $attendance) {
+        abort_unless(auth()->user()?->can('view', $attendance), 403);
+        abort_unless($attendance->selfie_path && Storage::disk('local')->exists($attendance->selfie_path), 404);
+
+        return Storage::disk('local')->response($attendance->selfie_path, null, [
+            'Cache-Control' => 'private, max-age=86400',
+        ]);
+    })->name('attendance.selfie');
 });

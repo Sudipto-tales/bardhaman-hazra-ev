@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AttendanceController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\LocationController;
@@ -28,6 +29,7 @@ Route::domain(config('app.api_domain'))->middleware('api.app-version')->group(fu
             Route::get('/customers/{customer}', [CustomerController::class, 'show'])->whereNumber('customer');
             Route::get('/products', [ProductController::class, 'index']);
             Route::post('/visits', [VisitController::class, 'store'])->middleware('throttle:30,1');
+            Route::post('/attendance', [AttendanceController::class, 'store'])->middleware('throttle:20,1');
         });
     });
 });

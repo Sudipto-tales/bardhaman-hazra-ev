@@ -34,6 +34,7 @@ No line numbers on purpose (they go stale). Keep this file updated when a doc ga
   (18d products and 18e settings are plan gaps found 2026-12-22: `html/admin/` pages no step owned. 18d needs nothing new; 18e builds after 12 so its tracking/attendance/alert options exist.)
 - UI (decided 2026-12-08): website and admin copy `html/website/` and `html/admin/` unchanged. Steps 11–15 docs describe Filament resources: keep their logic and tests, build the admin screens in Blade from the matching `html/admin/*.html` (page map: 18 §18.5).
 - Why 11 and 12 before 10: attendance (duty window, breaks) controls tracking, and 11 §11.12 / 12 §12.10 change the step 9 app code. Building them before visits (10) avoids rework.
+  - **Revised 2026-12-22:** only 11/12's *server + Blade admin* come before 10. Their **Android halves (11 §11.9–11.12, 12 app code) land with Step 10** — they need Step 10's `visit.capture`/`Fix`/`Photos` (camera + one-shot GPS + photo stamping), which don't exist earlier. Step 11 server+admin is built; see CLAUDE.md status.
 - After the skeleton deploy, deploy after every finished step.
 - Upload/PHP limits live only in 17 §17.3 limits table.
 

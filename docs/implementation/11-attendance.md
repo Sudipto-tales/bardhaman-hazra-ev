@@ -1290,6 +1290,8 @@ No edit or delete actions: corrections are new records with a note (audit trail)
 
 ---
 
+> **Build note (2026-12-22):** §11.9–11.12 (the whole Android half) were **deferred to Step 10**. They depend on Step 10's `com.tracker.field.visit` package — `capture()`, `Fix`, `Photos` (camera + one-shot GPS + photo stamping), `orNull`, `uploadVisits`, `db.visits()`, `newVisit()` — none of which exist until Step 10 is built. The server + Blade admin half of this step (§11.2–11.8, §11.14 except `DutyWindowTest`) is done. Build this section together with Step 10.
+
 ## 11.9 Android: duty window
 
 `tracking/DutyWindow.kt` — when to remind and when to auto-stop. Pure Kotlin:
