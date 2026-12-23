@@ -21,7 +21,7 @@ class VisitController extends Controller
     {
         $this->authorize('viewAny', Visit::class);
 
-        $query = $this->filtered($request);
+        $query = self::filtered($request);
         $stats = (clone $query)->reorder()->toBase()->selectRaw(
             'COUNT(*) as visits, SUM(outcome = ?) as orders, COALESCE(SUM(total_amount), 0) as deal,
              COALESCE(SUM(paid_amount), 0) as paid, AVG(rating) as rating', ['order'])->first();
@@ -56,7 +56,7 @@ class VisitController extends Controller
     }
 
     /** Search + filters from the query string (?q=&employee=&outcome=&period=&flag=1) */
-    private function filtered(Request $request): Builder
+    public static function filtered(Request $request): Builder
     {
         $query = Visit::query();
 

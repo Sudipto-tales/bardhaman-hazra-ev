@@ -37,6 +37,7 @@
         ['name' => 'flag', 'label' => 'Flags', 'options' => ['1' => 'Flagged only']],
     ]"
     :columns="[['label' => '#', 'sort' => 'id'], ['label' => 'Store'], ['label' => 'Employee'], ['label' => 'Outcome'], ['label' => 'Deal', 'align' => 'r', 'sort' => 'deal'], ['label' => 'Paid', 'align' => 'r', 'sort' => 'paid'], ['label' => 'Pending', 'align' => 'r'], ['label' => 'Rating', 'sort' => 'rating'], ['label' => 'When', 'sort' => 'when']]">
+    <x-slot:toolbar><a class="btn btn-ghost btn-sm" href="{{ route('admin.export', ['report' => 'visits'] + request()->query()) }}"><span class="ms">download</span>Excel</a></x-slot:toolbar>
     @foreach ($visits as $v)
       @php
           $g = $group === 'emp' ? $v->employee->name : ($group === 'outcome' ? ($outcomes[$v->outcome] ?? $v->outcome) : null);

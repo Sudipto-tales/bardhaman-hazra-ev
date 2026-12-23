@@ -3,15 +3,18 @@
 use App\Http\Controllers\Admin\AccountSetupController;
 use App\Http\Controllers\Admin\AlertController;
 use App\Http\Controllers\Admin\AttendanceController;
+use App\Http\Controllers\Admin\AttendanceSheetController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DistanceReportController;
 use App\Http\Controllers\Admin\EmployeeController;
+use App\Http\Controllers\Admin\ExportController;
 use App\Http\Controllers\Admin\HolidayController;
 use App\Http\Controllers\Admin\LiveMapController;
 use App\Http\Controllers\Admin\ProductCategoryController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductImportController;
+use App\Http\Controllers\Admin\ProductSalesController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -91,6 +94,11 @@ Route::domain(config('app.admin_domain'))->name('admin.')->middleware(['auth:web
             Route::get('live-map/customers', 'customers')->name('live-map.customers');
         });
         Route::get('reports/distance', [DistanceReportController::class, 'index'])->name('reports.distance');
+
+        // Step 15: reports + every Excel download
+        Route::get('reports/products', [ProductSalesController::class, 'index'])->name('reports.products');
+        Route::get('attendance/sheet', [AttendanceSheetController::class, 'index'])->name('attendance.sheet');
+        Route::get('export/{report}', ExportController::class)->name('export');
 
         // Step 18e: Settings (super_admin; View:/Update:Settings)
         Route::controller(SettingsController::class)->group(function () {

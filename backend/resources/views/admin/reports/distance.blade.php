@@ -29,7 +29,7 @@
     :filters="[['name' => 'employee', 'label' => 'Employee', 'options' => $employees->all()]]"
     :columns="[['label' => 'Date', 'sort' => 'date'], ['label' => 'Employee', 'sort' => 'employee'], ['label' => 'Distance', 'align' => 'r', 'sort' => 'distance'], ['label' => 'Moving', 'align' => 'r', 'sort' => 'moving'], ['label' => 'Stopped', 'align' => 'r', 'sort' => 'stopped'], ['label' => 'Stops', 'align' => 'r', 'sort' => 'stops'], ['label' => 'Longest stop', 'align' => 'r'], ['label' => 'Top speed', 'align' => 'r'], ['label' => 'First'], ['label' => 'Last'], ['label' => 'Fake GPS pts', 'align' => 'r']]"
     empty="No daily summaries in this range.">
-    <x-slot:toolbar>@if (Route::has('admin.reports.distance.export'))<a class="btn btn-ink btn-sm" href="{{ route('admin.reports.distance.export', request()->query()) }}"><span class="ms">download</span>Excel</a>@endif</x-slot:toolbar>
+    <x-slot:toolbar><a class="btn btn-ink btn-sm" href="{{ route('admin.export', ['report' => 'distance'] + request()->query()) }}"><span class="ms">download</span>Excel</a></x-slot:toolbar>
     @php $lastEmp = null; @endphp
     @foreach ($rows as $r)
       @if ($group && $r->employee_id !== $lastEmp)
@@ -58,6 +58,6 @@
 <script>
   const { charts, $ } = Admin;
   charts.donut($("#mvDonut"), {{ $movingPct }}, { size: 70, stroke: 12 });
-  charts.bars($("#kmBars"), { data: @json($bars), height: 120, barWidth: {{ count($bars) > 14 ? 8 : 22 }}, fmt: v => v + " km" });
+  charts.bars($("#kmBars"), { data: @json($bars), max: {{ $bars->max('v') > 0 ? 'undefined' : 1 }}, height: 120, barWidth: {{ count($bars) > 14 ? 8 : 22 }}, fmt: v => v + " km" });
 </script>
 @endpush

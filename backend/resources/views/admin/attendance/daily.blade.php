@@ -23,7 +23,7 @@
       <a class="btn btn-ghost btn-icon" aria-label="Previous day" href="{{ route('admin.attendance.daily', ['date' => $prev]) }}"><span class="ms">chevron_left</span></a>
       <form method="GET" style="display:contents"><input type="date" class="input" name="date" value="{{ $date }}" max="{{ $today }}" onchange="this.form.submit()" aria-label="Day"></form>
       @if ($date < $today)<a class="btn btn-ghost btn-icon" aria-label="Next day" href="{{ route('admin.attendance.daily', ['date' => $next]) }}"><span class="ms">chevron_right</span></a>@else<button class="btn btn-ghost btn-icon" aria-label="Next day" disabled><span class="ms">chevron_right</span></button>@endif
-      @if (Route::has('admin.attendance.sheet'))<a class="btn btn-ghost btn-sm" href="{{ route('admin.attendance.sheet') }}"><span class="ms">calendar_month</span>Monthly sheet</a>@endif
+      @if (Route::has('admin.attendance.sheet'))<a class="btn btn-ghost btn-sm" href="{{ route('admin.attendance.sheet', ['month' => substr($date, 0, 7)]) }}"><span class="ms">calendar_month</span>Monthly sheet</a>@endif
     </div>
   </div>
 

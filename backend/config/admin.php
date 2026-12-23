@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Attendance;
 use App\Models\Customer;
 use App\Models\Employee;
 use App\Models\Product;
@@ -29,7 +30,7 @@ return [
         ['label' => 'Attendance', 'items' => [                                                            // 11, 15
             ['route' => 'admin.attendance.daily', 'icon' => 'how_to_reg', 'label' => 'Daily'],
             ['route' => 'admin.attendance.index', 'icon' => 'fact_check', 'label' => 'All records'],
-            ['route' => 'admin.attendance.sheet', 'icon' => 'calendar_month', 'label' => 'Monthly sheet'],
+            ['route' => 'admin.attendance.sheet', 'icon' => 'calendar_month', 'label' => 'Monthly sheet', 'can' => ['viewAny', Attendance::class]],
             ['route' => 'admin.holidays.index', 'icon' => 'beach_access', 'label' => 'Holidays & leave'],
         ]],
         ['label' => 'Sales', 'items' => [
@@ -40,7 +41,7 @@ return [
         ['label' => 'Monitoring', 'items' => [                                                            // 12, 15
             ['route' => 'admin.alerts.index', 'icon' => 'notifications_active', 'label' => 'Alerts', 'count' => 'alerts'],
             ['route' => 'admin.reports.distance', 'icon' => 'route', 'label' => 'Distance & time', 'can' => 'ViewAny:DistanceReport'],
-            ['route' => 'admin.reports.products', 'icon' => 'bar_chart', 'label' => 'Sales by product'],
+            ['route' => 'admin.reports.products', 'icon' => 'bar_chart', 'label' => 'Sales by product', 'can' => 'ViewAny:SalesReport'],
         ]],
         ['label' => 'System', 'items' => [                                                                // 17, settings
             ['route' => 'admin.app-releases.index', 'icon' => 'system_update', 'label' => 'App releases'],
