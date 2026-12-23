@@ -6,12 +6,16 @@ import android.app.NotificationManager
 import android.content.Context
 import androidx.core.content.edit
 import androidx.room.Room
+import coil.ImageLoader
+import coil.ImageLoaderFactory
 import com.tracker.field.data.AppDb
+import com.tracker.field.data.Catalog
 import com.tracker.field.data.Profile
 import com.tracker.field.data.Session
 import com.tracker.field.data.StatusStore
 import com.tracker.field.data.TimeKeeper
 import com.tracker.field.data.createApi
+import com.tracker.field.attendance.ReminderWorker
 import com.tracker.field.tracking.TrackingService
 import com.tracker.field.tracking.UploadWorker
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +30,7 @@ class AppContainer(private val context: Context) {
     val updateApkUrl = MutableStateFlow<String?>(null)   // non-null after 426 / min_app_version
     val mustChangePassword = MutableStateFlow(false)     // 403 password_change_required
     val api = createApi(session, timeKeeper, updateApkUrl, mustChangePassword)
+    val catalog = Catalog(context, api, db)              // store copy + product cache (Step 10)
 
     // Last activity survives process death (OS restart, app update) so the interval is right from the first fix
     private val activityPrefs = context.getSharedPreferences("activity", Context.MODE_PRIVATE)
@@ -51,11 +56,23 @@ class AppContainer(private val context: Context) {
             res.code() == 401 -> { session.clearToken(); TrackingService.stop(context) }
         }
     }
+
+    /** Login, app open and pull-to-refresh (10.7): profile first (also consent + forced update), then catalog. */
+    suspend fun refreshAll() {
+        refreshProfile()
+        if (session.token == null) return
+        catalog.syncStores()
+        catalog.refreshProducts()
+    }
 }
 
-class App : Application() {
+class App : Application(), ImageLoaderFactory {
     lateinit var container: AppContainer
         private set
+
+    // Image URLs change whenever an image changes (random file names), so cached copies never go stale.
+    // Ignoring cache headers makes thumbnails show offline.
+    override fun newImageLoader() = ImageLoader.Builder(this).respectCacheHeaders(false).build()
 
     override fun onCreate() {
         super.onCreate()
@@ -70,6 +87,7 @@ class App : Application() {
         )
 
         UploadWorker.schedulePeriodic(this)
+        ReminderWorker.schedule(this)   // Step 11: check-in / break reminders + Step 12 heartbeat when the service is off
     }
 
     companion object {

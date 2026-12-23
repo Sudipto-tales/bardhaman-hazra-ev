@@ -5,18 +5,23 @@ import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.location.Location
+import android.location.LocationManager
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Looper
+import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import androidx.core.location.LocationManagerCompat
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
@@ -25,11 +30,11 @@ import com.google.android.gms.location.Priority
 import com.tracker.field.App
 import com.tracker.field.MainActivity
 import com.tracker.field.R
+import com.tracker.field.attendance.isCheckedIn
 import com.tracker.field.container
 import com.tracker.field.data.LocationPoint
 import com.tracker.field.data.LastFix
 import com.tracker.field.data.TrackingConfig
-import com.tracker.field.data.dutyDeadline
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -39,8 +44,6 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import java.time.LocalDateTime
-import java.time.LocalTime
 
 class TrackingService : Service() {
     private val c by lazy { container }
@@ -53,9 +56,25 @@ class TrackingService : Service() {
 
     override fun onBind(intent: Intent?) = null
 
+    // Location switched on/off while tracking (Step 12): warn the employee and report the state at once.
+    private val gpsReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val on = LocationManagerCompat.isLocationEnabled(getSystemService(LocationManager::class.java))
+            if (on) NotificationManagerCompat.from(this@TrackingService).cancel(GPS_OFF_ID) else notifyGpsOff()
+            scope.launch { Heartbeat.send(this@TrackingService) }
+        }
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        isRunning = true
+        ContextCompat.registerReceiver(this, gpsReceiver,
+            IntentFilter(LocationManager.PROVIDERS_CHANGED_ACTION), ContextCompat.RECEIVER_NOT_EXPORTED)
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val s = c.session
-        val onDuty = s.employeeId != null && s.token != null && s.onDuty && s.consentOk
+        val onDuty = s.employeeId != null && s.token != null && s.onDuty && s.consentOk && isCheckedIn(s, c.timeKeeper.now())
 
         // Android 14+ throws if a location FGS starts without the permission → check first, never crash-loop.
         if (!hasLocationPermission(this)) return stopAndAskResume(onDuty)
@@ -81,12 +100,12 @@ class TrackingService : Service() {
     }
 
     private fun start() = scope.launch {
-        startedAt = LocalDateTime.now()
         config = c.session.tracking.first()
         filter = PointFilter(config)
         useActivity = ActivityReceiver.hasPermission(this@TrackingService)
         requestUpdates()
         ActivityReceiver.register(this@TrackingService)
+        Heartbeat.send(this@TrackingService)   // Step 12: tracking started → resolve "tracking stopped"
 
         // Still ↔ moving → change GPS interval (no permission → fallback in the location callback)
         if (useActivity) launch {
@@ -100,27 +119,29 @@ class TrackingService : Service() {
             }
         }
 
-        // Uploads + duty end, checked every minute
+        // Uploads, heartbeats, duty-end reminder + midnight auto check-out, checked every minute (Step 11)
         launch {
             var minutes = 0
+            var reminded = false
             while (isActive) {
                 delay(60_000)
                 minutes++
                 if (minutes % config.uploadEveryMin.coerceAtLeast(1) == 0) UploadWorker.enqueue(this@TrackingService)
-                if (LocalDateTime.now() >= deadline()) {
+                if (minutes % 15 == 0) Heartbeat.send(this@TrackingService)
+
+                val now = c.timeKeeper.now()
+                if (!reminded && now >= c.session.remindAt && now < c.session.trackUntil) {
+                    reminded = true
+                    notifyCheckOutReminder()
+                }
+                if (now >= c.session.trackUntil) {           // 12 midnight: the day is over
                     c.session.setOnDuty(false)
+                    c.session.setCheckedIn(null)
                     notifyDutyEnded()
                     stopSelf()
                 }
             }
         }
-    }
-
-    /** Duty end crossed while running; started after duty end → midnight (dutyDeadline). */
-    private var startedAt = LocalDateTime.now()
-    private suspend fun deadline(): LocalDateTime {
-        val end = c.session.profile.first()?.dutyEnd ?: return LocalDateTime.MAX
-        return dutyDeadline(startedAt, LocalTime.parse(end))
     }
 
     private fun setStill(value: Boolean) {
@@ -200,15 +221,45 @@ class TrackingService : Service() {
             .build()
 
     @SuppressLint("MissingPermission") // POST_NOTIFICATIONS requested in onboarding; no-op if denied
+    private fun notifyCheckOutReminder() {
+        NotificationManagerCompat.from(this).notify(
+            REMIND_ID,
+            NotificationCompat.Builder(this, App.CHANNEL_DUTY)
+                .setSmallIcon(R.drawable.ic_stat_tracking)
+                .setContentTitle("Duty time is over")
+                .setContentText("Check out in the app when you finish work.")
+                .setAutoCancel(true)
+                .setContentIntent(openAppIntent())
+                .build(),
+        )
+    }
+
+    @SuppressLint("MissingPermission") // POST_NOTIFICATIONS requested in onboarding; no-op if denied
     private fun notifyDutyEnded() {
         NotificationManagerCompat.from(this).notify(
             DUTY_END_ID,
             NotificationCompat.Builder(this, App.CHANNEL_DUTY)
                 .setSmallIcon(R.drawable.ic_stat_tracking)
-                .setContentTitle("Duty ended — tracking stopped")
-                .setContentText("Still working? Tap to start duty again.")
+                .setContentTitle("Day ended — checked out automatically")
+                .setContentText("You didn't check out, so the day was closed at 12 midnight and tracking stopped.")
                 .setAutoCancel(true)
                 .setContentIntent(openAppIntent())
+                .build(),
+        )
+    }
+
+    @SuppressLint("MissingPermission") // POST_NOTIFICATIONS requested in onboarding; no-op if denied
+    private fun notifyGpsOff() {
+        NotificationManagerCompat.from(this).notify(
+            GPS_OFF_ID,
+            NotificationCompat.Builder(this, App.CHANNEL_DUTY)
+                .setSmallIcon(R.drawable.ic_stat_tracking)
+                .setContentTitle("Location is off")
+                .setContentText("You're on duty. Turn location on so your route is recorded.")
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true)
+                .setContentIntent(PendingIntent.getActivity(this, 1,
+                    Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS), PendingIntent.FLAG_IMMUTABLE))
                 .build(),
         )
     }
@@ -216,14 +267,21 @@ class TrackingService : Service() {
     override fun onDestroy() {
         fused.removeLocationUpdates(callback)
         ActivityReceiver.unregister(this)
+        unregisterReceiver(gpsReceiver)
+        isRunning = false
         UploadWorker.enqueue(this) // flush what's left
         scope.cancel()
         super.onDestroy()
     }
 
     companion object {
+        @Volatile var isRunning = false
+            private set
+
         private const val NOTIFICATION_ID = 1
         private const val DUTY_END_ID = 2
+        private const val REMIND_ID = 4
+        private const val GPS_OFF_ID = 7
         private const val STILL_AFTER_MS = 3 * 60_000L
         private val FOREGROUND_TYPE =
             if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0

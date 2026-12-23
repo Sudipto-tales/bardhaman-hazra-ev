@@ -73,6 +73,10 @@ dependencies {
     implementation(libs.retrofit.serialization)
     implementation(libs.okhttp)
     implementation(libs.serialization.json)
+    implementation(libs.coil.compose)
+    implementation(libs.androidx.exifinterface)
+    implementation(libs.coroutines.play.services)
+    implementation(libs.androidx.compose.material.icons)   // version from the Compose BOM
 
     testImplementation(libs.junit)
     testImplementation(libs.mockwebserver)

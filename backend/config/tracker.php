@@ -16,7 +16,7 @@ return [
     // Not tracking tuning, but kept here (one config file). Nothing secret: whole file is sent to the app.
     'min_app_version' => (int) env('MIN_APP_VERSION', 0), // versionCode; 0 = off. Set to 1 at first release
     'apk_url' => env('APK_URL'),                          // where the app downloads the update
-    'privacy_version' => env('PRIVACY_VERSION', '2026-12-05'), // bump when /privacy text changes → app asks again
+    'privacy_version' => env('PRIVACY_VERSION', '2026-12-23'), // bump when /privacy text changes → app asks again (11/12 app: breaks + heartbeat)
     'retention_days' => 90,                               // raw locations (Step 3 prune)
     'purge_after_months' => 12,
 

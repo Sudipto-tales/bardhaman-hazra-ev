@@ -4,19 +4,24 @@ import com.tracker.field.BuildConfig
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNamingStrategy
-import kotlinx.serialization.json.JsonObject
 import kotlinx.coroutines.flow.MutableStateFlow
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
+import okhttp3.RequestBody
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.PUT
+import retrofit2.http.Part
+import retrofit2.http.Query
 import java.util.concurrent.TimeUnit
 
 @OptIn(ExperimentalSerializationApi::class)
@@ -50,7 +55,9 @@ data class Profile(
     val photoUrl: String? = null,
     val mustChangePassword: Boolean = false,
     val tracking: TrackingConfig = TrackingConfig(),
-    val visitOptions: JsonObject? = null,   // Step 8, used in Step 10
+    val attendance: AttendanceOptions = AttendanceOptions(),
+    val attendanceToday: AttendanceToday = AttendanceToday(),
+    val visitOptions: VisitOptions = VisitOptions(),   // Step 8 config/visits.php; map order = display order
     val minAppVersion: Int = 0,             // forced update (9.15)
     val apkUrl: String? = null,
     val consentVersion: String? = null,     // privacy version this employee agreed to (null = never)
@@ -77,6 +84,102 @@ data class PointDto(
 @Serializable data class LocationBatch(val points: List<PointDto>)
 @Serializable data class BatchResponse(val received: Int, val stored: Int, val serverTime: Long, val tracking: TrackingConfig)
 
+// ── Step 10: catalog + visit (Step 8.4 / 8.5)
+
+@Serializable
+data class VisitOptions(                       // config/visits.php (Step 8.4); map order = display order
+    val outcomes: Map<String, String> = emptyMap(),
+    val notInterestedReasons: Map<String, String> = emptyMap(),
+    val storeTypes: Map<String, String> = emptyMap(),
+    val designations: Map<String, String> = emptyMap(),
+    val paymentModes: Map<String, String> = emptyMap(),
+    val maxPhotos: Int = 10,
+)
+
+@Serializable
+data class ContactDto(val id: Long, val name: String, val phone: String, val email: String? = null, val designation: String? = null)
+
+@Serializable
+data class StoreDto(
+    val id: Long, val name: String, val phone: String,
+    val email: String? = null, val address: String? = null, val city: String? = null,
+    val area: String? = null, val pincode: String? = null, val storeType: String? = null,
+    val lat: Double? = null, val lng: Double? = null,
+    val isActive: Boolean = true,
+    val contacts: List<ContactDto> = emptyList(),
+)
+
+@Serializable data class SyncResponse(val serverTime: Long, val customers: List<StoreDto>)
+
+@Serializable
+data class ProductDto(
+    val id: Long, val name: String,
+    val sku: String? = null, val category: String? = null, val shortDescription: String? = null,
+    val specs: JsonElement? = null,            // {"Weight": "2 kg"}; PHP sends [] when empty
+    val images: List<String> = emptyList(),
+    val brochureUrl: String? = null,
+)
+
+@Serializable data class ProductsResponse(val products: List<ProductDto>)
+@Serializable data class VisitResult(val id: Long)
+
+// ── Step 11: attendance (GPS only — no selfie, 2026-12-23)
+
+@Serializable data class Office(val lat: Double, val lng: Double, val radiusM: Int)
+
+@Serializable
+data class AttendanceOptions(
+    val office: Office? = null,
+    val officeRequired: Boolean = false,
+    val breakTypes: Map<String, String> = mapOf(
+        "lunch" to "Lunch", "tea" to "Tea", "prayer" to "Prayer", "personal" to "Personal", "other" to "Other",
+    ),
+    val breakReminderMin: Int = 30,
+    val checkinReminderMin: Int = 10,
+    val timezone: String = "Asia/Kolkata",   // company time zone: the day ends at 12 midnight here
+)
+
+@Serializable
+data class AttendanceToday(
+    val date: String? = null,            // server's local date, "2026-12-04" (stale if not today)
+    val checkedIn: Boolean = false,
+    val since: Long? = null,
+    val onBreakSince: Long? = null,
+    val breakType: String? = null,
+    val offReason: String? = null,
+)
+
+// Stored as JSON in Room (AttendanceEntity.payloadJson): fields added later get a default (Step 9 stored-JSON rule)
+@Serializable
+data class AttendancePayload(
+    val uuid: String, val type: String, val breakType: String?, val note: String?, val at: Long,
+    val lat: Double, val lng: Double, val accuracy: Float,
+    val isMock: Boolean, val locationAt: Long, val clockSuspect: Boolean,
+)
+
+@Serializable data class IdResponse(val id: Long)
+
+// ── Step 12: heartbeat (phone state for admin alerts)
+
+@Serializable
+data class HeartbeatDto(
+    val at: Long,
+    val gpsOn: Boolean,
+    val permission: String,          // granted | denied (no background-location permission exists in the app)
+    val precise: Boolean,
+    val tracking: Boolean,
+    val checkedIn: Boolean,
+    val onBreak: Boolean,
+    val battery: Int?,
+    val charging: Boolean,
+    val powerSave: Boolean,
+    val batteryOptimized: Boolean,
+    val pendingPoints: Int,
+    val pendingVisits: Int,
+    val notifications: Boolean,      // POST_NOTIFICATIONS (optional, Step 9.14): off → no "Tap to resume" prompts
+    val device: String,              // phone make/model; app version goes in the X-App-Version header (Step 9)
+)
+
 interface Api {
     @POST("login") suspend fun login(@Body body: LoginRequest): Response<LoginResponse>
     @GET("me") suspend fun me(): Response<MeResponse>
@@ -84,6 +187,21 @@ interface Api {
     @PUT("password") suspend fun changePassword(@Body body: ChangePasswordRequest): Response<TokenResponse>
     @POST("consent") suspend fun consent(@Body body: ConsentRequest): Response<Unit>
     @POST("locations/batch") suspend fun uploadLocations(@Body body: LocationBatch): Response<BatchResponse>
+
+    @GET("customers/sync") suspend fun syncStores(@Query("since") since: Long?): Response<SyncResponse>
+    @GET("products") suspend fun products(): Response<ProductsResponse>
+
+    @Multipart @POST("visits")
+    suspend fun submitVisit(
+        @Part("data") data: RequestBody,
+        @Part photos: List<MultipartBody.Part>,
+    ): Response<VisitResult>
+
+    // Attendance is GPS only: just the JSON payload, no selfie part (2026-12-23).
+    @Multipart @POST("attendance")
+    suspend fun submitAttendance(@Part("data") data: RequestBody): Response<IdResponse>
+
+    @POST("heartbeat") suspend fun heartbeat(@Body body: HeartbeatDto): Response<Unit>
 }
 
 /** Auth + app version on every call. Reads server time, 426 (update required) and 403 password_change_required. */
@@ -120,6 +238,7 @@ fun createApi(
         .addInterceptor(apiInterceptor({ session.token }, timeKeeper::onServerTime, updateApkUrl, mustChangePassword))
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
+        .writeTimeout(60, TimeUnit.SECONDS)   // photo uploads on slow networks
         .build()
 
     return Retrofit.Builder()

@@ -4,9 +4,6 @@ import android.content.Context
 import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
 
 /** Last fix shown on Home (epoch ms, metres). */
 data class LastFix(val at: Long, val accuracy: Float, val moving: Boolean)
@@ -45,14 +42,4 @@ class StatusStore(context: Context) {
         _lastSync.value = ms
         prefs.edit { putLong("sync_at", ms) }
     }
-}
-
-/**
- * When tracking stops by itself (pure, unit-tested). Started before duty end → at duty end.
- * Started after it ("Still working? Tap to start duty again", 9.11) → at midnight, so a forgotten
- * duty never runs into the next day.
- */
-fun dutyDeadline(startedAt: LocalDateTime, dutyEnd: LocalTime): LocalDateTime {
-    val today = startedAt.toLocalDate().atTime(dutyEnd)
-    return if (startedAt.isBefore(today)) today else LocalDate.from(startedAt).plusDays(1).atStartOfDay()
 }

@@ -82,13 +82,19 @@ fun ConsentScreen() {
                     withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append("precise location, also while the app is closed or not in use") }
                     append(", ")
                     withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append("only while you are on duty") }
-                    append(" (between Start duty and End duty, or your duty hours $hours). It is used to record your travel " +
+                    append(" (between check-in and check-out, at the latest 12 midnight). It is used to record your travel " +
                         "route, distance, stops and customer visits for your employer, and is shared with your company's managers.")
                 },
                 style = MaterialTheme.typography.bodyLarge,
             )
             Text(
-                "Location is not collected when you are off duty. A notification is shown while tracking is active.",
+                "Location is not collected when you are off duty. A notification is shown while tracking is active. " +
+                    "Location is not collected during breaks, except one point when a break starts and ends.",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                "The app also shares whether location is on, battery level and app status with your employer while you " +
+                    "are on duty, so problems with tracking can be fixed.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(

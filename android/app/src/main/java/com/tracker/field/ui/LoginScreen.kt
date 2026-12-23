@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import com.tracker.field.attendance.restoreCheckInState
 import com.tracker.field.container
 import com.tracker.field.data.LoginRequest
 import kotlinx.coroutines.launch
@@ -47,7 +48,10 @@ fun LoginScreen() {
         error = try {
             val res = c.api.login(LoginRequest(phone.trim(), password, "${Build.MANUFACTURER} ${Build.MODEL}"))
             when {
-                res.isSuccessful -> { res.body()!!.let { c.session.signIn(it.token, it.employee); c.applyProfile(it.employee) }; null }
+                res.isSuccessful -> {
+                    res.body()!!.let { c.session.signIn(it.token, it.employee); c.applyProfile(it.employee); restoreCheckInState(c, it.employee) }
+                    null
+                }
                 res.code() == 429 -> "Too many attempts. Try again in a minute."
                 res.code() == 426 -> null // interceptor shows Update required (9.5)
                 else -> res.validationMessage("phone") ?: "Invalid phone or password."

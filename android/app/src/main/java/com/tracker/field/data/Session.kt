@@ -27,6 +27,11 @@ class Session(private val context: Context) {
         val PRIVACY = stringPreferencesKey("privacy_version")   // current version (from /me)
         val ASKED = stringSetPreferencesKey("asked_permissions") // permissions requested at least once (9.14)
         val ONBOARDED = booleanPreferencesKey("onboarded")       // permissions screen finished once (9.14)
+        val CHECKED_IN_AT = longPreferencesKey("checked_in_at")  // Step 11 attendance
+        val REMIND_AT = longPreferencesKey("remind_at")
+        val TRACK_UNTIL = longPreferencesKey("track_until")
+        val BREAK_SINCE = longPreferencesKey("break_since")
+        val BREAK_TYPE = stringPreferencesKey("break_type")
     }
 
     // Cached for synchronous readers (OkHttp interceptor, receivers, location callback)
@@ -38,6 +43,14 @@ class Session(private val context: Context) {
         private set
     @Volatile var consentOk: Boolean = false
         private set
+    @Volatile var checkedInAt: Long? = null
+        private set
+    @Volatile var remindAt: Long = Long.MAX_VALUE
+        private set
+    @Volatile var trackUntil: Long = Long.MAX_VALUE
+        private set
+    @Volatile var breakSince: Long? = null      // non-null = on break (tracking paused)
+        private set
 
     init {
         // ponytail: one small blocking read at app start; move to async init if startup profiling complains
@@ -45,6 +58,10 @@ class Session(private val context: Context) {
             val p = context.store.data.first()
             token = p[K.TOKEN]; employeeId = p[K.EMPLOYEE]; onDuty = p[K.ON_DUTY] ?: false
             consentOk = hasConsent(p[K.CONSENT], p[K.PRIVACY])
+            checkedInAt = p[K.CHECKED_IN_AT]
+            remindAt = p[K.REMIND_AT] ?: Long.MAX_VALUE
+            trackUntil = p[K.TRACK_UNTIL] ?: Long.MAX_VALUE
+            breakSince = p[K.BREAK_SINCE]
         }
     }
 
@@ -55,6 +72,9 @@ class Session(private val context: Context) {
     val loggedIn: Flow<Boolean> = context.store.data.map { it[K.TOKEN] != null }
     val onDutyFlow: Flow<Boolean> = context.store.data.map { it[K.ON_DUTY] ?: false }
     val consentOkFlow: Flow<Boolean> = context.store.data.map { hasConsent(it[K.CONSENT], it[K.PRIVACY]) }
+
+    val checkedInFlow: Flow<Long?> = context.store.data.map { it[K.CHECKED_IN_AT] }
+    val breakFlow: Flow<Pair<Long, String?>?> = context.store.data.map { p -> p[K.BREAK_SINCE]?.let { it to p[K.BREAK_TYPE] } }
 
     /** Asked once + no rationale → permanently denied → "Open settings" (9.14). */
     val askedPermissions: Flow<Set<String>> = context.store.data.map { it[K.ASKED].orEmpty() }
@@ -99,6 +119,25 @@ class Session(private val context: Context) {
     suspend fun setOnDuty(value: Boolean) {
         onDuty = value
         context.store.edit { it[K.ON_DUTY] = value }
+    }
+
+    /** null = not on break. */
+    suspend fun setBreak(since: Long?, type: String?) {
+        breakSince = since
+        context.store.edit {
+            if (since == null) { it.remove(K.BREAK_SINCE); it.remove(K.BREAK_TYPE) }
+            else { it[K.BREAK_SINCE] = since; type?.let { t -> it[K.BREAK_TYPE] = t } }
+        }
+    }
+
+    /** null = checked out. */
+    suspend fun setCheckedIn(at: Long?, remindAt: Long = Long.MAX_VALUE, trackUntil: Long = Long.MAX_VALUE) {
+        checkedInAt = at; this.remindAt = remindAt; this.trackUntil = trackUntil
+        context.store.edit {
+            if (at == null) it.remove(K.CHECKED_IN_AT) else it[K.CHECKED_IN_AT] = at
+            it[K.REMIND_AT] = remindAt
+            it[K.TRACK_UNTIL] = trackUntil
+        }
     }
 
     /** Token revoked (401) or logout: drop the token, keep employee id + pending data (Step 8.9a #11). */

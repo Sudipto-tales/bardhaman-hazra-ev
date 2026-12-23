@@ -12,8 +12,10 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.tracker.field.AppContainer
+import com.tracker.field.attendance.uploadAttendance
 import com.tracker.field.container
 import com.tracker.field.data.LocationBatch
+import com.tracker.field.visit.uploadVisits
 import kotlinx.coroutines.flow.first
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -28,7 +30,9 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         // Points first (live map). Each upload runs even if an earlier one failed; a 401 clears the token,
         // which skips the rest. Logged out / revoked: data is kept for the same employee.
         if (c.session.token != null) retry = uploadPoints(c, employeeId) || retry
-        // Later steps add their uploads here, each as: if (c.session.token != null) retry = uploadX(...) || retry
+        if (c.session.token != null) retry = uploadAttendance(applicationContext, employeeId) || retry // Step 11
+        if (c.session.token != null) retry = uploadVisits(applicationContext, employeeId) || retry   // Step 10
+        if (c.session.token != null && c.catalog.syncDue()) c.catalog.syncStores()
 
         return if (retry) Result.retry() else Result.success()
     }
