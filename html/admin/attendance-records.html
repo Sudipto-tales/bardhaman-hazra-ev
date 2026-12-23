@@ -27,7 +27,7 @@
   days.forEach((d, di) => DEMO.employees.slice(0, 8).forEach(e => {
     const late = (e.id + di) % 5 === 0, auto = di === 3 && e.id === 5;
     const inT = late ? "09:" + (20 + e.id) : "08:" + (50 + (e.id % 9));
-    rows.push({ d, di, e, type: "Check-in", time: inT, src: "App · selfie", flag: late ? "late" : "" });
+    rows.push({ d, di, e, type: "Check-in", time: inT, src: "App", flag: late ? "late" : "" });
     if (di > 0) rows.push({ d, di, e, type: "Check-out", time: auto ? "23:59" : "18:" + String(5 + e.id * 3).padStart(2, "0"), src: auto ? "System (midnight)" : "App", flag: auto ? "auto" : "" });
   }));
   table($("#tbl"), {

@@ -20,9 +20,7 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\VisitController;
-use App\Models\Attendance;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Storage;
 
 /*
  * Staff admin panel (Step 18), Blade pages copied from html/admin.
@@ -146,20 +144,4 @@ Route::domain(config('app.admin_domain'))->name('admin.')->middleware(['auth:web
             Route::post('products/{product}/duplicate', 'duplicate')->name('products.duplicate');
         });
     });
-});
-
-/*
- * Private attendance selfie (11.8): a face photo on the local disk, served only to a logged-in staff
- * member with the attendance permission. No auth middleware so a guest gets 403 (not a login redirect);
- * the route authorizes itself. Session cookie is on this domain, so auth()->user() is the staff member.
- */
-Route::domain(config('app.admin_domain'))->name('admin.')->group(function () {
-    Route::get('attendance-selfie/{attendance}', function (Attendance $attendance) {
-        abort_unless(auth()->user()?->can('view', $attendance), 403);
-        abort_unless($attendance->selfie_path && Storage::disk('local')->exists($attendance->selfie_path), 404);
-
-        return Storage::disk('local')->response($attendance->selfie_path, null, [
-            'Cache-Control' => 'private, max-age=86400',
-        ]);
-    })->name('attendance.selfie');
 });

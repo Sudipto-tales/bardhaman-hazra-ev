@@ -8,7 +8,7 @@
     $radius = (int) ($officeOld['radius_m'] ?? 200);
     $emailTo = implode(', ', Settings::value('alerts.email_to') ?? []);
     $totalBytes = array_sum($usage);
-    $colors = ['Locations' => 'var(--brand)', 'Selfies' => '#5b4fb0', 'Visit photos' => 'var(--warn)', 'APKs' => 'var(--text-3)'];
+    $colors = ['Locations' => 'var(--brand)', 'Visit photos' => 'var(--warn)', 'APKs' => 'var(--text-3)'];
     $gb = fn (int $b) => $b >= 1073741824 ? number_format($b / 1073741824, 1).' GB' : number_format($b / 1048576, $b >= 10485760 ? 0 : 1).' MB';
     $mailer = config('mail.default');
     // text-like input: name, data-k, data-orig, old() value

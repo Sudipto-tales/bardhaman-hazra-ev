@@ -7,10 +7,6 @@
 <meta name="theme-color" content="#2f7a4d">
 <script>document.documentElement.dataset.theme = localStorage.getItem("tracker-theme") || "light";</script>
 <link rel="stylesheet" href="assets/admin.css">
-<style>
-  .selfie { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; color: #fff; border: 0; }
-  .selfie .ms { font-size: 18px; }
-</style>
 </head>
 <body data-title="Daily attendance" data-crumb="Attendance">
 <main class="content">
@@ -56,21 +52,11 @@
       { label: "Employee", sort: r => r.e.name, render: r => ui.user(r.e, r.e.code) },
       { label: "Mark", sort: r => r.code, render: r => `<div class="row" style="gap:8px"><span class="ac ${r.code}">${r.code}</span><span class="muted">${label[r.code]}</span></div>` },
       { label: "Check-in", sort: r => r.in, render: r => r.in === "—" ? "—" : `<b class="tnum">${r.in}</b>` },
-      { label: "Selfie", render: r => r.in === "—" ? "—" : `<button class="selfie" style="background:${r.e.color}" data-selfie="${r.e.id}" aria-label="View selfie"><span class="ms">face</span></button>` },
       { label: "Check-in place", render: r => r.in === "—" ? "—" : `<span class="faint">${r.e.area} office</span>` },
       { label: "Breaks", key: "breaks" },
       { label: "Check-out", render: r => r.out === "On duty" ? `<span class="badge moving"><span class="ms">work</span>On duty</span>` : r.out },
       { label: "Worked", align: "r", key: "hours" },
     ],
-  });
-  document.addEventListener("click", ev => {
-    const b = ev.target.closest("[data-selfie]"); if (!b) return;
-    const e = emp(+b.dataset.selfie);
-    drawer({
-      title: "Check-in selfie", sub: `${e.name} · ${e.check} · Sat 6 Dec`,
-      body: `<div class="photo" style="aspect-ratio:3/4;background:linear-gradient(160deg,${e.color},#121614)"><span class="ms" style="font-size:80px">face</span><small>Taken in app camera · ${e.check}</small></div>
-        <div class="kv mt-3"><div><span>Location</span><b>${e.area} office · ±12 m</b></div><div><span>Phone time vs server</span><b>+3 s (ok)</b></div><div><span>Mark</span><b>${e.late ? "Late" : "Present"}</b></div></div>`,
-    });
   });
 </script>
 </body>

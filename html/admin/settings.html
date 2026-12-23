@@ -81,8 +81,8 @@
 
       <section class="card" id="retention">
         <div class="sec-title">Data kept</div><div class="sec-sub">Older data is deleted every night by the scheduler. Daily totals and reports stay.</div>
-        <div class="usage mt-3"><i style="width:46%;background:var(--brand)"></i><i style="width:22%;background:#5b4fb0"></i><i style="width:9%;background:var(--warn)"></i><i style="width:5%;background:var(--text-3)"></i></div>
-        <div class="row wrap mt-2" style="gap:14px;font-size:12.5px"><span class="row" style="gap:6px"><i class="legend-dot" style="background:var(--brand)"></i>Locations 1.9 GB</span><span class="row" style="gap:6px"><i class="legend-dot" style="background:#5b4fb0"></i>Selfies 0.9 GB</span><span class="row" style="gap:6px"><i class="legend-dot" style="background:var(--warn)"></i>Visit photos 0.4 GB</span><span class="row" style="gap:6px"><i class="legend-dot" style="background:var(--text-3)"></i>APKs 0.2 GB</span><span class="faint">of ~4 GB used on hosting</span></div>
+        <div class="usage mt-3"><i style="width:46%;background:var(--brand)"></i><i style="width:9%;background:var(--warn)"></i><i style="width:5%;background:var(--text-3)"></i></div>
+        <div class="row wrap mt-2" style="gap:14px;font-size:12.5px"><span class="row" style="gap:6px"><i class="legend-dot" style="background:var(--brand)"></i>Locations 1.9 GB</span><span class="row" style="gap:6px"><i class="legend-dot" style="background:var(--warn)"></i>Visit photos 0.4 GB</span><span class="row" style="gap:6px"><i class="legend-dot" style="background:var(--text-3)"></i>APKs 0.2 GB</span><span class="faint">of ~4 GB used on hosting</span></div>
         <div class="mt-2" data-rows="retention"></div>
       </section>
 
@@ -130,7 +130,6 @@
     ],
     attendance: [
       ["office_required", "Block check-in outside the radius", "Off: check-in allowed anywhere, distance is shown", false, "switch"],
-      ["selfie_on_checkout", "Selfie on check-out", "Decided: check-out with GPS only", false, "lock"],
       ["checkin_reminder_min", "\"Not checked in\" reminder", "Minutes after duty start", 10, "min"],
       ["break_reminder_min", "\"Still on break?\" reminder", "Repeats every N minutes", 30, "min"],
       ["late_grace_min", "Late after", "Minutes after duty start (Daily page)", 15, "min"],
@@ -148,7 +147,6 @@
     ],
     retention: [
       ["retention_days", "Raw GPS points", "Map routes older than this are gone; daily km stays", 90, "days"],
-      ["selfie_retention_days", "Check-in selfies", "", 180, "days"],
       ["alerts_retention_days", "Resolved alerts", "", 180, "days"],
       ["purge_after_months", "Remove deactivated employees' personal data after", "Name and phone are anonymised, totals stay", 12, "months"],
     ],

@@ -226,7 +226,6 @@ Field employees are data principals; the company is the data fiduciary. **Confir
 | Data | Kept | How |
 |---|---|---|
 | Raw `locations` | 90 days | `model:prune`, `tracker.retention_days` |
-| Selfies | Per existing prune (180 days, `attendance.selfie_retention_days`) | Step 11 |
 | Alerts | Per existing prune (180 days, `alerts.retention_days`) | Step 12 |
 | Visit photos | While the visit report exists; purged with the employee | Step 8 |
 | Everything about a deactivated employee | 12 months after deactivation | `tracker:purge-employee` |

@@ -26,7 +26,7 @@ class AttendanceController extends Controller
             return response()->json(['id' => $existing->id]); // retry
         }
 
-        $data = Validator::make($payload + ['selfie' => $request->file('selfie')], [
+        $data = Validator::make($payload, [
             'uuid' => ['required', 'uuid', 'unique:attendances,uuid'],
             'type' => ['required', 'in:in,out,break_start,break_end'],
             'break_type' => ['required_if:type,break_start', 'nullable', Rule::in(array_keys(config('attendance.break_types')))],
@@ -38,11 +38,6 @@ class AttendanceController extends Controller
             'is_mock' => ['nullable', 'boolean'],
             'location_at' => ['nullable', 'integer'],
             'clock_suspect' => ['nullable', 'boolean'],
-            'selfie' => [
-                Rule::requiredIf(($payload['type'] ?? null) === 'in'
-                    || (($payload['type'] ?? null) === 'out' && config('attendance.selfie_on_checkout'))),
-                'nullable', 'image', 'mimes:jpeg,png,webp', 'max:5120',
-            ],
         ])->validate();
 
         $ms = fn (int $v) => Carbon::createFromTimestampMs($v)->utc();
@@ -65,10 +60,6 @@ class AttendanceController extends Controller
                 ['lat' => $office['lat'], 'lng' => $office['lng']],
                 ['lat' => (float) $data['lat'], 'lng' => (float) $data['lng']],
             )) : null,
-            // Private disk: storage/app/private, never web-reachable (11.8 serves it to staff)
-            'selfie_path' => isset($data['selfie'])
-                ? $data['selfie']->store('attendance/'.now()->format('Y/m'), 'local')
-                : null,
         ]);
 
         if ($attendance->is_mock) {

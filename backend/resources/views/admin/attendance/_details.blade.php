@@ -13,12 +13,6 @@
   @endif
   @forelse ($day['records'] as $a)
     <div class="row" style="gap:14px;align-items:flex-start;margin-bottom:14px">
-      @if ($a->selfie_path)
-        <a href="{{ route('admin.attendance.selfie', $a) }}" target="_blank" rel="noopener">
-          <img src="{{ route('admin.attendance.selfie', $a) }}" alt="Selfie at {{ $typeLabels[$a->type] ?? $a->type }}"
-               style="width:80px;height:80px;object-fit:cover;border-radius:12px">
-        </a>
-      @endif
       <div style="font-size:13px">
         <div style="font-weight:600">
           {{ $typeLabels[$a->type] ?? $a->type }}@if ($a->break_type) ({{ $breakTypes[$a->break_type] ?? $a->break_type }})@endif

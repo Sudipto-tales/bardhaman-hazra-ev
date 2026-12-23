@@ -1,10 +1,12 @@
-# Step 11 — Attendance (Selfie Check-in / Check-out)
+# Step 11 — Attendance (Check-in / Check-out)
 
-The employee checks in with a selfie + GPS, which starts tracking; takes breaks that pause tracking; checks out (GPS only, no selfie by default), which stops it. Works offline. Admin sees a daily attendance page: present, late, absent, off day, auto check-out, worked hours, selfies and location, and can add a record by hand.
+The employee checks in with GPS, which starts tracking; takes breaks that pause tracking; checks out (GPS), which stops it. Works offline. Admin sees a daily attendance page: present, late, absent, off day, auto check-out, worked hours and location, and can add a record by hand.
 
 **Prerequisites:** Steps 3–10. The `attendances` table exists (Step 3); this step adds columns.
 
 **Replaces:** the temporary **Start duty / End duty** buttons from Step 9.
+
+> **PLAN CHANGE — 2026-12-23: no selfie at attendance.** Attendance uses **GPS only** at check-in and check-out; the phone never opens the camera and never uploads a selfie. This decision **supersedes every selfie detail still written further down in this doc** — the `selfie_path` column and its migration, the `selfie` multipart part and its validation, `selfie_on_checkout` / `selfie_retention_days` config, the selfie-cleanup scheduled task, the private `attendance.selfie` route, the admin selfie thumbnails/Details photos, the Android `TakeSelfie` / `Photos.save` / selfie launcher code, and every selfie line in the Tests section. Build and reconcile all of that as **GPS only**. (The server + Blade-admin halves were built in 2026-12-22 *with* the selfie; see the Status note in CLAUDE.md for the built code that still needs this applied.)
 
 ---
 
@@ -13,7 +15,6 @@ The employee checks in with a selfie + GPS, which starts tracking; takes breaks 
 ```
 Home: [ Check in ]
   │  GPS fix (≤ 20 s)  ── office required and too far? → "You are 2.1 km from the office" (stop)
-  │  front camera selfie (system camera)
   │  saved on phone (works offline) ──► POST /attendance when online
   └─► tracking starts (TrackingService, Step 9)
 
@@ -23,17 +24,14 @@ Home: [ Check in ]
                     at duty end: notification "Duty time is over — check out"
                     12 midnight IST, still checked in: day ends → automatic check-out, tracking stops
 
-Home: [ Check out ]  GPS (no selfie) ──► tracking stops
+Home: [ Check out ]  GPS ──► tracking stops
 ```
 
 | Decision | Choice | Why |
 |---|---|---|
 | Where can they check in | **Anywhere** by default; distance from the office recorded and shown. `OFFICE_REQUIRED=true` blocks check-in outside the office radius on the phone | Field staff often start from home or the first market. The office rule is a switch, not code |
 | Offices | One office (`.env`) | Single company office today. Branches → add an `offices` table when needed |
-| Selfie | **Check-in:** always. **Check-out:** none (`selfie_on_checkout = false`, decided). Set it to `true` to ask for a selfie when the employee taps **Check out**. Front camera, stamped with name, time + GPS. No check-out → automatic check-out at 12 midnight, no selfie | Proof the employee is the one holding the phone. Admin compares with the profile photo |
-| Face match | **None** (admin looks) | Free stack, no biometric processing. On-device face *presence* check (ML Kit) can be added later |
-| Selfie storage | **Private disk**, shown only to logged-in staff with attendance permission | Face photos are personal data; visit photos stay public (Step 8), selfies don't |
-| Selfie retention | Files deleted after 180 days (record kept) | Privacy (location points: 90 days, Step 5) |
+| Selfie | **None** (dropped 2026-12-23). Check-in and check-out are GPS only; the camera never opens | Attendance proof rests on GPS + the office rule; no face photos to store or protect. A selfie can be reintroduced later if the company asks |
 | Late | Check-in later than `duty_start + 15 min` → "Late 32 min" (counted from `duty_start`). Working days only: never on an off day or leave | Common grace rule |
 | Forgot check-out | Reminder at duty end. At **12 midnight Indian time** the day ends: server writes a check-out at 23:59:59 (`source = auto`), phone stops tracking. Admin sees **Auto check-out**, no worked hours (HR can add the real time) | Day always closes; a late-arriving real check-out (offline phone) still wins over the automatic one |
 | Breaks | Any number, **no time limit**. Type required (Lunch, Tea, Prayer, Personal, Other + note). **Tracking paused** during the break; one GPS point at start and at end. Count + total minutes stored per day | Privacy during personal time; admin still sees where a break started and ended |
@@ -1981,7 +1979,7 @@ Signing out while checked in = automatic check-out at 12 midnight. The confirm d
 
 ### Consent text (Step 9.14)
 
-Change "between Start duty and End duty" to "between check-in and check-out (at the latest 12 midnight)". Add lines: "A selfie is taken at check-in and shared with your employer." · "Location is not collected during breaks, except one point when a break starts and ends." Bump `tracker.privacy_version` (Step 4) so everyone agrees to the new text.
+Change "between Start duty and End duty" to "between check-in and check-out (at the latest 12 midnight)". Add the line: "Location is not collected during breaks, except one point when a break starts and ends." (No selfie line — attendance takes no photo.) Bump `tracker.privacy_version` (Step 4) so everyone agrees to the new text.
 
 ---
 

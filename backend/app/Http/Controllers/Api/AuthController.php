@@ -100,7 +100,7 @@ class AuthController extends Controller
             'must_change_password' => $employee->must_change_password,
             'visit_options' => config('visits'),
             'attendance' => Arr::only(config('attendance'), [
-                'office', 'office_required', 'selfie_on_checkout', 'break_types', 'break_reminder_min', 'checkin_reminder_min',
+                'office', 'office_required', 'break_types', 'break_reminder_min', 'checkin_reminder_min',
             ])
                 + ['timezone' => config('app.display_timezone')],   // the day ends at 12 midnight in this zone
             'attendance_today' => $employee->attendanceToday(),

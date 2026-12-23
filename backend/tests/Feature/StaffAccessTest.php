@@ -105,10 +105,9 @@ class StaffAccessTest extends TestCase
 
         Location::insert(['employee_id' => $e->id, 'lat' => 22.5, 'lng' => 88.3, 'accuracy' => 5,
             'recorded_at' => now(), 'received_at' => now()]);
-        Storage::disk('local')->put('selfies/s.jpg', 'x');
         Storage::disk('public')->put('visits/p.jpg', 'x');
         Attendance::create(['uuid' => (string) Str::uuid(), 'employee_id' => $e->id, 'type' => 'in',
-            'lat' => 22.5, 'lng' => 88.3, 'at' => now()->subYear(), 'selfie_path' => 'selfies/s.jpg']);
+            'lat' => 22.5, 'lng' => 88.3, 'at' => now()->subYear()]);
         $visit = Visit::create(['uuid' => (string) Str::uuid(), 'employee_id' => $e->id,
             'customer_id' => Customer::create(['name' => 'S', 'phone' => '9800000001'])->id, 'outcome' => 'order',
             'started_at' => now()->subYear(), 'submitted_at' => now()->subYear(), 'lat' => 22.5, 'lng' => 88.3,
@@ -122,8 +121,6 @@ class StaffAccessTest extends TestCase
         $this->assertNull($e->email);
         $this->assertSame(0, Location::where('employee_id', $e->id)->count());
         $this->assertSame(0, $visit->photos()->count());
-        $this->assertNull(Attendance::sole()->selfie_path);
-        Storage::disk('local')->assertMissing('selfies/s.jpg');
         Storage::disk('public')->assertMissing('visits/p.jpg');
         $this->assertEquals(5000, (float) $visit->fresh()->total_amount); // sales history kept
         $this->assertSame('Asha', $recent->fresh()->name);                // < 12 months: untouched

@@ -10,8 +10,6 @@ return [
     ] : null,
     'office_required' => (bool) env('OFFICE_REQUIRED', false),   // block check-in outside the radius (phone side)
 
-    'selfie_on_checkout' => false,  // decided: check-out with GPS only
-
     'break_types' => [
         'lunch' => 'Lunch',
         'tea' => 'Tea',
@@ -26,5 +24,4 @@ return [
     'late_grace_min' => 15,
     'early_checkout_grace_min' => 15,
     'half_day_min' => 240,           // worked less than this → Half day
-    'selfie_retention_days' => 180,
 ];

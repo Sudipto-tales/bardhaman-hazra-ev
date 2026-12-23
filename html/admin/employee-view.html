@@ -121,7 +121,7 @@
   charts.line($("#speed"), { labels: sp.map((_, i) => { const m = 9 * 60 + i * 15; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }), values: sp, height: 200, labelEvery: 4, ticks: 3, fmt: v => v + " km/h" });
 
   const T = [
-    ["visit", "how_to_reg", "09:02", "Checked in", "Selfie taken · Kothrud office"],
+    ["visit", "how_to_reg", "09:02", "Checked in", "GPS recorded · Kothrud office"],
     ["moving", "navigation", "09:05 – 09:38", "Moving · 8.2 km", "Avg 21 km/h"],
     ["stopped", "pause_circle", "09:38 – 10:00", "Stopped · 22 min", "Paud Road"],
     ["visit", "storefront", "10:04", "Visit · Shree Ganesh Traders", "Order · ₹43,500 · paid ₹30,000"],

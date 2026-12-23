@@ -43,7 +43,6 @@ class Settings
         'attendance' => [
             'attendance.office' => ['Office', '', 'office', null],
             'attendance.office_required' => ['Block check-in outside the radius', 'Off: check-in allowed anywhere, distance is shown', 'bool', null],
-            'attendance.selfie_on_checkout' => ['Selfie on check-out', 'Decided: check-out with GPS only', 'lock', null],
             'attendance.checkin_reminder_min' => ['"Not checked in" reminder', 'Minutes after duty start', 'int', 'min'],
             'attendance.break_reminder_min' => ['"Still on break?" reminder', 'Repeats every N minutes', 'int', 'min'],
             'attendance.late_grace_min' => ['Late after', 'Minutes after duty start (Daily page)', 'int', 'min'],
@@ -62,7 +61,6 @@ class Settings
         ],
         'retention' => [
             'tracker.retention_days' => ['Raw GPS points', 'Map routes older than this are gone; daily km stays', 'int', 'days'],
-            'attendance.selfie_retention_days' => ['Check-in selfies', '', 'int', 'days'],
             'alerts.retention_days' => ['Resolved alerts', '', 'int', 'days'],
             'tracker.purge_after_months' => ["Remove deactivated employees' personal data after", 'Name and phone are anonymised, totals stay', 'int', 'months'],
         ],
@@ -94,7 +92,7 @@ class Settings
         'alerts.offline_after_min' => [5, 1440], 'alerts.no_location_after_min' => [5, 1440],
         'alerts.long_stop_min' => [10, 1440], 'alerts.long_break_min' => [10, 1440],
         'alerts.not_checked_in_after_min' => [5, 600], 'alerts.low_battery_pct' => [5, 50],
-        'tracker.retention_days' => [30, 730], 'attendance.selfie_retention_days' => [30, 1095],
+        'tracker.retention_days' => [30, 730],
         'alerts.retention_days' => [30, 1095], 'tracker.purge_after_months' => [1, 60],
         'session.lifetime' => [15, 1440], 'admin.login_limit' => [3, 20],
     ];

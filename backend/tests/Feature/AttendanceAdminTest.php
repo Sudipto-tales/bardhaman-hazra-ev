@@ -7,14 +7,12 @@ use App\Models\Employee;
 use App\Models\Holiday;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\Concerns\CreatesStaff;
 use Tests\TestCase;
 
-/** Step 11: holidays & leave CRUD, daily attendance page, add-record, private selfie route (Blade, no Filament). */
+/** Step 11: holidays & leave CRUD, daily attendance page, add-record (Blade, no Filament). */
 class AttendanceAdminTest extends TestCase
 {
     use CreatesStaff, RefreshDatabase;
@@ -23,19 +21,6 @@ class AttendanceAdminTest extends TestCase
     {
         parent::setUp();
         $this->seed(RoleSeeder::class);
-    }
-
-    public function test_selfie_route_needs_attendance_permission(): void
-    {
-        Storage::fake('local');
-        $e = Employee::create(['name' => 'A', 'phone' => '9000000001', 'password' => 'x']);
-        $a = $e->attendances()->create(['uuid' => (string) Str::uuid(), 'type' => 'in', 'at' => now(), 'lat' => 22.57, 'lng' => 88.36,
-            'selfie_path' => UploadedFile::fake()->image('s.jpg')->store('attendance', 'local')]);
-        $url = $this->adminUrl('attendance-selfie/'.$a->id);
-
-        $this->get($url)->assertForbidden();                                              // not logged in
-        $this->actingAs($this->staff('website_editor'))->get($url)->assertForbidden();    // no attendance permission
-        $this->actingAs($this->staff('super_admin'))->get($url)->assertOk();
     }
 
     public function test_hr_can_create_a_holiday(): void

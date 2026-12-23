@@ -19,7 +19,7 @@
         ['name' => 'source', 'label' => 'Source', 'options' => ['app' => 'App', 'admin' => 'Admin', 'auto' => 'Auto']],
         ['name' => 'period', 'label' => 'Date', 'options' => VisitController::PERIODS],
     ]"
-    :columns="[['label' => 'When', 'sort' => 'when'], ['label' => 'Employee'], ['label' => 'Event'], ['label' => 'Source'], ['label' => 'Selfie'], ['label' => 'From office', 'align' => 'r'], ['label' => 'Flags']]"
+    :columns="[['label' => 'When', 'sort' => 'when'], ['label' => 'Employee'], ['label' => 'Event'], ['label' => 'Source'], ['label' => 'From office', 'align' => 'r'], ['label' => 'Flags']]"
     empty="No attendance records match these filters.">
     @foreach ($records as $a)
       <tr>
@@ -31,7 +31,6 @@
           @else<span class="badge info"><span class="ms">{{ $a->type === 'break_start' ? 'pause' : 'play_arrow' }}</span>{{ $typeLabels[$a->type] }}@if ($a->break_type) · {{ $breakTypes[$a->break_type] ?? $a->break_type }}@endif</span>@endif
         </td>
         <td><span class="badge {{ $a->source === 'auto' ? 'warn' : ($a->source === 'admin' ? 'info' : 'neutral') }}">{{ ucfirst($a->source) }}</span></td>
-        <td>@if ($a->selfie_path)<a href="{{ route('admin.attendance.selfie', $a) }}" target="_blank" rel="noopener"><img src="{{ route('admin.attendance.selfie', $a) }}" alt="Selfie" style="width:36px;height:36px;border-radius:10px;object-fit:cover"></a>@else —@endif</td>
         <td class="r">{{ $a->distance_from_office_m !== null ? number_format($a->distance_from_office_m).' m' : '—' }}</td>
         <td>
           @if ($a->is_mock)<span class="ac A" title="Fake GPS">A</span>@endif

@@ -6,7 +6,6 @@ use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 Artisan::command('inspire', function () {
@@ -46,18 +45,6 @@ Artisan::command('attendance:auto-checkout', function () {
 })->purpose('Close attendance days still open after 12 midnight');
 
 Schedule::command('attendance:auto-checkout')->everyFifteenMinutes()->withoutOverlapping(10);
-
-// Delete selfie files after the retention window; the attendance record stays.
-Schedule::call(function () {
-    Attendance::whereNotNull('selfie_path')
-        ->where('at', '<', now()->subDays(config('attendance.selfie_retention_days')))
-        ->chunkById(200, function ($rows) {
-            foreach ($rows as $a) {
-                Storage::disk('local')->delete($a->selfie_path);
-                $a->update(['selfie_path' => null]);
-            }
-        });
-})->daily()->name('attendance:prune-selfies');
 
 Schedule::command('model:prune')->daily()->withoutOverlapping(10);
 

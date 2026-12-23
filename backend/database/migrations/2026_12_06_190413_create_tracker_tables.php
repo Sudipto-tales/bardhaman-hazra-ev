@@ -155,7 +155,6 @@ return new class extends Migration
             $t->decimal('lat', 10, 7);
             $t->decimal('lng', 10, 7);
             $t->float('accuracy')->nullable();
-            $t->string('selfie_path')->nullable();
             $t->dateTime('at');
             $t->timestamps();
             $t->index(['employee_id', 'at']);

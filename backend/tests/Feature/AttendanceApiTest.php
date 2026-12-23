@@ -6,7 +6,6 @@ use App\Models\Alert;
 use App\Models\Attendance;
 use App\Models\Employee;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -28,7 +27,7 @@ class AttendanceApiTest extends TestCase
         Sanctum::actingAs($this->employee);
     }
 
-    private function send(array $override = [], bool $selfie = true)
+    private function send(array $override = [])
     {
         $data = array_merge([
             'uuid' => (string) Str::uuid(), 'type' => 'in', 'at' => now()->getTimestampMs(),
@@ -36,19 +35,16 @@ class AttendanceApiTest extends TestCase
             'location_at' => now()->getTimestampMs(), 'clock_suspect' => false,
         ], $override);
 
-        return $this->post('http://'.config('app.api_domain').'/attendance', array_filter([
+        return $this->post('http://'.config('app.api_domain').'/attendance', [
             'data' => json_encode($data),
-            'selfie' => $selfie ? UploadedFile::fake()->image('s.jpg') : null,
-        ]), ['Accept' => 'application/json', 'X-App-Version' => '12']);   // ≥ tracker.min_app_version (Step 4)
+        ], ['Accept' => 'application/json', 'X-App-Version' => '12']);   // ≥ tracker.min_app_version (Step 4)
     }
 
-    public function test_check_in_stores_private_selfie_and_distance(): void
+    public function test_check_in_records_distance(): void
     {
         $this->send(['lat' => 22.5826])->assertCreated();   // ~1.1 km north
 
-        $a = Attendance::sole();
-        Storage::disk('local')->assertExists($a->selfie_path);
-        $this->assertEqualsWithDelta(1112, $a->distance_from_office_m, 5);
+        $this->assertEqualsWithDelta(1112, Attendance::sole()->distance_from_office_m, 5);
     }
 
     public function test_retry_is_idempotent(): void
@@ -59,12 +55,10 @@ class AttendanceApiTest extends TestCase
         $this->assertSame(1, Attendance::count());
     }
 
-    public function test_selfie_required_for_check_in_optional_for_check_out_when_configured(): void
+    public function test_check_in_and_check_out_need_no_photo(): void
     {
-        $this->send([], selfie: false)->assertUnprocessable()->assertJsonValidationErrors('selfie');
-
-        // default: selfie_on_checkout = false
-        $this->send(['type' => 'out'], selfie: false)->assertCreated();
+        $this->send()->assertCreated();                   // check-in, GPS only
+        $this->send(['type' => 'out'])->assertCreated();  // check-out, GPS only
     }
 
     public function test_mock_location_raises_alert(): void
@@ -93,9 +87,9 @@ class AttendanceApiTest extends TestCase
     {
         $this->travelTo(Carbon::parse('2026-12-04 10:00', 'Asia/Kolkata'));
         $this->send()->assertCreated();
-        $this->send(['type' => 'break_start'], selfie: false)
+        $this->send(['type' => 'break_start'])
             ->assertUnprocessable()->assertJsonValidationErrors('break_type');
-        $this->send(['type' => 'break_start', 'break_type' => 'lunch'], selfie: false)->assertCreated();
+        $this->send(['type' => 'break_start', 'break_type' => 'lunch'])->assertCreated();
 
         $this->getJson('http://'.config('app.api_domain').'/me')
             ->assertJsonPath('employee.attendance_today.break_type', 'lunch');

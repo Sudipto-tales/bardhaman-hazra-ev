@@ -7,9 +7,7 @@ use App\Models\Employee;
 use App\Models\Holiday;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Spatie\Permission\Models\Role;
@@ -202,12 +200,10 @@ class AlertTest extends TestCase
     public function test_no_late_alert_on_an_off_day(): void
     {
         $this->travelTo(Carbon::parse('2026-12-06 11:00', 'Asia/Kolkata'));  // Sunday
-        Storage::fake('local');
         Sanctum::actingAs($this->employee);
         $this->post('http://'.config('app.api_domain').'/attendance', [
             'data' => json_encode(['uuid' => (string) Str::uuid(), 'type' => 'in', 'at' => now()->getTimestampMs(),
                 'lat' => 22.57, 'lng' => 88.36]),
-            'selfie' => UploadedFile::fake()->image('s.jpg'),
         ], ['Accept' => 'application/json', 'X-App-Version' => '12'])->assertCreated();
 
         $this->assertFalse(Alert::where('type', 'late_check_in')->exists());

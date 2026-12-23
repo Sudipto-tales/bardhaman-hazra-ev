@@ -119,7 +119,7 @@
   const releases = [
     { code: 43, name: "1.4.3", status: "draft",     source: "github", by: "GitHub Actions", at: "Today, 09:41", size: "18.6 MB", sha: "a3:9f:5c:…:e1:07", sigOk: true, run: "#214", tag: "android-v1.4.3", notes: "Faster visit photo upload. Fix: break timer after phone restart." },
     { code: 42, name: "1.4.2", status: "live",      source: "github", by: "Arjun Mehra",    at: "28 Nov 2026, 18:05", size: "18.4 MB", sha: "a3:9f:5c:…:e1:07", sigOk: true, run: "#201", tag: "android-v1.4.2", notes: "Offline store list. Shows 'Update required' screen.", installs: 10 },
-    { code: 41, name: "1.4.1", status: "archived",  source: "manual", by: "Arjun Mehra",    at: "12 Nov 2026, 11:20", size: "18.1 MB", sha: "a3:9f:5c:…:e1:07", sigOk: true, notes: "Selfie check-in.", installs: 1 },
+    { code: 41, name: "1.4.1", status: "archived",  source: "manual", by: "Arjun Mehra",    at: "12 Nov 2026, 11:20", size: "18.1 MB", sha: "a3:9f:5c:…:e1:07", sigOk: true, notes: "Attendance check-in.", installs: 1 },
     { code: 39, name: "1.3.9", status: "archived",  source: "manual", by: "Arjun Mehra",    at: "30 Oct 2026, 16:02", size: "17.9 MB", sha: "a3:9f:5c:…:e1:07", sigOk: true, notes: "Battery saver fixes.", installs: 1 },
   ];
 

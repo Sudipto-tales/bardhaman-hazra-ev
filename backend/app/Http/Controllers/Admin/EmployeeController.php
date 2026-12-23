@@ -73,7 +73,7 @@ class EmployeeController extends Controller
         $timeline = collect()
             ->concat($employee->attendances()->whereBetween('at', $range)->get()->map(fn ($a) => [
                 'at' => $a->at, 'class' => 'visit', 'icon' => $a->type === 'in' ? 'how_to_reg' : 'logout',
-                'time' => DisplayTime::format($a->at, 'H:i'), 'title' => $a->type === 'in' ? 'Checked in' : 'Checked out', 'sub' => 'Selfie taken',
+                'time' => DisplayTime::format($a->at, 'H:i'), 'title' => $a->type === 'in' ? 'Checked in' : 'Checked out', 'sub' => 'GPS recorded',
             ]))
             ->concat($employee->stops()->whereBetween('start_at', $range)->get()->map(fn ($s) => [
                 'at' => $s->start_at, 'class' => 'stopped', 'icon' => 'pause_circle',

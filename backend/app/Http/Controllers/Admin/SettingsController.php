@@ -99,7 +99,6 @@ class SettingsController extends Controller
 
             return [
                 'Locations' => $locations,
-                'Selfies' => $dir('local', 'attendance'),
                 'Visit photos' => $dir('public', 'visits'),
                 'APKs' => $dir('public', 'app') + $dir('local', 'releases'),
             ];

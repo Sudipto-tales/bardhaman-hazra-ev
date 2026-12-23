@@ -2,7 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Attendance;
 use App\Models\Customer;
 use App\Models\Employee;
 use App\Models\Location;
@@ -27,14 +26,12 @@ class PurgeEmployee extends Command
 
         foreach ($due as $e) {
             $photos = VisitPhoto::whereIn('visit_id', $e->visits()->select('id'))->pluck('path');
-            $selfies = $e->attendances()->whereNotNull('selfie_path')->pluck('selfie_path');
             $avatar = $e->photo_path;
 
             DB::transaction(function () use ($e) {
                 Location::where('employee_id', $e->id)->delete();
                 Stop::where('employee_id', $e->id)->delete();
                 VisitPhoto::whereIn('visit_id', $e->visits()->select('id'))->delete();
-                Attendance::where('employee_id', $e->id)->update(['selfie_path' => null]);
                 $e->tokens()->delete();
                 $e->forceFill([
                     'name' => "Former employee #{$e->id}",
@@ -49,7 +46,6 @@ class PurgeEmployee extends Command
 
             // Files after commit (a failed transaction keeps them). Storefront copies on customers stay.
             Storage::disk('public')->delete($photos->diff(Customer::pluck('photo_path'))->all());
-            Storage::disk('local')->delete($selfies->all());
             $avatar && Storage::disk('public')->delete($avatar);
         }
 

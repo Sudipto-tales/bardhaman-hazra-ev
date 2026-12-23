@@ -318,18 +318,6 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .opt.on { background: var(--orange-soft); box-shadow: inset 0 0 0 2px var(--orange); }
 .opt.on .ms { color: var(--orange-ink); }
 
-/* camera + selfie */
-.cam { flex: 1; position: relative; background: radial-gradient(110% 80% at 50% 35%, #3b2e57 0%, #0d0916 70%); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 30px; }
-.cam .oval { position: absolute; top: 120px; left: 50%; width: 224px; height: 296px; margin-left: -112px; border-radius: 50%; border: 3px solid var(--orange); box-shadow: 0 0 0 999px rgba(0,0,0,.4); }
-.cam .face { position: absolute; top: 178px; left: 50%; width: 124px; height: 124px; margin-left: -62px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #c9a389 0, #8f6b55 60%, transparent 61%); opacity: .6; }
-.cam .hud { position: absolute; top: 46px; left: 16px; right: 16px; display: flex; gap: 8px; align-items: center; z-index: 2; }
-.cam .chip { background: rgba(0,0,0,.5); border-radius: var(--pill); padding: 8px 12px; font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
-.cam .chip .ms { font-size: 16px; }
-.shutter { width: 78px; height: 78px; border-radius: 50%; border: 5px solid #fff; background: var(--orange); position: relative; }
-.selfie { aspect-ratio: 3/4; border-radius: var(--r-xl); position: relative; overflow: hidden; background: radial-gradient(60% 46% at 50% 42%, #c9a389 0, #8f6b55 40%, #3b2e57 41%, #0d0916 100%); }
-.selfie .stamp { position: absolute; left: 12px; right: 12px; bottom: 12px; background: rgba(13,9,22,.72); color: #fff; border-radius: var(--r-md); padding: 10px 14px; font-size: 12.5px; }
-.selfie .stamp b { display: block; font-size: 15px; font-family: var(--font-head); }
-
 /* calendar */
 .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; font-size: 12.5px; font-weight: 600; }
 .cal span { height: 36px; display: grid; place-items: center; border-radius: 12px; }

@@ -17,7 +17,6 @@
     <h2>What we collect</h2>
     <ul>
         <li>Your GPS location and phone battery level, <strong>only during duty hours</strong> while you are checked in.</li>
-        <li>A selfie photo when you check in and check out.</li>
         <li>Photos and details you add to visit reports.</li>
         <li>Your name, phone number and the device you log in from.</li>
     </ul>
