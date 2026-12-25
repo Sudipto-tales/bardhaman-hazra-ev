@@ -209,3 +209,11 @@
 @media (prefers-reduced-motion:reduce){
   .pd-col__img,.pd-care__track,.pd-gauge__fg,.pd-spec__a,.pd-spec dl>div,.pd-modes__tabs::before,.pd-prog{transition:none!important}
 }
+
+/* live catalogue (scripts/pages/ev-details.js): product photos are shown whole, never cropped */
+.pd-fit{object-fit:contain!important;object-position:50% 50%!important;padding:6%}
+.pd-hero--fit .shero__media{background:radial-gradient(70% 80% at 70% 45%,color-mix(in srgb,var(--tint,#f0532b) 38%,#1c1814),#0d0b09)}
+.pd-hero--fit .shero__media img{object-fit:contain;object-position:72% 42%;padding:12vh 5vw 26vh}
+@media (max-width:800px){.pd-hero--fit .shero__media img{object-position:50% 30%;padding:14vh 4vw 40vh}}
+.pd-col__chips{display:flex;flex-wrap:wrap;gap:8px}
+.pd-col__chips span{padding:6px 12px;border-radius:999px;border:1.5px solid var(--rule);font-size:var(--fs-body-s)}

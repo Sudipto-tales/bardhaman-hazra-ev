@@ -2,9 +2,13 @@
 (() => {
 const { $, $$, clamp, reduce } = Site;
 const hero = $('#shero'), fin = $('#final'), its = $$('.chap__it'), imgs = $$('.chap__media img');
-const ms = HZ.MODELS, speeds = ms.map(m => m.top);
-$('#kpis').innerHTML = [[ms.length, 'Models in the line-up'], [`${Math.min(...speeds)}–${Math.max(...speeds)}`, 'Top speeds, km/h'], [Math.max(...ms.map(m => m.range)), 'Best claimed range, km'], ['3 YRS', 'Lithium battery warranty']]
-  .map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
+const ms = HZ.MODELS, nums = k => ms.map(m => m[k]).filter(v => v != null);
+const speeds = nums('top'), loads = ms.map(m => parseInt(m.load, 10)).filter(v => v > 0), warr = nums('warr');
+$('#kpis').innerHTML = [[ms.length, 'Models in the line-up'],
+  speeds.length ? [`${Math.min(...speeds)}–${Math.max(...speeds)}`, 'Top speeds, km/h'] : loads.length && [Math.max(...loads), 'Max load, kg'],
+  nums('range').length && [Math.max(...nums('range')), 'Best claimed range, km'],
+  warr.length ? [`${Math.max(...warr)} YRS`, 'Vehicle warranty, up to'] : ['3 YRS', 'Lithium battery warranty']]
+  .filter(Boolean).map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
 const chIO = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const i = its.indexOf(e.target);
   its.forEach((x, k) => x.classList.toggle('on', k === i)); imgs.forEach((x, k) => x.classList.toggle('on', k === i)); }), { rootMargin: '-45% 0px -45% 0px' });
 its.forEach(x => chIO.observe(x));

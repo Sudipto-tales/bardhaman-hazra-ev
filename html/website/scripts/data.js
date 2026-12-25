@@ -17,6 +17,12 @@ HZ.MODELS = [{"id":"matic-s1","name":"Matic S1","tag":"Bestseller","top":55,"img
  {"id":"matic-lite","name":"Matic Lite","tag":"No licence","top":25,"img":"assets/scutie_light.webp","pos":"45% 80%","color":"#f7941d","from":42400,"range":85,"packs":["Graphene","Lithium-ion"]},
  {"id":"matic-cargo","name":"Matic Cargo","tag":"Workhorse","top":50,"img":"assets/dark_scutie.webp","pos":"50% 60%","color":"#15110e","from":84500,"range":130,"packs":["Lithium-ion"]},
  {"id":"matic-x","name":"Matic X","tag":"Flagship","top":70,"img":"assets/storm.webp","pos":"50% 50%","color":"#12a5e0","from":104900,"range":180,"packs":["Lithium-ion"]}];
+/* Live catalogue: the server renders #catalog-data (partials/api, AppServiceProvider::mapToCatalog) on every page
+   that loads this file, and it replaces the prototype list above. Shape: {id, name, tag, cat, desc, img, imgs, pos, color,
+   range, chg, warr, load, volt, packs:['li','gr'], sw:[[hex,name,img]], specs:{label:value}} — no prices/top speed.
+   HZ.LIVE = true when it did. Without it (html/website standalone) the prototype list stays. */
+(() => { try { const c = JSON.parse(document.getElementById('catalog-data')?.textContent || 'null');
+  if (Array.isArray(c) && c.length) { HZ.MODELS = c; HZ.LIVE = true; } } catch (e) {} })();
 HZ.SHOWROOMS = [{"id":"ghz","name":"Hazra Flagship Showroom, Ghaziabad","type":"showroom","city":"Ghaziabad","state":"Uttar Pradesh","address":"Sahibabad Industrial Area, Ghaziabad, Uttar Pradesh 201010","pin":"201010","phone":"+91 98290 16542","lat":28.6731,"lng":77.3533,"hours":"Mon–Sat 10:00–20:00 · Sun 11:00–18:00","schedule":{"0":["11:00","18:00"],"1":["10:00","20:00"],"2":["10:00","20:00"],"3":["10:00","20:00"],"4":["10:00","20:00"],"5":["10:00","20:00"],"6":["10:00","20:00"]}},
  {"id":"hq","name":"Hazra Head Office & Showroom","type":"showroom","city":"Bardhaman","state":"West Bengal","address":"Ghordourchati More, Below LIC Division Office, Bardhaman, West Bengal 713103","pin":"713103","phone":"+91 98290 16542","lat":23.2324,"lng":87.8615,"hours":null,"maps":"https://maps.app.goo.gl/c5sXVm5k3UXsruF26"},
  {"id":"d1","name":"Hazra Delhi NCR","type":"showroom","city":"New Delhi","state":"Delhi","address":"Connaught Place, New Delhi 110001","pin":"110001","phone":"+91 98290 16542","lat":28.6315,"lng":77.2167,"hours":null},

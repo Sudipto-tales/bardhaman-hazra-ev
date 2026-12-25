@@ -677,6 +677,8 @@ a.card:hover,.card--hov:hover{transform:translateY(-6px);border-color:var(--ink)
 .tr__sum .dl dd.empty{color:var(--ink-2);font-weight:500}
 .mcard .ocard__img{aspect-ratio:4/3}
 .mcard .ocard__img img{object-position:var(--pos,50% 50%)}
+/* live catalogue photos: never crop a product shot (no-crop rule) */
+.ocard__img--fit img{object-fit:contain;padding:6%}
 .mspec{display:flex;gap:14px;font:600 var(--fs-label) var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
 .mspec b{display:block;font:400 22px/1 var(--display);color:var(--ink);letter-spacing:0}
 @media (max-width:1000px){.tr{grid-template-columns:1fr}.tr__sum{position:static;order:-1}.tr__sum .dl{display:none}.tr__sum.open .dl{display:grid}}

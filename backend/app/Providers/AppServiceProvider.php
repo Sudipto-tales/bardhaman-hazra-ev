@@ -106,6 +106,18 @@ class AppServiceProvider extends ServiceProvider
             ]);
         });
 
+        // Every other page: the live catalogue as #catalog-data (rendered by partials/api). public/scripts/data.js
+        // swaps its prototype HZ.MODELS for it, so model pickers, the scooter detail page (ev-details.js), the
+        // dealer count and the story facts all use the real products. Home + Scooters inject their own data.
+        View::composer('site.partials.api', function ($view) {
+            if (in_array($view->getData()['page'] ?? null, ['index', 'models'], true)) {
+                return;
+            }
+            $view->with('catalog', Product::where('is_active', true)->with('category:id,name')
+                ->orderBy('sort_order')->orderBy('name')->get()
+                ->map(fn (Product $p) => $this->mapToCatalog($p))->values());
+        });
+
         // Blog pages: live posts/categories/authors from the DB (public/scripts/pages/{listing,article}.js
         // read #listing-data), replacing the hardcoded window.HZ.POSTS/POST_CATS/AUTHORS in data.js.
         View::composer(['site.blog', 'site.blog-single'], function ($view) {
@@ -273,6 +285,52 @@ class AppServiceProvider extends ServiceProvider
             'pos' => '50% 50%',
             'sw' => $sw ?: null,                           // null → script shows no swatches
             'v' => $v,
+        ], fn ($x) => $x !== null);
+    }
+
+    /**
+     * Shape a product for HZ.MODELS (data.js) on the pages that read it: pickers use id/name, the detail
+     * page (ev-details.js) uses the rest. Only catalogue facts — no price/top speed/rating (none exist).
+     * packs: battery options parsed from specs['Battery'] (gr = lead-graphene, li = lithium-ion).
+     * sw: [hex, name, image] for colours that have their own photo (Storm today); other models list their
+     * colours only as text in specs['Available colours'].
+     */
+    private function mapToCatalog(Product $p): array
+    {
+        $url = fn (?string $path) => $path ? Storage::disk('public')->url($path) : null;
+        $specs = array_filter((array) $p->specs, fn ($v) => filled($v));
+        $batt = strtolower((string) ($specs['Battery'] ?? ''));
+
+        preg_match('/(\d{2,3})\s*km/i', (string) ($specs['Range'] ?? ''), $km);
+        preg_match('/(\d+)\s*year/i', (string) ($specs['Vehicle Warranty'] ?? ''), $wy);
+        preg_match('/\(([^)]*\d+V[^)]*)\)/', (string) ($specs['Battery'] ?? ''), $volt);
+
+        $sw = collect($p->colors ?? [])
+            ->filter(fn ($c) => ! empty($c['hex']) && ! empty($c['image']))
+            ->map(fn ($c) => [$c['hex'], $c['name'] ?? '', $url($c['image'])])
+            ->values()->all();
+
+        return array_filter([
+            'id' => $p->slug,
+            'name' => $p->name,
+            'tag' => $p->is_featured ? 'Featured' : $p->category?->name,
+            'cat' => $p->category?->name,
+            'desc' => $p->description,
+            'img' => $url(collect($p->images)->first()),
+            'imgs' => collect($p->images)->map($url)->filter()->values()->all(),
+            'pos' => '50% 50%',
+            'color' => $sw[0][0] ?? '#f0532b',
+            'range' => isset($km[1]) ? (int) $km[1] : null,
+            'chg' => $specs['Charging'] ?? null,
+            'warr' => isset($wy[1]) ? (int) $wy[1] : null,          // vehicle warranty, years
+            'load' => $specs['Max Load'] ?? null,
+            'volt' => isset($volt[1]) ? trim($volt[1]) : null,
+            'packs' => array_values(array_filter([
+                str_contains($batt, 'lith') ? 'li' : null,
+                str_contains($batt, 'graphene') ? 'gr' : null,
+            ])),
+            'sw' => $sw ?: null,
+            'specs' => $specs,
         ], fn ($x) => $x !== null);
     }
 

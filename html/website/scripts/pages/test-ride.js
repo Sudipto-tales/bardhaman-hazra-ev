@@ -64,12 +64,16 @@ function renderShowrooms(opts) {
 }
 $('#showroomOpts').addEventListener('change', () => { $('#slots').innerHTML = ''; summary(); save(); });
 
-/* ── step 3: models (only models in data.js) ── */
+/* ── step 3: models (HZ.MODELS: the live catalogue, or the prototype list in html/website) ──
+   Facts a model lacks (the catalogue has no price or top speed) are left out of its card. */
+const mspec = m => [m.range != null && `<span><b>${m.range}</b>km range*</span>`, m.top != null && `<span><b>${m.top}</b>km/h top</span>`,
+  m.chg && `<span><b>${esc(m.chg.replace(/\s*hrs?$/i, ' h'))}</b>charge</span>`, m.warr != null && `<span><b>${m.warr} yr</b>warranty</span>`,
+  m.from != null && `<span><b>${inr(m.from)}</b>from</span>`].filter(Boolean).slice(0, 3).join('');
 $('#modelOpts').innerHTML = HZ.MODELS.map(m => `<label class="ocard mcard"><input type="radio" name="model" value="${m.id}" required data-msg="Please choose a scooter.">
-  <span class="ocard__b"><span class="ocard__img" style="--pos:${m.pos}"><img src="${m.img}" alt="${esc(m.name)}" loading="lazy"></span>
-  <h4>${esc(m.name)}</h4><span class="mono" style="color:var(--flame)">${esc(m.tag)}</span>
-  <span class="mspec"><span><b>${m.range}</b>km range*</span><span><b>${m.top}</b>km/h top</span><span><b>${inr(m.from)}</b>from</span></span></span></label>`).join('')
-  + '<p class="muted" style="grid-column:1/-1;font-size:var(--fs-meta)">*Best claimed range of the longest-range battery option. Prices are ex-showroom starting prices; confirm at the showroom.</p>';
+  <span class="ocard__b"><span class="ocard__img${HZ.LIVE ? ' ocard__img--fit' : ''}" style="--pos:${m.pos}">${m.img ? `<img src="${m.img}" alt="${esc(m.name)}" loading="lazy">` : ''}</span>
+  <h4>${esc(m.name)}</h4><span class="mono" style="color:var(--flame)">${esc(m.tag || '')}</span>
+  <span class="mspec">${mspec(m)}</span></span></label>`).join('')
+  + `<p class="muted" style="grid-column:1/-1;font-size:var(--fs-meta)">*Claimed range of the longest-range battery option. ${HZ.LIVE ? 'Ask the showroom for the on-road price.' : 'Prices are ex-showroom starting prices; confirm at the showroom.'}</p>`;
 $('#modelOpts').addEventListener('change', () => { summary(); save(); });
 
 /* ── step 4: date + slots ── */

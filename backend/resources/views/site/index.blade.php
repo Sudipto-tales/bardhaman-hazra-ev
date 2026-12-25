@@ -308,6 +308,12 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
 .odo__col{display:inline-flex;flex-direction:column;transition:transform 2s var(--ease);transition-delay:var(--d,0s)}
 .odo__col span{height:1em;line-height:1}
 .odo sub{font:600 var(--fs-body-s) var(--mono);margin-left:8px;color:var(--flame)}
+.odo--txt{font:400 clamp(22px,1rem + 1vw,34px)/1.05 var(--display);flex-direction:column;align-items:flex-start;height:auto;overflow:visible;letter-spacing:.01em}
+.odo--txt .odo__txt{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.odo--txt sub{margin-left:0;margin-top:8px}
+.odo--txt .odo__txt,.odo--txt sub{opacity:0;transform:translateY(12px);transition:opacity .6s var(--ease),transform .7s var(--ease)}
+.odo--txt sub{transition-delay:.08s}
+.stat.in .odo--txt .odo__txt,.stat.in .odo--txt sub{opacity:1;transform:none}
 .stat h3{font:600 var(--fs-title)/1.3 var(--sans);margin-top:14px}
 .stat p{font-size:var(--fs-body-s);color:var(--ink-2);margin-top:4px}
 @media (max-width:800px){.stats__grid{grid-template-columns:1fr 1fr}.stat:nth-child(2){border-right:0}.stat:nth-child(3){padding-left:0}.stat:nth-child(n+3){border-top:1px solid var(--rule)}}
@@ -416,10 +422,13 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
 .scard__big{font:400 var(--fs-n-xl)/.8 var(--display)}
 .scard__big small{font:600 var(--fs-body-s) var(--mono);margin-left:8px}
 .scard__img{position:relative;overflow:hidden;margin:14px 14px 14px 0;border-radius:26px}
-.scard__img img{width:100%;height:100%;object-fit:cover;transform:scale(1.15);transition:transform 1.4s var(--ease)}
+.scard__img img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 1.4s var(--ease)}
 .scard.in .scard__img img{transform:scale(1)}
+/* cards 3–4: whole photo, never cropped — blurred copy fills the spare space */
+.scard__img--fit::before{content:"";position:absolute;inset:-20px;background:var(--src) center/cover;filter:blur(22px) saturate(1.1);opacity:.55}
+.scard__img--fit img,.scard.in .scard__img--fit img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%!important;transform:none}
 .scard__no{font:400 var(--fs-d-xs)/1 var(--display);padding:8px 14px 4px 8px}
-@media (max-width:800px){.scard{grid-template-columns:1fr;height:auto;min-height:70svh}.scard__img{height:220px;order:-1;margin:12px 12px 0}}
+@media (max-width:800px){.scard{grid-template-columns:1fr;height:auto;min-height:70svh}.scard__img{height:220px;order:-1;margin:12px 12px 0}.scard__img--fit{height:auto;aspect-ratio:var(--ar);max-height:70svh}}
 
 /* ══════════ FINDER QUIZ ══════════ */
 .find{padding:var(--sec-l) 0}
@@ -1017,8 +1026,8 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
 <section class="hero">
   <div class="hero__stage">
     <div class="hero__img" id="heroImg">
-      <img class="light" src="{{ asset('assets/hero-trio.webp') }}" alt="Storm, Lima and Neon electric scooters" style="object-position:50% 48%">
-      <img class="dark" src="{{ asset('assets/hero-trio.webp') }}" alt="" aria-hidden="true" style="object-position:50% 48%">
+      <img class="light" src="{{ asset('assets/dynamo-hero.webp') }}" alt="Storm, Lima and Neon electric scooters" style="object-position:50% 48%">
+      <img class="dark" src="{{ asset('assets/dynamo-hero-night.webp') }}" alt="" aria-hidden="true" style="object-position:50% 48%">
       <div class="cut cut--tl"><a class="tag tag--flame" href="{{ route('site.models') }}"><i data-lucide="sparkles"></i>Just launched · NJA ~ 7</a></div>
 
       <div class="hero__ov">
@@ -1030,7 +1039,7 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
           </h1>
         </div>
         <div class="hero__side glass">
-          <p>Up to 200&nbsp;km per charge, 4–5 hour wall-socket charging and 400+ dealers across India. Built a few hundred at a time, serviced by the people who sold it to you.</p>
+          <p>Up to 180&nbsp;km per charge, 4–5 hour wall-socket charging and 400+ dealers across India. Built a few hundred at a time, serviced by the people who sold it to you.</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;--d:1s">
             <a class="btn btn--flame mag" href="#ride">Book a test ride <i data-lucide="arrow-right"></i></a>
             <a class="btn btn--line mag" href="#collection">See models</a>
@@ -1040,9 +1049,9 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
           <b>4.8</b><span class="stars">★★★★★</span><span>1,284 Google reviews</span>
         </a>
           <div class="hero__facts" style="--d:1.25s">
-            <div><b>200 KM</b><small>Range / charge</small></div>
+            <div><b>180 KM</b><small>Range / charge</small></div>
             <div><b>4–5 H</b><small>Wall-socket charge</small></div>
-            <div><b>400+</b><small>Dealers in India</small></div>
+            <div><b>Dynamo</b><small>Westbengal Dealer</small></div>
           </div>
         </div>
       </div>
@@ -1067,10 +1076,51 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
 <section class="stats">
   <div class="wrap">
     <div class="stats__grid">
-      <div class="stat" style="--c:var(--flame)"><span class="stat__ic" aria-hidden="true"><i data-lucide="route"></i></span><div class="odo" data-odo="200"><sub>KM</sub></div><h3>Top range</h3><p>On a single charge, measured on real city roads.</p></div>
-      <div class="stat" style="--c:var(--violet)"><span class="stat__ic" aria-hidden="true"><i data-lucide="store"></i></span><div class="odo" data-odo="400"><sub>+</sub></div><h3>Dealers pan India</h3><p>Test rides and service close to home.</p></div>
-      <div class="stat" style="--c:var(--blue)"><span class="stat__ic" aria-hidden="true"><i data-lucide="users"></i></span><div class="odo" data-odo="26"><sub>K+</sub></div><h3>Riders delivered</h3><p>And counting, across 18 states.</p></div>
-      <div class="stat" style="--c:var(--magenta)"><span class="stat__ic" aria-hidden="true"><i data-lucide="shield-check"></i></span><div class="odo" data-odo="5"><sub>YRS</sub></div><h3>Warranty</h3><p>Up to five years of after-sales cover.</p></div>
+
+      <div class="stat" style="--c:var(--flame)">
+        <span class="stat__ic" aria-hidden="true">
+          <i data-lucide="map-pin"></i>
+        </span>
+        <div class="odo" data-odo="Bardhaman">
+          <sub>WEST BENGAL</sub>
+        </div>
+        <h3>Our Home Ground</h3>
+        <p>Driving the electric mobility revolution from Bardhaman.</p>
+      </div>
+
+      <div class="stat" style="--c:var(--violet)">
+        <span class="stat__ic" aria-hidden="true">
+          <i data-lucide="award"></i>
+        </span>
+        <div class="odo" data-odo="Dynamo">
+          <sub>MAIN DEALER HUB</sub>
+        </div>
+        <h3>Hazra Electric Bike</h3>
+        <p>Official West Bengal main dealer hub for Dynamo electric scooters.</p>
+      </div>
+
+      <div class="stat" style="--c:var(--blue)">
+        <span class="stat__ic" aria-hidden="true">
+          <i data-lucide="bike"></i>
+        </span>
+        <div class="odo" data-odo="Multiple">
+          <sub>EV MODELS</sub>
+        </div>
+        <h3>Electric Mobility</h3>
+        <p>Explore Dynamo electric scooters designed for everyday journeys.</p>
+      </div>
+
+      <div class="stat" style="--c:var(--magenta)">
+        <span class="stat__ic" aria-hidden="true">
+          <i data-lucide="wrench"></i>
+        </span>
+        <div class="odo" data-odo="360°">
+          <sub>SUPPORT</sub>
+        </div>
+        <h3>Sales & After-Sales Care</h3>
+        <p>Test rides, expert assistance and dependable service support.</p>
+      </div>
+
     </div>
   </div>
 </section>
@@ -1195,9 +1245,9 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
     <div class="roads__grid">
       <div class="roads__sticky">
         <div class="roads__frame" id="roadsFrame">
-          <img src="{{ asset('assets/scutie_light.webp') }}" alt="Hazra scooter body and frame" style="object-position:60% 70%">
-          <img src="{{ asset('assets/dark_scutie.webp') }}" alt="Hazra scooter suspension" style="object-position:30% 70%" loading="lazy">
-          <img src="{{ asset('assets/storm.webp') }}" alt="Hazra scooter in wet weather" style="object-position:50% 50%" loading="lazy">
+          <img src="{{ asset('assets/dynamo-storm.webp') }}" alt="Hazra scooter body and frame" style="object-position:60% 70%">
+          <img src="{{ asset('assets/dynamo-lima-mint.webp') }}" alt="Hazra scooter suspension" style="object-position:30% 70%" loading="lazy">
+          <img src="{{ asset('assets/dynamo-hero.webp') }}" alt="Hazra scooter in wet weather" style="object-position:50% 50%" loading="lazy">
           <div class="cut cut--tl"><span class="tag" id="roadsTag">01 / 03</span></div>
           <div class="roads__read" id="roadsRead"></div>
         </div>
@@ -1217,7 +1267,7 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
     </div>
     <div class="close__grid">
       <div class="close__img" id="cimg" data-anim="iris" data-cursor="Tap">
-        <img src="{{ asset('assets/scutie_light.webp') }}" alt="Hazra scooter detail view">
+        <img src="{{ asset('assets/dynamo-hero.webp') }}" alt="Hazra scooter detail view">
       </div>
       <div class="close__panel" data-anim="right">
         <div class="close__body" id="cbody"></div>
@@ -1614,11 +1664,11 @@ const seals=[
  {c:'26K+',s:'riders',ring:'Eighteen states · and counting · ',h:'Riders, not renders',p:'Twenty-six thousand scooters delivered, and still on the road.',r:7}];
 
 const highlights=[
- {t:'100% electric',d:'No petrol, no oil changes, no exhaust. Just a motor that is silent at the lights and strong off them.',big:'0',u:'LITRES / YR',bg:'#15110e',fg:'#f3efe7',img:'dark_scutie',pos:'60% 60%'},
- {t:'Long range',d:'Up to 200 km on Matic Pro — measured on real city roads, with the headlamp on and a pillion aboard.',big:'200',u:'KM',bg:'#f0532b',fg:'#fff',img:'scutie_light',pos:'70% 70%'},
- {t:'Low running cost',d:'About 24 paise a kilometre on a home tariff. Your monthly fuel bill turns into a rounding error.',big:'₹0.24',u:'/ KM',bg:'#7b2ff7',fg:'#fff',img:'scutie_light',pos:'35% 70%'},
- {t:'Fast charging',d:'Li‑ion packs fill in 4–5 hours from an ordinary wall socket. Plug in at dinner, ride at breakfast.',big:'4–5',u:'HOURS',bg:'#e9e3d7',fg:'#15110e',img:'dark_scutie',pos:'85% 70%'},
- {t:'Dealer support',d:'400+ dealers with trained technicians, diagnostics and genuine parts on the shelf.',big:'400+',u:'DEALERS',bg:'#12a5e0',fg:'#fff',img:'storm',pos:'50% 50%'}];
+ {t:'100% electric',d:'No petrol, no oil changes, no exhaust. Just a Dynamo motor that is silent at the lights and strong off them.',big:'0',u:'LITRES / YR',bg:'#15110e',fg:'#f3efe7',img:'dynamo-storm',pos:'50% 55%'},
+ {t:'Real‑world range',d:'Up to 180 km on a single charge — measured on real roads, with the headlamp on and a pillion aboard.',big:'180',u:'KM',bg:'#f0532b',fg:'#fff',img:'dynamo-lima-cream',pos:'32% 62%'},
+ {t:'Low running cost',d:'Charge at home and a kilometre costs paise, not rupees. Your monthly fuel bill turns into a rounding error.',big:'₹0.24',u:'/ KM',bg:'#2f5a4e',fg:'#fff',img:'dynamo-lima-mint',pos:'50% 55%',ar:'1000/1245'},
+ {t:'Fast charging',d:'Li‑ion packs fill in 4–5 hours from an ordinary wall socket. Plug in at dinner, ride by breakfast.',big:'4–5',u:'HOURS',bg:'#e9e3d7',fg:'#15110e',img:'batt-li',pos:'50% 50%',ar:'434/440'},
+ {t:'Service you can reach',d:'Dynamo\'s West Bengal main dealer hub in Bardhaman — sales, test rides, service and genuine parts, all in‑house.',big:'360°',u:'IN‑HOUSE',bg:'#12a5e0',fg:'#fff',img:'dynamo-hero',pos:'50% 48%'}];
 
 const reviews=[
  ['Rohit S.','Ghaziabad','Matic Pro',5,'Three months, 3,800 km. Office and back on one charge with range to spare. Service at the dealer was quick too.','2 weeks ago'],
@@ -1693,8 +1743,10 @@ function ready(){root.classList.remove('intro-on');root.classList.add('ready');i
 /* ───────── text splitting ───────── */
 let ci=0;$$('[data-split]').forEach(el=>{el.innerHTML=[...el.textContent].map(c=>`<span class="ch" style="--i:${ci++}">${c===' '?'&nbsp;':c}</span>`).join('')});
 $('#mark').innerHTML=[...$('#mark').textContent].map(c=>`<span>${c}</span>`).join('');
-$$('[data-odo]').forEach(el=>{const sub=el.querySelector('sub');
-  el.innerHTML=el.dataset.odo.split('').map((d,i)=>`<span class="odo__col" data-v="${d}" style="--d:${i*.12}s">${Array.from({length:10},(_,n)=>`<span>${n}</span>`).join('')}</span>`).join('');el.appendChild(sub)});
+$$('[data-odo]').forEach(el=>{const sub=el.querySelector('sub');const val=el.dataset.odo;
+  if(/^\d+$/.test(val)){el.innerHTML=val.split('').map((d,i)=>`<span class="odo__col" data-v="${d}" style="--d:${i*.12}s">${Array.from({length:10},(_,n)=>`<span>${n}</span>`).join('')}</span>`).join('');}
+  else{el.classList.add('odo--txt');el.innerHTML=`<span class="odo__txt">${val}</span>`;}
+  el.appendChild(sub)});
 const mani=$('#mani');
 mani.innerHTML=mani.textContent.split(/\s+/).map(w=>{const em=w.startsWith('*');return `<span class="w${em?' em':''}">${w.replace(/\*/g,'')}</span>`}).join(' ');
 const words=$$('#mani .w');
@@ -1730,7 +1782,7 @@ $('#stack').innerHTML=highlights.map((h,i)=>`
  <article class="scard" style="--i:${i};--sbg:${h.bg};--sfg:${h.fg}">
   <div class="scard__txt"><div><h3>${h.t}</h3><p style="margin-top:16px">${h.d}</p></div>
    <div class="scard__big">${h.big}<small>${h.u}</small></div></div>
-  <div class="scard__img"><img src="{{ asset('assets/${h.img}.webp') }}" alt="" loading="lazy" style="object-position:${h.pos}">
+  <div class="scard__img${h.ar?' scard__img--fit':''}" style="${h.ar?`--ar:${h.ar};--src:url({{ asset('assets/${h.img}.webp') }})`:''}"><img src="{{ asset('assets/${h.img}.webp') }}" alt="" loading="lazy" style="object-position:${h.pos}">
    <div class="cut cut--tl"><span class="scard__no">0${i+1}</span></div></div>
  </article>`).join('');
 const scards=$$('.scard');
@@ -1743,12 +1795,27 @@ const quiz=[
 let ans=[],qi=0;
 function pick(){const [km,who,pri]=ans;
   if(who===2)return 4; if(km===2||pri===1)return 1; if(pri===2)return 5; if(pri===0)return km===0?3:2; return 0}
+/* live catalogue (#home-data): no prices or top speeds, so the match is picked by use, range and tier */
+function pickLive(){const [km,who,pri]=ans,L=homeData.models||[],F=homeData.family||L,cat=c=>L.find(m=>m.cat===c);
+  if(who===2)return cat('Entry Level')||cat('12″ Entry')||L[L.length-1];
+  if(km===2||pri===1)return [...F].sort((a,b)=>(b.km||0)-(a.km||0))[0];
+  if(pri===2)return who===0?(F[1]||F[0]):F[0];
+  if(pri===0)return cat('Premium Entry')||cat('12″ Entry')||F[F.length-1];
+  return F[2]||F[0]}
+if(homeData&&homeData.models&&homeData.models.length)$('#rideModel').innerHTML='<option value="">Model you\'d like to try</option>'+homeData.models.map(m=>`<option>${m.n}</option>`).join('');
 function renderQuiz(){
   $$('#fsteps i').forEach((s,i)=>s.classList.toggle('on',i<=qi));
   let html=quiz.map((q,i)=>`<div class="q ${i<qi?'past':i>qi?'next':''}"><h3>${q.q}</h3>
     ${q.o.map((o,k)=>`<button class="opt" data-q="${i}" data-k="${k}"><span><i data-lucide="${o[0]}"></i></span><div>${o[1]}<small>${o[2]}</small></div></button>`).join('')}
     ${i?'<button class="back" data-back><i data-lucide="arrow-left"></i>Back</button>':''}</div>`).join('');
-  if(qi===3){const m=models[pick()],v=m.v.li;html+=`<div class="q"><div class="res">
+  if(qi===3&&homeData&&homeData.models&&homeData.models.length){const m=pickLive();html+=`<div class="q"><div class="res">
+     ${m.img?`<img src="${m.img}" alt="${m.n}" style="object-fit:contain;padding:6%;background:var(--paper-2)">`:''}
+     <div><div class="kicker"><b>●</b> Your match</div><h4 style="margin:12px 0">${m.n}</h4>
+     <p style="color:var(--ink-2)">${[m.km&&`Up to ${m.km} km range`,m.chg&&`${m.chg} charge`,m.warr&&`${m.warr} warranty`].filter(Boolean).join(' · ')} · Price on request</p>
+     <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:18px"><a class="btn btn--flame" href="#ride" data-model="${m.n}">Test ride it <i data-lucide="arrow-right"></i></a>
+     <a class="back" style="margin:0" href="ev-details.html?model=${m.id}">Full specs</a>
+     <button class="back" style="margin:0" data-restart><i data-lucide="rotate-ccw"></i>Start over</button></div></div></div></div>`}
+  else if(qi===3){const m=models[pick()],v=m.v.li;html+=`<div class="q"><div class="res">
      <img src="{{ asset('assets/${m.img}.webp') }}" alt="${m.n}" style="object-position:${m.pos}">
      <div><div class="kicker"><b>●</b> Your match</div><h4 style="margin:12px 0">${m.n}</h4>
      <p style="color:var(--ink-2)">${v[1]} km range · ${m.spd} km/h · from ${(m.v.gr||v)[0]}</p>

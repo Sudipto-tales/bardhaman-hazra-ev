@@ -2,3 +2,7 @@
 @unless (in_array($page, config('site.prototype'), true))
 <script>window.HAZRA_API_BASE = {{ Js::from(rtrim(url('/'), '/')) }};</script>
 @endunless
+@isset($catalog)
+{{-- live catalogue for public/scripts/data.js (HZ.MODELS); AppServiceProvider::mapToCatalog() --}}
+<script id="catalog-data" type="application/json">@json($catalog, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)</script>
+@endisset
