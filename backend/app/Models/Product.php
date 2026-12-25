@@ -43,4 +43,7 @@ class Product extends Model
     public function category() { return $this->belongsTo(ProductCategory::class, 'product_category_id'); }
 
     public function visitItems() { return $this->hasMany(VisitItem::class); }
+
+    /** PDFs for this scooter (18h); the app shares the first published one. */
+    public function brochures() { return $this->hasMany(Brochure::class)->orderBy('sort_order')->orderBy('id'); }
 }

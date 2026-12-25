@@ -102,7 +102,6 @@ class ProductSeeder extends Seeder
                     'images' => $images,
                     'cutout' => $cutout,
                     'colors' => $colors,
-                    'brochure_path' => null,
                     'price' => null,
                     'show_price' => false,
                     'is_featured' => $p['featured'] ?? false,

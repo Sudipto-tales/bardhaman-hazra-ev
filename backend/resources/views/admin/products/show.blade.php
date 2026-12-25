@@ -89,7 +89,7 @@
       <div class="card">
         <div class="tabs">
           <button class="tab on" data-tab="specs">Specs</button>
-          <button class="tab" data-tab="media">Photos &amp; brochure</button>
+          <button class="tab" data-tab="media">Photos &amp; brochures</button>
           <button class="tab" data-tab="visits">Visits</button>
         </div>
 
@@ -108,11 +108,11 @@
             <div class="empty"><span class="ms">photo_library</span>No photos yet.</div>
           @endif
           <div class="file-row mt-3">
-            @if ($product->brochure_path)
-              <a class="btn btn-ghost btn-sm" href="{{ Storage::disk('public')->url($product->brochure_path) }}" target="_blank"><span class="ms">picture_as_pdf</span>Brochure PDF</a>
-            @else
-              <span class="faint">No brochure.</span>
-            @endif
+            @forelse ($product->brochures as $b)
+              <a class="btn btn-ghost btn-sm" href="{{ $b->fileUrl() }}" target="_blank" rel="noopener"><span class="ms">picture_as_pdf</span>{{ $b->title }}@unless ($b->is_published) <span class="faint">(hidden)</span>@endunless</a>
+            @empty
+              <span class="faint">No brochures.</span>
+            @endforelse
           </div>
         </div>
 

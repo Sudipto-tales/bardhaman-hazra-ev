@@ -183,7 +183,7 @@ class ProductController extends Controller
             : __(':n deleted', ['n' => $deletable->count()]);
     }
 
-    /** Validate + persist a product, including image/brochure uploads and the specs repeater. */
+    /** Validate + persist a product, including image uploads and the specs repeater (brochures: BrochureController, 18h). */
     private function save(Product $product, Request $request): void
     {
         $data = $request->validate([
@@ -199,8 +199,6 @@ class ProductController extends Controller
             'images.*' => ['image', 'max:5120'],
             'remove_images' => ['nullable', 'array'],
             'remove_images.*' => ['string'],
-            'brochure' => ['nullable', 'file', 'mimes:pdf', 'max:10240'],
-            'remove_brochure' => ['nullable', 'boolean'],
             'colors' => ['nullable', 'array'],
             'colors.*.name' => ['nullable', 'string', 'max:60'],
             'colors.*.hex' => ['nullable', 'string', 'max:7'],
@@ -260,18 +258,6 @@ class ProductController extends Controller
         if ($request->hasFile('cutout')) {
             $old = $product->cutout;
             $product->cutout = $request->file('cutout')->store('products/cutouts', 'public');
-            if ($old) {
-                Storage::disk('public')->delete($old);
-            }
-        }
-
-        if ($request->boolean('remove_brochure') && $product->brochure_path) {
-            Storage::disk('public')->delete($product->brochure_path);
-            $product->brochure_path = null;
-        }
-        if ($request->hasFile('brochure')) {
-            $old = $product->brochure_path;
-            $product->brochure_path = $request->file('brochure')->store('products/brochures', 'public');
             if ($old) {
                 Storage::disk('public')->delete($old);
             }
@@ -350,12 +336,14 @@ class ProductController extends Controller
         return $out;
     }
 
-    /** Delete every stored file of a product: gallery, cut-out, colour photos/cut-outs, brochure. */
+    /** Delete every stored file of a product: gallery, cut-out, colour photos/cut-outs, its brochures (18h). */
     private function deleteFiles(Product $product): void
     {
         $colors = collect($product->colors ?? []);
+        $brochures = $product->brochures()->get();
+        $brochures->each->delete();
         collect((array) $product->images)
-            ->merge([$product->cutout, $product->brochure_path])
+            ->merge([$product->cutout])->merge($brochures->pluck('path'))
             ->merge($colors->pluck('image'))->merge($colors->pluck('cut'))
             ->filter()->unique()
             ->each(fn ($path) => Storage::disk('public')->delete($path));

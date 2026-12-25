@@ -36,7 +36,7 @@
         <div><h4>The role</h4><p>${esc(j.sum)}</p><a class="btn btn--flame" href="#apply" data-apply="${j.id}">Apply for this role <i data-lucide="arrow-right"></i></a></div>
         <div><h4>You will</h4><ul class="ticks">${j.do.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
         <div><h4>You have</h4><ul class="ticks">${j.need.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-      </div></div></div></article>`).join('') : '<p class="cr-none">No roles match — try another team, or send a general application below.</p>';
+      </div>${j.html ? `<div class="prose cr-job__more">${j.html}</div>` : ''}</div></div></article>`).join('') : '<p class="cr-none">No roles match — try another team, or send a general application below.</p>';
     Site.icons();
   };
   chips.addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; dept = b.dataset.d;

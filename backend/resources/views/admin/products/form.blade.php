@@ -108,12 +108,20 @@
       </section>
 
       <section class="card" id="brochure">
-        <div class="sec-title">Brochure</div><div class="sec-sub">Optional PDF up to 10 MB. Staff can share it from the app.</div>
-        @if ($product->brochure_path)
-        <div class="row mt-3" style="gap:10px"><a class="btn btn-ghost btn-sm" href="{{ Storage::disk('public')->url($product->brochure_path) }}" target="_blank"><span class="ms">picture_as_pdf</span>Current brochure</a><label class="row" style="gap:6px;font-size:13px"><input type="checkbox" class="check" name="remove_brochure" value="1">Remove</label></div>
+        <div class="row"><div><div class="sec-title">Brochures</div><div class="sec-sub">PDFs for this scooter. Published ones show on its website page; the app shares the first one.</div></div><span class="spacer"></span>
+          @if ($product->exists)@can('viewAny', App\Models\Brochure::class)<a class="btn btn-ghost btn-sm" href="{{ route('admin.brochures.index', ['product' => $product->id, 'new' => 1]) }}"><span class="ms">add</span>Add / manage</a>@endcan @endif
+        </div>
+        @if ($product->exists)
+          <div class="stack mt-3" style="gap:8px">
+            @forelse ($product->brochures as $b)
+              <a class="up-chip" href="{{ $b->fileUrl() }}" target="_blank" rel="noopener"><span class="ms">picture_as_pdf</span><span class="n">{{ $b->title }}</span><small>{{ $b->sizeLabel() }} · {{ $b->is_published ? 'Published' : 'Hidden' }}</small></a>
+            @empty
+              <div class="faint" style="font-size:13px">No brochures yet.</div>
+            @endforelse
+          </div>
+        @else
+          <div class="faint mt-3" style="font-size:13px">Save the product first, then add brochures under Resources › Brochures.</div>
         @endif
-        <label class="dropzone mt-3"><input type="file" accept="application/pdf" name="brochure"><span class="ms">upload_file</span><b>Upload brochure PDF</b><span>Replaces the current one</span></label>
-        @error('brochure')<span class="err-msg">{{ $message }}</span>@enderror
       </section>
 
       <details class="card web-card" id="web">

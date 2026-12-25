@@ -42,7 +42,7 @@
       </div>
     </div>
     <div class="phero__plate" data-anim="rise">
-      <img src="{{ asset('assets/showroom/area-03.webp') }}" alt="Hazra showroom service area" data-par="6">
+      <img src="{{ site_image('showroom/area-03.webp') }}" alt="Hazra showroom service area" data-par="6">
       <div class="cut cut--tl"><span class="tag tag--ink"><i data-lucide="wrench"></i>Authorised service</span></div>
       <div class="phero__stats"><div><b>1 YR</b><span>Standard cover</span></div><div><b>3 YRS</b><span>Lithium battery</span></div><div><b>+1 YR</b><span>Free extended*</span></div></div>
       <div class="cut cut--br"><a class="rbtn" href="#warranty" aria-label="See warranty cover"><i data-lucide="arrow-down"></i></a></div>

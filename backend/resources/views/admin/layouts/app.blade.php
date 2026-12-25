@@ -25,6 +25,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token() }}">
+@can('viewAny', App\Models\Media::class)<meta name="media-picker" content="{{ route('admin.media.picker') }}" @can('create', App\Models\Media::class) data-upload="{{ route('admin.media.store') }}" @endcan>@endcan
 <title>{{ $title }} · Tracker Admin</title>
 <meta name="theme-color" content="#2f7a4d">
 <script>document.documentElement.dataset.theme = localStorage.getItem("tracker-theme") || "light";</script>
@@ -92,6 +93,8 @@
 </div>
 <script src="{{ asset('admin-assets/admin.js') }}"></script>
 <script src="{{ asset('admin-assets/uploads.js') }}" defer></script>
+<script src="{{ asset('admin-assets/media-picker.js') }}" defer></script>
+<script src="{{ asset('admin-assets/editor.js') }}" defer></script>
 <script>
   // theme icon (admin.js sets it when it builds the shell itself)
   if (document.documentElement.dataset.theme === "dark") document.querySelector("#themeBtn .ms").textContent = "light_mode";

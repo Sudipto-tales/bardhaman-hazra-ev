@@ -1026,8 +1026,8 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
 <section class="hero">
   <div class="hero__stage">
     <div class="hero__img" id="heroImg">
-      <img class="light" src="{{ asset('assets/dynamo-hero.webp') }}" alt="Storm, Lima and Neon electric scooters" style="object-position:50% 48%">
-      <img class="dark" src="{{ asset('assets/dynamo-hero-night.webp') }}" alt="" aria-hidden="true" style="object-position:50% 48%">
+      <img class="light" src="{{ site_image('dynamo-hero.webp') }}" alt="Storm, Lima and Neon electric scooters" style="object-position:50% 48%">
+      <img class="dark" src="{{ site_image('dynamo-hero-night.webp') }}" alt="" aria-hidden="true" style="object-position:50% 48%">
       <div class="cut cut--tl"><a class="tag tag--flame" href="{{ route('site.models') }}"><i data-lucide="sparkles"></i>Just launched · NJA ~ 7</a></div>
 
       <div class="hero__ov">
@@ -1129,7 +1129,7 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
 <section class="mani" id="about">
   <div class="wrap mani__grid">
     <figure class="mani__media" data-anim="iris">
-      <img src="{{ asset('assets/about.png') }}" alt="Hazra electric scooter" loading="lazy">
+      <img src="{{ site_image('about.png') }}" alt="Hazra electric scooter" loading="lazy">
       <div class="cut cut--bl"><a class="tag" href="#reel">▶ Scroll the reel</a></div>
     </figure>
     <div class="mani__body">
@@ -1245,9 +1245,9 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
     <div class="roads__grid">
       <div class="roads__sticky">
         <div class="roads__frame" id="roadsFrame">
-          <img src="{{ asset('assets/dynamo-storm.webp') }}" alt="Hazra scooter body and frame" style="object-position:60% 70%">
-          <img src="{{ asset('assets/dynamo-lima-mint.webp') }}" alt="Hazra scooter suspension" style="object-position:30% 70%" loading="lazy">
-          <img src="{{ asset('assets/dynamo-hero.webp') }}" alt="Hazra scooter in wet weather" style="object-position:50% 50%" loading="lazy">
+          <img src="{{ site_image('dynamo-storm.webp') }}" alt="Hazra scooter body and frame" style="object-position:60% 70%">
+          <img src="{{ site_image('dynamo-lima-mint.webp') }}" alt="Hazra scooter suspension" style="object-position:30% 70%" loading="lazy">
+          <img src="{{ site_image('dynamo-hero.webp') }}" alt="Hazra scooter in wet weather" style="object-position:50% 50%" loading="lazy">
           <div class="cut cut--tl"><span class="tag" id="roadsTag">01 / 03</span></div>
           <div class="roads__read" id="roadsRead"></div>
         </div>
@@ -1267,7 +1267,7 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
     </div>
     <div class="close__grid">
       <div class="close__img" id="cimg" data-anim="iris" data-cursor="Tap">
-        <img src="{{ asset('assets/dynamo-hero.webp') }}" alt="Hazra scooter detail view">
+        <img src="{{ site_image('dynamo-hero.webp') }}" alt="Hazra scooter detail view">
       </div>
       <div class="close__panel" data-anim="right">
         <div class="close__body" id="cbody"></div>
@@ -1317,7 +1317,7 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
     <div class="batt__grid">
       <div class="flip" tabindex="0" role="button" aria-label="Lead-graphene details" data-anim="left" data-cursor="Flip">
         <div class="flip__f">
-          <img class="batt-photo" src="{{ asset('assets/batt-lead.webp') }}" alt="Lead-graphene battery pack" loading="lazy">
+          <img class="batt-photo" src="{{ site_image('batt-lead.webp') }}" alt="Lead-graphene battery pack" loading="lazy">
           <div><h3>Lead<br>Graphene</h3><p style="opacity:.7;margin:10px 0 18px">The value pick. Lower upfront price, tough in heat, easy to replace.</p><span class="flip__cta"><i data-lucide="rotate-3d"></i> Tap to compare</span></div>
         </div>
         <div class="flip__b">
@@ -1328,7 +1328,7 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
       </div>
       <div class="flip" tabindex="0" role="button" aria-label="Lithium-ion details" data-anim="right" data-cursor="Flip">
         <div class="flip__f">
-          <img class="batt-photo" src="{{ asset('assets/batt-li.webp') }}" alt="Lithium-ion battery pack" loading="lazy">
+          <img class="batt-photo" src="{{ site_image('batt-li.webp') }}" alt="Lithium-ion battery pack" loading="lazy">
           <div><h3>Lithium<br>Ion</h3><p style="opacity:.7;margin:10px 0 18px">The range pick. Lighter, faster to charge, lasts years longer.</p><span class="flip__cta"><i data-lucide="rotate-3d"></i> Tap to compare</span></div>
         </div>
         <div class="flip__b">
@@ -1579,7 +1579,7 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
 <!-- ══════════ FINAL CTA — scroll-scrubbed zoom ══════════ -->
 <section class="fin" id="final">
   <div class="fin__pin">
-    <div class="fin__img"><img src="{{ asset('assets/feature-scooters-rider.webp') }}" alt="" loading="lazy"></div>
+    <div class="fin__img"><img src="{{ site_image('feature-scooters-rider.webp') }}" alt="" loading="lazy"></div>
     <div class="fin__txt wrap">
       <div class="kicker"><b>●</b> Free · 20 minutes · no obligation</div>
       <h2 class="fin__h"><span class="ln"><span>Try one</span></span><span class="ln"><span><span class="it">out</span> today.</span></span></h2>

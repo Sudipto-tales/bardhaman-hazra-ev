@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\NewsArticle;
+use App\Models\Media;
 use App\Support\ListQuery;
+use App\Support\RichText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -80,7 +82,7 @@ class NewsController extends Controller
     {
         $this->authorize('delete', $news);
 
-        if ($news->image && ! str_starts_with($news->image, 'assets/')) {
+        if ($news->image && ! str_starts_with($news->image, 'assets/') && ! str_starts_with($news->image, 'media/')) {
             Storage::disk('public')->delete($news->image);
         }
         $news->delete();
@@ -109,6 +111,7 @@ class NewsController extends Controller
             'pending' => ['nullable', 'string', 'max:255'],
             'image' => ['nullable', 'image', 'max:5120'],
             'remove_image' => ['nullable', 'boolean'],
+            'image_media_id' => ['nullable', 'integer', 'exists:media,id'],      // picked from Resources › Media (18h)
             'image_pos' => ['nullable', 'string', 'max:20'],
             'is_featured' => ['nullable', 'boolean'],
             'status' => ['required', Rule::in(['draft', 'published'])],
@@ -120,7 +123,7 @@ class NewsController extends Controller
             'category' => $data['category'],
             'author' => $data['author'],
             'excerpt' => $data['excerpt'] ?? null,
-            'body' => $data['body'] ?? null,
+            'body' => RichText::clean($data['body'] ?? null),      // editor output, allow-listed (18h)
             'link' => $data['link'] ?? null,
             'pending' => $data['pending'] ?? null,
             'image_pos' => $data['image_pos'] ?: '50% 50%',
@@ -132,14 +135,21 @@ class NewsController extends Controller
 
         $article->slug = $this->uniqueSlug(($data['slug'] ?? '') ?: $data['title'], $article);
 
-        if ($request->boolean('remove_image') && $article->image && ! str_starts_with($article->image, 'assets/')) {
+        if ($request->boolean('remove_image') && $article->image && ! str_starts_with($article->image, 'assets/') && ! str_starts_with($article->image, 'media/')) {
             Storage::disk('public')->delete($article->image);
             $article->image = null;
+        }
+        if (! $request->hasFile('image') && ! empty($data['image_media_id'])) {
+            $old = $article->image;
+            $article->image = Media::find($data['image_media_id'])->path;
+            if ($old && $old !== $article->image && ! str_starts_with($old, 'assets/') && ! str_starts_with($old, 'media/')) {
+                Storage::disk('public')->delete($old);
+            }
         }
         if ($request->hasFile('image')) {
             $old = $article->image;
             $article->image = $request->file('image')->store('news', 'public');
-            if ($old && ! str_starts_with($old, 'assets/')) {
+            if ($old && ! str_starts_with($old, 'assets/') && ! str_starts_with($old, 'media/')) {
                 Storage::disk('public')->delete($old);
             }
         }

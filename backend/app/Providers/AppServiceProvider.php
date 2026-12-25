@@ -114,7 +114,8 @@ class AppServiceProvider extends ServiceProvider
             if (in_array($view->getData()['page'] ?? null, ['index', 'models'], true)) {
                 return;
             }
-            $view->with('catalog', Product::where('is_active', true)->with('category:id,name')
+            $view->with('catalog', Product::where('is_active', true)
+                ->with(['category:id,name', 'brochures' => fn ($q) => $q->published()])
                 ->orderBy('sort_order')->orderBy('name')->get()
                 ->map(fn (Product $p) => $this->mapToCatalog($p))->values());
         });
@@ -238,6 +239,7 @@ class AppServiceProvider extends ServiceProvider
                     'sum' => $o->summary ?? '',
                     'do' => array_values($o->responsibilities ?? []),
                     'need' => array_values($o->requirements ?? []),
+                    'html' => $o->body,      // editor description, cleaned on save (RichText, 18h) → below the lists
                 ])->values(),
         ];
     }
@@ -336,6 +338,9 @@ class AppServiceProvider extends ServiceProvider
                 ->filter(fn ($path) => $path && $this->isTransparent($path))
                 ->unique()->map($url)->values()->all() ?: null,
             'specs' => $specs,
+            // published brochures [title, download url] → "Download brochure" on the scooter page (18h)
+            'bro' => $p->relationLoaded('brochures') && $p->brochures->isNotEmpty()
+                ? $p->brochures->map(fn ($b) => [$b->title, $b->downloadUrl()])->values()->all() : null,
         ], fn ($x) => $x !== null);
     }
 

@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AccountSetupController;
 use App\Http\Controllers\Admin\AlertController;
 use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\AttendanceSheetController;
+use App\Http\Controllers\Admin\BrochureController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DistanceReportController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\Admin\ExportController;
 use App\Http\Controllers\Admin\HolidayController;
 use App\Http\Controllers\Admin\JobOpeningController;
 use App\Http\Controllers\Admin\LiveMapController;
+use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\ProductCategoryController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\NewsController;
@@ -178,6 +180,23 @@ Route::domain(config('app.admin_domain'))->name('admin.')->middleware(['auth:web
             Route::get('jobs/{opening}/edit', 'edit')->name('jobs.edit');
             Route::put('jobs/{opening}', 'update')->name('jobs.update');
             Route::delete('jobs/{opening}', 'destroy')->name('jobs.destroy');
+        });
+
+        // Resources (18h): media library + site image slots, brochures. Static paths before {media}.
+        Route::controller(MediaController::class)->group(function () {
+            Route::get('media', 'index')->name('media.index');
+            Route::get('media/picker', 'picker')->name('media.picker');          // JSON for the media picker / editor
+            Route::post('media', 'store')->name('media.store');                  // upload (form or fetch → JSON)
+            Route::put('media/site/{slot}', 'setSlot')->where('slot', '[a-z0-9/._-]+')->name('media.slot');
+            Route::delete('media/site/{slot}', 'resetSlot')->where('slot', '[a-z0-9/._-]+')->name('media.slot.reset');
+            Route::put('media/{media}', 'update')->name('media.update');
+            Route::delete('media/{media}', 'destroy')->name('media.destroy');
+        });
+        Route::controller(BrochureController::class)->group(function () {
+            Route::get('brochures', 'index')->name('brochures.index');
+            Route::post('brochures', 'store')->name('brochures.store');
+            Route::put('brochures/{brochure}', 'update')->name('brochures.update');
+            Route::delete('brochures/{brochure}', 'destroy')->name('brochures.destroy');
         });
     });
 });

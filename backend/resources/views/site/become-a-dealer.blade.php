@@ -41,7 +41,7 @@
       </div>
     </div>
     <div class="phero__plate" data-anim="rise">
-      <img src="{{ asset('assets/showroom/showroom-poster.webp') }}" alt="Inside a Hazra showroom" data-par="0.12">
+      <img src="{{ site_image('showroom/showroom-poster.webp') }}" alt="Inside a Hazra showroom" data-par="0.12">
       <div class="phero__stats"><div><b data-hz-models>—</b><span>Models to sell</span></div><div><b>8+</b><span>Cities live</span></div><div><b>1 day</b><span>Reply to enquiries</span></div></div>
       <div class="cut cut--br"><a class="rbtn" href="#apply" aria-label="Jump to the dealership form"><i data-lucide="arrow-down-right"></i></a></div>
     </div>

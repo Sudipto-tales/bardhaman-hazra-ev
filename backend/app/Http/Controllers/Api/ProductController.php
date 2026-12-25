@@ -13,7 +13,7 @@ class ProductController extends Controller
         $url = fn (?string $path) => $path ? Storage::disk('public')->url($path) : null;
 
         return ['products' => Product::where('is_active', true)
-            ->with('category:id,name')
+            ->with(['category:id,name', 'brochures' => fn ($q) => $q->published()])
             ->orderBy('sort_order')->orderBy('name')
             ->get()
             ->map(fn (Product $p) => [   // price intentionally NOT included
@@ -29,7 +29,7 @@ class ProductController extends Controller
                     'hex' => $c['hex'] ?? null,
                     'image' => $url($c['image'] ?? null),
                 ])->values(),
-                'brochure_url' => $url($p->brochure_path),
+                'brochure_url' => $p->brochures->first()?->fileUrl(),      // first published brochure (18h)
             ])];
     }
 }

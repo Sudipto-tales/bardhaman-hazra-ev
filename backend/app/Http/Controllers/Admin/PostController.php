@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Author;
 use App\Models\Post;
 use App\Models\PostCategory;
+use App\Models\Media;
 use App\Support\ListQuery;
+use App\Support\RichText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -80,7 +82,7 @@ class PostController extends Controller
     {
         $this->authorize('delete', $post);
 
-        if ($post->image && ! str_starts_with($post->image, 'assets/')) {
+        if ($post->image && ! str_starts_with($post->image, 'assets/') && ! str_starts_with($post->image, 'media/')) {
             Storage::disk('public')->delete($post->image);
         }
         $post->delete();
@@ -111,6 +113,7 @@ class PostController extends Controller
             'read_minutes' => ['nullable', 'integer', 'min:0', 'max:120'],
             'image' => ['nullable', 'image', 'max:5120'],
             'remove_image' => ['nullable', 'boolean'],
+            'image_media_id' => ['nullable', 'integer', 'exists:media,id'],      // picked from Resources › Media (18h)
             'image_pos' => ['nullable', 'string', 'max:20'],
             'is_featured' => ['nullable', 'boolean'],
             'status' => ['required', Rule::in(['draft', 'published'])],
@@ -122,7 +125,7 @@ class PostController extends Controller
             'category' => $data['category'],
             'author_id' => $data['author_id'] ?? null,
             'excerpt' => $data['excerpt'] ?? null,
-            'body' => $data['body'] ?? null,
+            'body' => RichText::clean($data['body'] ?? null),      // editor output, allow-listed (18h)
             'link' => $data['link'] ?? null,
             'pending' => $data['pending'] ?? null,
             'read_minutes' => $data['read_minutes'] ?? null,
@@ -135,14 +138,21 @@ class PostController extends Controller
 
         $post->slug = $this->uniqueSlug(($data['slug'] ?? '') ?: $data['title'], $post);
 
-        if ($request->boolean('remove_image') && $post->image && ! str_starts_with($post->image, 'assets/')) {
+        if ($request->boolean('remove_image') && $post->image && ! str_starts_with($post->image, 'assets/') && ! str_starts_with($post->image, 'media/')) {
             Storage::disk('public')->delete($post->image);
             $post->image = null;
+        }
+        if (! $request->hasFile('image') && ! empty($data['image_media_id'])) {
+            $old = $post->image;
+            $post->image = Media::find($data['image_media_id'])->path;
+            if ($old && $old !== $post->image && ! str_starts_with($old, 'assets/') && ! str_starts_with($old, 'media/')) {
+                Storage::disk('public')->delete($old);
+            }
         }
         if ($request->hasFile('image')) {
             $old = $post->image;
             $post->image = $request->file('image')->store('posts', 'public');
-            if ($old && ! str_starts_with($old, 'assets/')) {
+            if ($old && ! str_starts_with($old, 'assets/') && ! str_starts_with($old, 'media/')) {
                 Storage::disk('public')->delete($old);
             }
         }

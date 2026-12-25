@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\JobOpening;
 use App\Support\ListQuery;
+use App\Support\RichText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -103,6 +104,7 @@ class JobOpeningController extends Controller
             'type' => ['required', 'string', 'max:255'],
             'experience' => ['nullable', 'string', 'max:255'],
             'summary' => ['nullable', 'string', 'max:1000'],
+            'body' => ['nullable', 'string', 'max:100000'],
             'responsibilities' => ['nullable', 'string'],
             'requirements' => ['nullable', 'string'],
             'is_open' => ['nullable', 'boolean'],
@@ -116,6 +118,7 @@ class JobOpeningController extends Controller
             'type' => $data['type'],
             'experience' => $data['experience'] ?? null,
             'summary' => $data['summary'] ?? null,
+            'body' => RichText::clean($data['body'] ?? null),      // editor (18h)
             'responsibilities' => $this->lines($data['responsibilities'] ?? ''),
             'requirements' => $this->lines($data['requirements'] ?? ''),
             'is_open' => $request->boolean('is_open'),

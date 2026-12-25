@@ -27,7 +27,7 @@ document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="preload" href="{{ asset('assets/showroom/showroom-poster.webp') }}" as="image">
+<link rel="preload" href="{{ site_image('showroom/showroom-poster.webp') }}" as="image">
 <link rel="stylesheet" href="{{ asset('styles/pages/showroom.css') }}">
 <link rel="stylesheet" href="{{ asset('styles/bento-glass.css') }}">
 <link rel="stylesheet" href="{{ asset('styles/components/nav.css') }}">
@@ -75,7 +75,7 @@ tailwind.config = {
   <div class="sh__stick">
     <div class="sh__load" aria-hidden="true"></div>
     <div class="sh__frame" id="shFrame">
-      <img class="sh__poster" src="{{ asset('assets/showroom/showroom-poster.webp') }}" alt="" fetchpriority="high">
+      <img class="sh__poster" src="{{ site_image('showroom/showroom-poster.webp') }}" alt="" fetchpriority="high">
       <video id="shVid" muted playsinline preload="metadata" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video>
       <div class="sh__shade"></div>
       <div class="sh__dim"></div>
@@ -140,7 +140,7 @@ tailwind.config = {
   <div class="wrap grid gap-10 lg:gap-16 lg:grid-cols-12 items-start">
     <div class="lg:col-span-6 xl:col-span-5">
       <figure class="wel__media reveal-img" data-reveal>
-        <img src="{{ asset('assets/showroom/area-07.webp') }}" alt="The Hazra showroom floor with scooters on display" loading="lazy" decoding="async" data-parallax>
+        <img src="{{ site_image('showroom/area-07.webp') }}" alt="The Hazra showroom floor with scooters on display" loading="lazy" decoding="async" data-parallax>
         <span class="tag tag--ink wel__chip"><i data-lucide="map-pin"></i>Sahibabad, Ghaziabad</span>
         <div class="cut cut--bl"><span class="tag">Open 7 days</span></div>
       </figure>
@@ -158,7 +158,7 @@ tailwind.config = {
         <div><b>5 YR</b><small>After-sales cover</small></div>
       </div>
       <div class="grid sm:grid-cols-2 gap-4 items-end" data-anim="up" style="--d:.34s">
-        <figure class="wel__sub"><img src="{{ asset('assets/showroom/area-08.webp') }}" alt="Customers trying a Hazra scooter in the showroom" loading="lazy" decoding="async"></figure>
+        <figure class="wel__sub"><img src="{{ site_image('showroom/area-08.webp') }}" alt="Customers trying a Hazra scooter in the showroom" loading="lazy" decoding="async"></figure>
         <div class="flex flex-wrap gap-3">
           <a class="btn btn--ink" href="#explore"><span>Look around</span><i data-lucide="arrow-down"></i></a>
           <a class="btn btn--line" href="#visit"><i data-lucide="map-pin"></i><span>Directions</span></a>
@@ -184,23 +184,23 @@ tailwind.config = {
 
     <div class="grid gap-6 lg:gap-12 lg:grid-cols-12 items-start">
       <ul class="xp__list lg:col-span-5 xl:col-span-4" id="xpList" role="tablist" aria-label="Showroom areas" data-anim="up">
-        <li class="xp__item on"><button class="xp__btn" type="button" role="tab" aria-selected="true" aria-controls="xpStage" data-src="{{ asset('assets/showroom/area-01.webp') }}" data-alt="Rows of Hazra scooters on the display floor"><small>01</small><strong>Display floor</strong><i data-lucide="arrow-right"></i></button>
+        <li class="xp__item on"><button class="xp__btn" type="button" role="tab" aria-selected="true" aria-controls="xpStage" data-src="{{ site_image('showroom/area-01.webp') }}" data-alt="Rows of Hazra scooters on the display floor"><small>01</small><strong>Display floor</strong><i data-lucide="arrow-right"></i></button>
           <div class="xp__desc"><p>The whole lineup in one row, grouped by how you ride: campus, city, family and long range.</p></div></li>
-        <li class="xp__item"><button class="xp__btn" type="button" role="tab" aria-selected="false" aria-controls="xpStage" data-src="{{ asset('assets/showroom/area-02.webp') }}" data-alt="The marked test-ride lane outside the showroom"><small>02</small><strong>Test-ride lane</strong><i data-lucide="arrow-right"></i></button>
+        <li class="xp__item"><button class="xp__btn" type="button" role="tab" aria-selected="false" aria-controls="xpStage" data-src="{{ site_image('showroom/area-02.webp') }}" data-alt="The marked test-ride lane outside the showroom"><small>02</small><strong>Test-ride lane</strong><i data-lucide="arrow-right"></i></button>
           <div class="xp__desc"><p>A marked loop with a slope and a speed breaker, so you feel pick-up, braking and suspension before you buy.</p></div></li>
-        <li class="xp__item"><button class="xp__btn" type="button" role="tab" aria-selected="false" aria-controls="xpStage" data-src="{{ asset('assets/showroom/area-03.webp') }}" data-alt="Battery packs and chargers on display"><small>03</small><strong>Battery bar</strong><i data-lucide="arrow-right"></i></button>
+        <li class="xp__item"><button class="xp__btn" type="button" role="tab" aria-selected="false" aria-controls="xpStage" data-src="{{ site_image('showroom/area-03.webp') }}" data-alt="Battery packs and chargers on display"><small>03</small><strong>Battery bar</strong><i data-lucide="arrow-right"></i></button>
           <div class="xp__desc"><p>Lithium-ion and graphene packs, opened up. Compare weight, charge time and warranty side by side.</p></div></li>
-        <li class="xp__item"><button class="xp__btn" type="button" role="tab" aria-selected="false" aria-controls="xpStage" data-src="{{ asset('assets/showroom/area-04.webp') }}" data-alt="Technicians working in the service bay"><small>04</small><strong>Service bay</strong><i data-lucide="arrow-right"></i></button>
+        <li class="xp__item"><button class="xp__btn" type="button" role="tab" aria-selected="false" aria-controls="xpStage" data-src="{{ site_image('showroom/area-04.webp') }}" data-alt="Technicians working in the service bay"><small>04</small><strong>Service bay</strong><i data-lucide="arrow-right"></i></button>
           <div class="xp__desc"><p>Glass-walled, so you can watch your scooter being serviced. Most jobs done while you wait.</p></div></li>
-        <li class="xp__item"><button class="xp__btn" type="button" role="tab" aria-selected="false" aria-controls="xpStage" data-src="{{ asset('assets/showroom/area-05.webp') }}" data-alt="Helmets and accessories on the accessories wall"><small>05</small><strong>Accessories wall</strong><i data-lucide="arrow-right"></i></button>
+        <li class="xp__item"><button class="xp__btn" type="button" role="tab" aria-selected="false" aria-controls="xpStage" data-src="{{ site_image('showroom/area-05.webp') }}" data-alt="Helmets and accessories on the accessories wall"><small>05</small><strong>Accessories wall</strong><i data-lucide="arrow-right"></i></button>
           <div class="xp__desc"><p>Helmets, phone mounts, seat covers and spare chargers, fitted on the spot.</p></div></li>
-        <li class="xp__item"><button class="xp__btn" type="button" role="tab" aria-selected="false" aria-controls="xpStage" data-src="{{ asset('assets/showroom/area-06.webp') }}" data-alt="The delivery lounge where new owners collect their scooters"><small>06</small><strong>Delivery lounge</strong><i data-lucide="arrow-right"></i></button>
+        <li class="xp__item"><button class="xp__btn" type="button" role="tab" aria-selected="false" aria-controls="xpStage" data-src="{{ site_image('showroom/area-06.webp') }}" data-alt="The delivery lounge where new owners collect their scooters"><small>06</small><strong>Delivery lounge</strong><i data-lucide="arrow-right"></i></button>
           <div class="xp__desc"><p>Where you pick up the keys: a ten-minute walkthrough of the app, charging and your first service.</p></div></li>
       </ul>
 
       <div class="lg:col-span-7 xl:col-span-8" data-anim="up" style="--d:.1s">
         <button class="xp__stage block w-full" id="xpStage" type="button" role="tabpanel" aria-label="Open the photo full screen" data-cursor="View">
-          <img id="xpImg" src="{{ asset('assets/showroom/area-01.webp') }}" alt="Rows of Hazra scooters on the display floor" loading="lazy" decoding="async">
+          <img id="xpImg" src="{{ site_image('showroom/area-01.webp') }}" alt="Rows of Hazra scooters on the display floor" loading="lazy" decoding="async">
           <span class="xp__cap"><span class="grid gap-3 text-left"><small id="xpIdx">01 / 06</small><span class="xp__name" id="xpName">Display floor</span></span><span class="xp__zoom" aria-hidden="true"><i data-lucide="expand"></i></span></span>
         </button>
         <div class="xp__thumbs" id="xpThumbs" aria-hidden="true"></div>
@@ -242,19 +242,19 @@ tailwind.config = {
       </a>
 
       <a class="ex ex--s" href="{{ route('site.index') }}#ride" data-anim="up" data-cursor="Book">
-        <div class="ex__media"><img src="{{ asset('assets/showroom/area-02.webp') }}" alt="" loading="lazy" decoding="async"><div class="cut cut--tl"><span class="ex__ic"><i data-lucide="bike"></i></span></div></div>
+        <div class="ex__media"><img src="{{ site_image('showroom/area-02.webp') }}" alt="" loading="lazy" decoding="async"><div class="cut cut--tl"><span class="ex__ic"><i data-lucide="bike"></i></span></div></div>
         <div class="ex__body"><h3>Test rides</h3><p>Any model, 20 minutes, free.</p><span class="rbtn" aria-hidden="true"><i data-lucide="arrow-up-right"></i></span></div>
       </a>
       <a class="ex ex--s" href="{{ route('site.index') }}#savings" style="--d:.08s" data-anim="up" data-cursor="Plan">
-        <div class="ex__media"><img src="{{ asset('assets/showroom/area-06.webp') }}" alt="" loading="lazy" decoding="async"><div class="cut cut--tl"><span class="ex__ic"><i data-lucide="indian-rupee"></i></span></div></div>
+        <div class="ex__media"><img src="{{ site_image('showroom/area-06.webp') }}" alt="" loading="lazy" decoding="async"><div class="cut cut--tl"><span class="ex__ic"><i data-lucide="indian-rupee"></i></span></div></div>
         <div class="ex__body"><h3>Finance &amp; EMI</h3><p>EMI, registration and insurance at one desk.</p><span class="rbtn" aria-hidden="true"><i data-lucide="arrow-up-right"></i></span></div>
       </a>
       <a class="ex ex--s" href="{{ route('site.blog') }}" style="--d:.16s" data-anim="up" data-cursor="Read">
-        <div class="ex__media"><img src="{{ asset('assets/showroom/area-03.webp') }}" alt="" loading="lazy" decoding="async"><div class="cut cut--tl"><span class="ex__ic"><i data-lucide="battery-charging"></i></span></div></div>
+        <div class="ex__media"><img src="{{ site_image('showroom/area-03.webp') }}" alt="" loading="lazy" decoding="async"><div class="cut cut--tl"><span class="ex__ic"><i data-lucide="battery-charging"></i></span></div></div>
         <div class="ex__body"><h3>Battery advice</h3><p>Which pack suits your daily distance.</p><span class="rbtn" aria-hidden="true"><i data-lucide="arrow-up-right"></i></span></div>
       </a>
       <a class="ex ex--s" href="{{ route('site.warranty-registration') }}" style="--d:.24s" data-anim="up" data-cursor="Read">
-        <div class="ex__media"><img src="{{ asset('assets/showroom/area-04.webp') }}" alt="" loading="lazy" decoding="async"><div class="cut cut--tl"><span class="ex__ic"><i data-lucide="wrench"></i></span></div></div>
+        <div class="ex__media"><img src="{{ site_image('showroom/area-04.webp') }}" alt="" loading="lazy" decoding="async"><div class="cut cut--tl"><span class="ex__ic"><i data-lucide="wrench"></i></span></div></div>
         <div class="ex__body"><h3>Service &amp; warranty</h3><p>Serviced by the people who sold it to you.</p><span class="rbtn" aria-hidden="true"><i data-lucide="arrow-up-right"></i></span></div>
       </a>
     </div>
@@ -310,7 +310,7 @@ tailwind.config = {
 <!-- ══════════ 05 FINAL CTA ══════════ -->
 <section class="fin" id="final">
   <div class="fin__pin">
-    <div class="fin__img"><img src="{{ asset('assets/showroom/area-09.webp') }}" alt="" loading="lazy" decoding="async"></div>
+    <div class="fin__img"><img src="{{ site_image('showroom/area-09.webp') }}" alt="" loading="lazy" decoding="async"></div>
     <div class="fin__txt wrap">
       <div class="kicker"><b>●</b> Walk in · no appointment needed</div>
       <h2 class="fin__h"><span class="ln"><span>See it for</span></span><span class="ln"><span><span class="it">real.</span></span></span></h2>

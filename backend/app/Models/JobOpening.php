@@ -12,7 +12,7 @@ class JobOpening extends Model
 
     protected $fillable = [
         'slug', 'title', 'department', 'location', 'type', 'experience',
-        'summary', 'responsibilities', 'requirements', 'is_open', 'sort_order',
+        'summary', 'body', 'responsibilities', 'requirements', 'is_open', 'sort_order',
     ];
 
     protected function casts(): array

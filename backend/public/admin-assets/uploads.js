@@ -87,6 +87,39 @@
     render(input);
   }));
 
+  // "Choose from Media" (18h): <button data-pick-media> inside a .field holding <input type="hidden" data-media-id>
+  // and the file input. Picking fills the hidden id, clears any picked file and shows the chosen image.
+  document.addEventListener("click", ev => {
+    const b = ev.target.closest("[data-pick-media]");
+    if (!b || !window.MediaPicker) return;
+    ev.preventDefault();
+    const field = b.closest(".field") || b.parentElement;
+    MediaPicker.open({ onPick: it => {
+      const hid = field.querySelector("input[data-media-id]");
+      if (hid) hid.value = it.id;
+      const file = field.querySelector('input[type="file"]');
+      if (file) { file.value = ""; render(file); }
+      const el = file ? box(file) : field.appendChild(Object.assign(document.createElement("div"), { className: "up-preview" }));
+      el.hidden = false;
+      el.innerHTML = `<figure class="up-tile"><img src="${esc(it.url)}" alt=""><figcaption><span title="${esc(it.name)}">${esc(it.name)}</span><small>From Media</small></figcaption>`
+        + `<button type="button" class="up-x" data-media-clear aria-label="Don't use this image"><span class="ms">close</span></button></figure><div class="up-note">Used when you save.</div>`;
+    } });
+  });
+  document.addEventListener("click", ev => {
+    const x = ev.target.closest("[data-media-clear]");
+    if (!x) return;
+    const field = x.closest(".field");
+    const hid = field?.querySelector("input[data-media-id]");
+    if (hid) hid.value = "";
+    x.closest(".up-preview").innerHTML = "";
+  });
+  // A newly picked file wins over a Media choice.
+  document.addEventListener("change", ev => {
+    if (!isFile(ev.target) || !ev.target.files.length) return;
+    const hid = ev.target.closest(".field")?.querySelector("input[data-media-id]");
+    if (hid) hid.value = "";
+  });
+
   // Show "Current" tiles on load (and when a drawer template is cloned in later).
   const init = root => root.querySelectorAll('input[type="file"][data-current]').forEach(render);
   init(document);

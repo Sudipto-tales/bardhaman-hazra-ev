@@ -41,10 +41,10 @@
       </div>
     </div>
     <div class="cr-mosaic">
-      <figure data-anim="iris"><img src="{{ asset('assets/about.png') }}" alt="The Hazra team at work" data-par="0.08"></figure>
-      <figure data-anim="clip" style="--d:.12s"><img src="{{ asset('assets/showroom/area-05.webp') }}" alt="Hazra showroom floor" data-par="0.1"></figure>
+      <figure data-anim="iris"><img src="{{ site_image('about.png') }}" alt="The Hazra team at work" data-par="0.08"></figure>
+      <figure data-anim="clip" style="--d:.12s"><img src="{{ site_image('showroom/area-05.webp') }}" alt="Hazra showroom floor" data-par="0.1"></figure>
       <figure data-anim="rise" style="--d:.24s"><img src="{{ asset('assets/storm.webp') }}" alt="A Hazra scooter on the road" data-par="0.12"></figure>
-      <figure data-anim="clip" style="--d:.36s"><img src="{{ asset('assets/showroom/area-08.webp') }}" alt="Scooters lined up in a showroom" data-par="0.08"></figure>
+      <figure data-anim="clip" style="--d:.36s"><img src="{{ site_image('showroom/area-08.webp') }}" alt="Scooters lined up in a showroom" data-par="0.08"></figure>
       <div class="cr-mosaic__tag"><span class="tag tag--flame"><i data-lucide="sparkles"></i>We're hiring</span></div>
     </div>
   </div>

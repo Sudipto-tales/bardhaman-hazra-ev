@@ -52,7 +52,7 @@
 <section class="sec" style="padding-top:0" aria-labelledby="ctFeatT">
   <div class="wrap">
     <article class="ct-feat" data-anim="iris">
-      <video src="{{ asset('assets/1.mp4') }}" poster="{{ asset('assets/video-poster.png') }}" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video>
+      <video src="{{ asset('assets/1.mp4') }}" poster="{{ site_image('video-poster.png') }}" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video>
       <div class="ct-feat__in">
         <span class="tag tag--flame ct-live"><i></i><span id="ctFeatState">Live now</span></span>
         <h2 class="ct-feat__t" id="ctFeatT">Winter Reels <span class="it">Challenge</span></h2>

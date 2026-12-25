@@ -1,5 +1,6 @@
 /* ev-details?model=<slug> — scooter detail page, built from the live catalogue.
    Reads HZ.MODELS (data.js, replaced by the server's #catalog-data — AppServiceProvider::mapToCatalog()).
+   M.bro (server only) = published brochures → hero download buttons; the html/website prototype has none.
    Only published catalogue facts are shown: range, charging, battery options, load, warranty, brakes,
    suspension, wheels, dimensions, features, colours. There are no prices, top speeds or kWh figures,
    so the riding-mode gauge and the running-cost calculator are removed and prices read "On request".
@@ -295,6 +296,12 @@ function tick() {
   progress();
 }
 addEventListener('scroll', () => requestAnimationFrame(tick), { passive: true }); addEventListener('resize', tick);
+
+/* ── brochures (18h, server data only): one button per published PDF next to the hero CTAs ── */
+if (Array.isArray(M.bro) && M.bro.length) {
+  $('.pd-hero__cta')?.insertAdjacentHTML('beforeend', M.bro.map(([t, u]) =>
+    `<a class="btn pd-btn--glass" href="${esc(u)}" target="_blank" rel="noopener" title="${esc(t)}"><i data-lucide="file-down"></i> ${M.bro.length > 1 ? esc(t) : 'Download brochure'}</a>`).join(''));
+}
 
 /* ── boot ── */
 renderVariants(); setPack(pk); go(0, false); tick();

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BrochureDownloadController;
 use App\Http\Controllers\Site\FormController;
 use App\Http\Controllers\Site\OtpController;
 use App\Http\Controllers\Site\ShowroomController;
@@ -24,6 +25,9 @@ Route::domain(config('app.web_domain'))->group(function () {
     })->where('file', '[a-z0-9-]+')->name('site.html');
 
     Route::view('/privacy', 'privacy')->name('privacy');
+
+    // Brochure PDFs (18h): published only, counts downloads, then sends the file.
+    Route::get('brochures/{brochure}', BrochureDownloadController::class)->name('site.brochure');
 
     // Website forms (Step 16b), posted by Hazra.send() in public/scripts/chrome.js (API base = this site, set
     // in the page head). Anonymous, no session state to protect and the design JS sends no CSRF header → CSRF off;

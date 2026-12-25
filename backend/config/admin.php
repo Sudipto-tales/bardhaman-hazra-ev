@@ -1,9 +1,11 @@
 <?php
 
 use App\Models\Attendance;
+use App\Models\Brochure;
 use App\Models\Customer;
 use App\Models\Employee;
 use App\Models\JobOpening;
+use App\Models\Media;
 use App\Models\NewsArticle;
 use App\Models\Post;
 use App\Models\Product;
@@ -46,6 +48,10 @@ return [
             ['route' => 'admin.news.index', 'icon' => 'newspaper', 'label' => 'News', 'can' => ['viewAny', NewsArticle::class]],
             ['route' => 'admin.jobs.index', 'icon' => 'work', 'label' => 'Careers', 'can' => ['viewAny', JobOpening::class]],
         ]],
+        ['label' => 'Resources', 'items' => [                                                             // 18h
+            ['route' => 'admin.media.index', 'icon' => 'photo_library', 'label' => 'Media', 'can' => ['viewAny', Media::class]],
+            ['route' => 'admin.brochures.index', 'icon' => 'picture_as_pdf', 'label' => 'Brochures', 'can' => ['viewAny', Brochure::class]],
+        ]],
         ['label' => 'Monitoring', 'items' => [                                                            // 12, 15
             ['route' => 'admin.alerts.index', 'icon' => 'notifications_active', 'label' => 'Alerts', 'count' => 'alerts'],
             ['route' => 'admin.reports.distance', 'icon' => 'route', 'label' => 'Distance & time', 'can' => 'ViewAny:DistanceReport'],
@@ -63,7 +69,7 @@ return [
         'manager' => ['Manager', 'Runs the field team day to day: map, people, visits, alerts.'],
         'hr' => ['HR', 'People and attendance. No sales, no live map.'],
         'sales_coordinator' => ['Sales Coordinator', "Customers and visit reports. Sees products, can't change them."],
-        'website_editor' => ['Website Editor', 'Product catalogue and the website blog and news.'],
+        'website_editor' => ['Website Editor', 'Product catalogue, the website blog, news, careers, media and brochures.'],
     ],
 
     // "My access" grid: module => [label, permission subject]. Permissions are "<Action>:<Subject>".
@@ -81,6 +87,8 @@ return [
         'post' => ['Blog', 'Post'],
         'news' => ['News', 'NewsArticle'],
         'job' => ['Careers', 'JobOpening'],
+        'media' => ['Media library', 'Media'],
+        'brochure' => ['Brochures', 'Brochure'],
         'alert' => ['Alerts', 'Alert'],
         'report_dist' => ['Distance & time report', 'DistanceReport'],
         'report_sales' => ['Sales report', 'SalesReport'],
