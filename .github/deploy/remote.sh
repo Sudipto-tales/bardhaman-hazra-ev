@@ -71,8 +71,10 @@ fi
 cd "$DEPLOY_PATH"
 
 # switch
-cur="$(readlink -f current 2>/dev/null || true)"
-[[ -n "$cur" && "$cur" != "$REL" ]] && echo "$cur" > previous
+if [[ -L current ]]; then
+    cur="$(readlink -f current)"
+    [[ "$cur" != "$REL" ]] && echo "$cur" > previous
+fi
 switch_current "$REL"
 
 # web root: public_html/staging -> current/backend/public (made once)
