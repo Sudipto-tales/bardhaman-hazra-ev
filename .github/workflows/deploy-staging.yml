@@ -57,6 +57,7 @@ jobs:
       WEB_DOMAIN: ${{ vars.WEB_DOMAIN }}
       ADMIN_DOMAIN: ${{ vars.ADMIN_DOMAIN }}
       API_DOMAIN: ${{ vars.API_DOMAIN }}
+      APK_URL: ${{ vars.APK_URL }}
       DB_DATABASE: ${{ vars.DB_DATABASE }}
       DB_USERNAME: ${{ secrets.DB_USERNAME }}
       DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
@@ -123,6 +124,7 @@ jobs:
           MAIL_FROM_ADDRESS="noreply@${WEB_DOMAIN}"
           MAIL_FROM_NAME="Hazra Electrical Bike"
           SMS_DRIVER=log
+          APK_URL=${APK_URL}
           EOF
           sed -i 's/^ *//' /tmp/.env
 

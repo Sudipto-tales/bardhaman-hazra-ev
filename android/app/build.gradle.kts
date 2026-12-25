@@ -11,6 +11,11 @@ val localProps = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
 
+// CI passes these with -P (see .github/workflows/app-staging.yml); local builds use the defaults
+fun prop(name: String, default: String): String = (findProperty(name) as String?)?.takeIf { it.isNotBlank() } ?: default
+// Release signing from env vars (CI); none set = unsigned build, as before
+val keystoreFile: String? = System.getenv("ANDROID_KEYSTORE_FILE")?.takeIf { it.isNotBlank() }
+
 android {
     namespace = "com.tracker.field"
     compileSdk {
@@ -21,9 +26,20 @@ android {
         applicationId = "com.tracker.field"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1          // sent as X-App-Version; bump on every APK you hand out (forced update, 9.5)
-        versionName = "1.0.0"
+        versionCode = prop("app.versionCode", "1").toInt()   // sent as X-App-Version; CI derives it from the tag (forced update, 9.5)
+        versionName = prop("app.versionName", "1.0.0")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        if (keystoreFile != null) {
+            create("ci") {
+                storeFile = file(keystoreFile)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -33,10 +49,18 @@ android {
             buildConfigField("String", "WEB_URL", "\"${localProps.getProperty("web.url", "http://10.0.2.2:8000/")}\"")
         }
         release {
-            buildConfigField("String", "API_URL", "\"https://api.example.com/\"")
-            buildConfigField("String", "WEB_URL", "\"https://example.com/\"") // privacy page link (9.14)
+            buildConfigField("String", "API_URL", "\"${prop("api.url", "https://api.example.com/")}\"")
+            buildConfigField("String", "WEB_URL", "\"${prop("web.url", "https://example.com/")}\"") // privacy page link (9.14)
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (keystoreFile != null) signingConfig = signingConfigs.getByName("ci")
+        }
+        // Staging app: release build pointed at the staging server, installs next to the real app
+        create("staging") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".staging"
+            versionNameSuffix = "-staging"
+            matchingFallbacks += "release"
         }
     }
 

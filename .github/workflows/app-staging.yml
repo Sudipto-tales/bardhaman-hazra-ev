@@ -1,0 +1,108 @@
+name: App staging
+
+# Release: git tag app-staging-v1.2.3 && git push origin app-staging-v1.2.3
+#   versionName 1.2.3, versionCode 10203 (major*10000 + minor*100 + patch, so it always rises)
+on:
+  push:
+    tags: ['app-staging-v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version (1.2.3). Builds + publishes the APK, no GitHub release'
+        required: true
+
+concurrency:
+  group: app-staging
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # GitHub release
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+      WEB_DOMAIN: ${{ vars.WEB_DOMAIN }}
+      API_DOMAIN: ${{ vars.API_DOMAIN }}
+      APK_URL: ${{ vars.APK_URL }}
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_PORT: ${{ secrets.SSH_PORT }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version from tag
+        run: |
+          v="${{ github.event.inputs.version }}"
+          [ -n "$v" ] || v="${GITHUB_REF_NAME#app-staging-v}"
+          [[ "$v" =~ ^([0-9]+)\.([0-9]{1,2})\.([0-9]{1,2})$ ]] || { echo "::error::version '$v' must be like 1.2.3 (minor/patch 0-99)"; exit 1; }
+          code=$(( BASH_REMATCH[1]*10000 + 10#${BASH_REMATCH[2]}*100 + 10#${BASH_REMATCH[3]} ))
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$code" >> "$GITHUB_ENV"
+          echo "Building $v ($code)"
+
+      - name: Check settings
+        run: |
+          for v in DEPLOY_PATH WEB_DOMAIN API_DOMAIN APK_URL SSH_HOST SSH_PORT SSH_USER; do
+            [ -n "${!v}" ] || { echo "::error::$v is not set"; exit 1; }
+          done
+          [[ "$DEPLOY_PATH" != *public_html* ]] || { echo "::error::DEPLOY_PATH must be outside public_html"; exit 1; }
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Unit tests
+        working-directory: android
+        run: ./gradlew testDebugUnitTest -q -Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.workers.max=4
+
+      - name: Keystore
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/staging.jks"
+          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/staging.jks" >> "$GITHUB_ENV"
+
+      - name: Build staging APK
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          ./gradlew assembleStaging -Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.workers.max=4 \
+            -Papi.url="https://$API_DOMAIN/" -Pweb.url="https://$WEB_DOMAIN/" \
+            -Papp.versionCode="$VERSION_CODE" -Papp.versionName="$VERSION"
+          apk=app/build/outputs/apk/staging/app-staging.apk
+          [ -f "$apk" ] || { echo "::error::no signed APK at $apk"; ls -R app/build/outputs/apk; exit 1; }
+          signer=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          "$signer" verify --print-certs "$apk" | grep -i "SHA-256" | head -1
+          cp "$apk" "$RUNNER_TEMP/hazra-staging-$VERSION.apk"
+          rm -f "$ANDROID_KEYSTORE_FILE"
+
+      - name: Publish to staging server
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "${{ secrets.SSH_KEY }}" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -p "$SSH_PORT" "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          S="ssh -i $HOME/.ssh/id_deploy -o IdentitiesOnly=yes -p $SSH_PORT $SSH_USER@$SSH_HOST"
+          dir="$DEPLOY_PATH/shared/storage/app/public/app"
+          $S "mkdir -p '$dir'"
+          scp -q -i ~/.ssh/id_deploy -o IdentitiesOnly=yes -P "$SSH_PORT" "$RUNNER_TEMP/hazra-staging-$VERSION.apk" "$SSH_USER@$SSH_HOST:$dir/tracker-$VERSION_CODE.apk"
+          $S "cp -f '$dir/tracker-$VERSION_CODE.apk' '$dir/tracker.apk.tmp' && mv -f '$dir/tracker.apk.tmp' '$dir/tracker.apk' && ls -1t '$dir'/tracker-*.apk | tail -n +6 | xargs -r rm -f"
+          size=$(stat -c%s "$RUNNER_TEMP/hazra-staging-$VERSION.apk")
+          got=$(curl -fsS -o /dev/null -w '%{size_download}' "$APK_URL")
+          [ "$got" = "$size" ] || { echo "::error::$APK_URL served $got bytes, expected $size"; exit 1; }
+          echo "Published $APK_URL ($VERSION, code $VERSION_CODE)"
+
+      - name: GitHub pre-release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/hazra-staging-$VERSION.apk" \
+            --prerelease --title "Staging app $VERSION" \
+            --notes "Staging build $VERSION (versionCode $VERSION_CODE) → $API_DOMAIN. Install: $APK_URL"
