@@ -4,8 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Customer;
 use App\Models\Employee;
-use App\Models\Product;
-use App\Models\ProductCategory;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -28,11 +26,6 @@ class DatabaseSeeder extends Seeder
 
         Customer::create(['name' => 'Demo Store', 'phone' => '9800000000', 'lat' => 22.5726, 'lng' => 88.3639, 'address' => 'Kolkata']);
 
-        $cat = ProductCategory::create(['name' => 'General', 'slug' => 'general']);
-        Product::create([
-            'product_category_id' => $cat->id,
-            'name' => 'Sample Product',
-            'specs' => ['Weight' => '2 kg'],
-        ]);
+        $this->call(ProductSeeder::class); // Dynamo scooter catalogue (replaces the old sample product)
     }
 }

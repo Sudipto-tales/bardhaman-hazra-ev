@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found | Dynamo EV</title>
+<meta name="description" content="The page you were looking for could not be found.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#07080c">
+<link rel="icon" href="/assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Mukta:wght@700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css?v=1797319415">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-VC7DH19KEK"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-VC7DH19KEK');</script>
+<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('set','autoConfig',false,'797208516122505');fbq('init','797208516122505');fbq('track','PageView');</script>
+</head>
+<body>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=797208516122505&amp;ev=PageView&amp;noscript=1"></noscript>
+<header class="hdr">
+  <div class="hdr__in">
+    <a class="hdr__logo" href="/" aria-label="Dynamo Electric home"><img class="lg-light" src="/assets/dynamo-logo-light.svg?v=1797319415" alt="Dynamo"><img class="lg-dark" src="/assets/dynamo-logo.svg?v=1797319415" alt=""></a>
+    <nav aria-label="Main">
+      <div class="dd"><a href="/electric-scooters/">Electric Scooters</a>
+        <div class="mega"><a class="mega__star" href="/electric-scooters/storm/"><img src="/assets/hf/storm-banner.jpg" alt="Dynamo Storm" loading="lazy"><div><b>Storm</b><small>Flagship · up to 180 km</small></div></a><a class="mega__star" href="/electric-scooters/thunder/"><img src="/assets/shoot/s63.jpg" alt="Dynamo Thunder" loading="lazy"><div><b>Thunder</b><small>Exclusive · up to 180 km</small></div></a><a class="mega__star" href="/electric-scooters/lima/"><img src="/assets/shoot/s62.jpg" alt="Dynamo Lima" loading="lazy"><div><b>Lima</b><small>Ultra Premium · up to 120 km</small></div></a><div class="mega__links"><span>Browse</span><a href="/electric-scooters/">All 17 scooters</a><a href="/electric-scooters/premium/">Premium</a><a href="/electric-scooters/#daily">Daily commute</a><a href="/electric-scooters/high-speed/">High-speed</a><a href="/electric-scooters/commercial-loader/">Work & cargo</a><a href="/electric-scooters/three-wheeler/">Special mobility</a><a href="/electric-scooters/by-range/">By range</a><a href="/electric-scooters/compare/">Compare models</a></div></div>
+      </div>
+      <div class="dd"><a href="/batteries/">Batteries</a>
+        <div class="mega mega--batt"><a class="mega__star mega__batt mega__batt--li" href="/batteries/"><span class="mb__img"><img src="/assets/batt/li-34-cut-640.png" alt="Dynamo Lithium-ion battery" loading="lazy"></span><div><b>Lithium-ion</b><small>Dynamo Lithium Power</small></div></a><a class="mega__star mega__batt mega__batt--lg" href="/batteries/lead-graphene/"><span class="mb__img"><img src="/assets/batt/lead-cut-640.png" alt="Dynamo Lead-Graphene battery" loading="lazy"></span><div><b>Lead-Graphene</b><small>Graphene Super Battery</small></div></a><div class="mega__links"><span>Batteries</span><a href="/batteries/">Lithium-ion — Lithium Power</a><a href="/batteries/lead-graphene/">Lead-Graphene</a><a href="/batteries/#range">12 standard packs</a><a href="/batteries/#warranty">Battery warranty</a><a href="/batteries/#enquire">Battery enquiry</a></div></div>
+      </div>
+      <a href="/technology/">Technology</a>
+      <a href="/ownership/">Ownership</a>
+      <a href="/locate-dealer/">Dealers</a>
+      <a href="/story/">About</a>
+      <a href="/contact-us/">Contact</a>
+    </nav>
+    <div class="hdr__cta">
+      <a class="hdr__call" href="tel:+919829016542" aria-label="Call Dynamo" title="Call Dynamo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></a>
+      <a class="btn btn--line btn--sm hdr__dealer" href="/become-a-dealer/">Become a Dealer</a>
+      <a class="btn btn--primary btn--sm" href="/contact-us/#test-ride">Book a test ride</a>
+    </div>
+    <button class="burger" aria-label="Menu"><i></i><i></i></button>
+  </div>
+  <div class="mnav">
+    <small>Star models</small><a href="/electric-scooters/storm/">Storm</a><a href="/electric-scooters/thunder/">Thunder</a><a href="/electric-scooters/lima/">Lima</a>
+    <small>Electric Scooters</small><a href="/electric-scooters/">All electric scooters</a><a href="/electric-scooters/premium/">Premium</a><a href="/electric-scooters/#daily">Daily commute</a><a href="/electric-scooters/high-speed/">High-speed</a><a href="/electric-scooters/commercial-loader/">Work & cargo</a><a href="/electric-scooters/three-wheeler/">Special mobility</a><a href="/electric-scooters/compare/">Compare</a>
+    <small>Batteries</small><a href="/batteries/">Lithium-ion batteries</a><a href="/batteries/lead-graphene/">Lead-Graphene &amp; chargers</a>
+    <small>Company</small><a href="/technology/">Technology</a><a href="/ownership/">Ownership &amp; finance</a><a href="/locate-dealer/">Dealers</a><a href="/story/">About</a><a href="/contact-us/">Contact</a><a href="/support/raise-a-ticket/">Raise a ticket</a>
+    <a class="btn btn--primary" href="/contact-us/#test-ride">Book a test ride</a>
+    <a class="btn btn--dark" style="margin-top:10px" href="/become-a-dealer/">Become a Dealer</a>
+    <a class="btn btn--line" style="margin-top:10px" href="tel:+919829016542">Call us</a>
+  </div>
+</header>
+<main><section class="phero phero--plain"><div class="wrap"><span class="mhero__badge">Page not found</span><h1 class="h1">This road <span class="serif">doesn’t go anywhere.</span></h1><p class="lead">The page may have moved. Try the links below, or call us and we’ll help.</p><div class="mhero__ctas" style="margin-top:26px"><a class="btn btn--primary" href="/">Go to home</a><a class="btn btn--line" href="/electric-scooters/">See all scooters</a><a class="btn btn--line" href="/contact-us/">Contact us</a></div></div></section></main>
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr__top">
+      <div class="ftr__brand">
+        <img src="/assets/dynamo-logo-light.svg?v=1797319415" alt="Dynamo">
+        <p>Premium electric scooters for smarter, cleaner and more affordable mobility — designed for Indian roads.</p>
+        <p class="ftr__hi">लंबी रेस का घोड़ा</p>
+        <div class="social"><a href="https://wa.me/919829016542?text=Hi%20Dynamo%21" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg></a><a href="https://www.instagram.com/dynamoelectricvehicle/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg></a><a href="https://www.linkedin.com/company/dynamo-electric-vehicle/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9V21H9z"/></svg></a><a href="mailto:info@dynamoindia.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm9 7.2L4 7.3V17h16V7.3z"/></svg></a></div>
+      </div>
+      <div><h4>Electric Scooters</h4><a href="/electric-scooters/storm/">Storm</a><a href="/electric-scooters/thunder/">Thunder</a><a href="/electric-scooters/lima/">Lima</a><a href="/electric-scooters/neon/">Neon</a><a href="/electric-scooters/xplore-2o/">Xplore 2.0</a><a href="/electric-scooters/rx4/">RX4</a><a href="/electric-scooters/rx1/">RX1</a><a href="/electric-scooters/">View all 17</a></div>
+      <div><h4>Ownership</h4><a href="/ownership/#savings">Savings calculator</a><a href="/ownership/#emi">EMI calculator</a><a href="/ownership/#warranty">Warranty</a><a href="/batteries/">Lithium batteries</a><a href="/batteries/lead-graphene/">Lead-Graphene &amp; chargers</a><a href="/electric-scooters/compare/">Compare models</a></div>
+      <div><h4>Company</h4><a href="/story/">About Dynamo</a><a href="/locate-dealer/">Find a dealer</a><a href="/become-a-dealer/">Become a dealer</a><a href="/contact-us/">Contact &amp; support</a><a href="/support/raise-a-ticket/">Raise a ticket</a><a href="/contact-us/#faq">FAQs</a><a href="/blog/">Blog &amp; guides</a></div>
+      <div><h4>Reach us</h4><a href="tel:+919829016542">+91 98290 16542</a><a href="mailto:info@dynamoindia.com">info@dynamoindia.com</a><address>Dynamo Electric Private Limited<br>8/8, Site-4, Sahibabad Industrial Area, Sahibabad, Ghaziabad, Uttar Pradesh 201010</address></div>
+    </div>
+    <div class="ftr__mark" aria-hidden="true">DYNAMO</div>
+    <div class="ftr__bot"><span>© 2026 Dynamo Electric Private Limited. All rights reserved. · <a href="/privacy-policy/">Privacy policy</a> · <a href="/terms-and-conditions/">Terms</a></span><span>Specifications, finance options and availability may vary by city and dealer. Range depends on battery option, load and riding conditions.</span></div>
+  </div>
+</footer>
+<a class="wa-float" href="https://wa.me/919829016542?text=Hi%20Dynamo%21%20I%20have%20a%20question." target="_blank" rel="noopener" aria-label="Chat with Dynamo on WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg></a>
+<div class="lb" role="dialog" aria-label="Image viewer"><img alt=""></div>
+<div class="toast" role="status"></div>
+<script src="/js/site.js?v=1797319415"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+<script src="/js/motion.js?v=1797319415" defer></script>
+</body>
+</html>

@@ -35,7 +35,7 @@ class Catalog(private val context: Context, private val api: Api, private val db
         db.products().replace(products.mapIndexed { i, p ->
             ProductEntity(p.id, i, AppJson.encodeToString(ProductDto.serializer(), p))
         })
-        products.mapNotNull { it.images.firstOrNull() }.forEach {
+        (products.mapNotNull { it.images.firstOrNull() } + products.flatMap { it.colors }.mapNotNull { it.image }).forEach {
             context.imageLoader.enqueue(ImageRequest.Builder(context).data(it).build())
         }
         return true

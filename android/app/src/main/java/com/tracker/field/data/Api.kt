@@ -117,8 +117,11 @@ data class ProductDto(
     val sku: String? = null, val category: String? = null, val shortDescription: String? = null,
     val specs: JsonElement? = null,            // {"Weight": "2 kg"}; PHP sends [] when empty
     val images: List<String> = emptyList(),
+    val colors: List<ColorDto> = emptyList(), // per-colour photos; empty = no colour picker (only Storm has them)
     val brochureUrl: String? = null,
 )
+
+@Serializable data class ColorDto(val name: String, val hex: String? = null, val image: String? = null)
 
 @Serializable data class ProductsResponse(val products: List<ProductDto>)
 @Serializable data class VisitResult(val id: Long)

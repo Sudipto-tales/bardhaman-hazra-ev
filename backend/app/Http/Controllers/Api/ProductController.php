@@ -24,6 +24,11 @@ class ProductController extends Controller
                 'short_description' => $p->short_description,
                 'specs' => $p->specs,
                 'images' => collect($p->images)->map($url)->values(),
+                'colors' => collect($p->colors)->map(fn (array $c) => [
+                    'name' => $c['name'] ?? null,
+                    'hex' => $c['hex'] ?? null,
+                    'image' => $url($c['image'] ?? null),
+                ])->values(),
                 'brochure_url' => $url($p->brochure_path),
             ])];
     }

@@ -94,6 +94,56 @@ document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
   <div class="tick" aria-hidden="true"><div class="tick__in" id="tick"></div></div>
 </section>
 
+@if (!empty($featured) && count($featured))
+<!-- ══════════ FEATURED — live from the product catalogue ══════════ -->
+<style>
+  .freal{padding:clamp(40px,6vw,88px) 0}
+  .freal__head{margin-bottom:28px}
+  .freal__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  @media(max-width:860px){.freal__grid{grid-template-columns:1fr}}
+  .frc{display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:rgba(127,127,127,.06);border:1px solid rgba(127,127,127,.16);text-decoration:none;color:inherit;transition:transform .5s var(--ease,ease),box-shadow .5s}
+  .frc:hover{transform:translateY(-6px);box-shadow:0 24px 48px -24px rgba(0,0,0,.4)}
+  .frc__media{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background:rgba(127,127,127,.08)}
+  .frc__media img{width:100%;height:100%;object-fit:contain;padding:18px}
+  .frc__body{padding:18px 20px 22px;display:flex;flex-direction:column;gap:4px}
+  .frc__tag{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
+  .frc__name{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  .frc__meta{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;opacity:.75;margin-top:4px}
+  .frc__price{margin-top:10px;font-weight:600;color:var(--flame,#f0532b)}
+</style>
+<section class="freal" id="featured">
+  <div class="wrap">
+    <div class="freal__head">
+      <p class="kicker" data-anim="up"><b>★</b> — Featured</p>
+      <h2 class="h2" data-anim="up" style="--d:.08s">Our <span class="it">flagship</span> scooters</h2>
+    </div>
+    <div class="freal__grid">
+      @foreach ($featured as $p)
+        @php
+          $cover = collect($p->images)->first();
+          $range = $p->specs['Range'] ?? null;
+          $load = $p->specs['Max Load'] ?? null;
+        @endphp
+        <a class="frc" href="#lineup" data-anim="up" style="--d:{{ 0.08 + $loop->index * 0.08 }}s">
+          <div class="frc__media">
+            @if ($cover)<img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($cover) }}" alt="{{ $p->name }}" loading="lazy">@endif
+          </div>
+          <div class="frc__body">
+            <span class="frc__tag">{{ $p->category?->name }}</span>
+            <span class="frc__name">{{ $p->name }}</span>
+            <div class="frc__meta">
+              @if ($range)<span>{{ $range }}</span>@endif
+              @if ($load)<span>{{ $load }} load</span>@endif
+            </div>
+            <span class="frc__price">Price on request</span>
+          </div>
+        </a>
+      @endforeach
+    </div>
+  </div>
+</section>
+@endif
+
 <!-- ══════════ LINEUP — smart search + filters + grid ══════════ -->
 <section class="ml" id="lineup">
   <div class="wrap">

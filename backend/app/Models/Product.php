@@ -30,6 +30,7 @@ class Product extends Model
         return [
             'specs' => 'array',
             'images' => 'array',
+            'colors' => 'array',
             'is_active' => 'boolean',
             'price' => 'decimal:2',
             'show_price' => 'boolean',

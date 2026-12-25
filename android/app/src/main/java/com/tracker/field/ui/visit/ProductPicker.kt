@@ -1,17 +1,23 @@
 package com.tracker.field.ui.visit
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -33,11 +39,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.tracker.field.container
+import com.tracker.field.data.ColorDto
 import com.tracker.field.data.ProductDto
 import com.tracker.field.ui.theme.Radius
 import com.tracker.field.ui.theme.TrackerTheme
@@ -101,8 +111,11 @@ private fun ProductRow(p: ProductDto, onPick: () -> Unit, onInfo: () -> Unit) {
         Modifier.fillMaxWidth().padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(Modifier.size(56.dp)) {
-            p.images.firstOrNull()?.let { AsyncImage(it, null, Modifier.size(56.dp)) }
+        Box(
+            Modifier.size(56.dp).clip(RoundedCornerShape(Radius.sm)).background(cs.surfaceVariant),
+            contentAlignment = Alignment.Center,
+        ) {
+            p.images.firstOrNull()?.let { AsyncImage(it, null, Modifier.fillMaxSize().padding(3.dp), contentScale = ContentScale.Fit) }
         }
         Column(Modifier.weight(1f).padding(end = 4.dp)) {
             Text(p.name, style = MaterialTheme.typography.titleSmall, maxLines = 1)
@@ -117,18 +130,50 @@ private fun ProductRow(p: ProductDto, onPick: () -> Unit, onInfo: () -> Unit) {
     }
 }
 
+/** "#RRGGBB" → Color; falls back to grey for a missing/bad value. */
+private fun hexColor(hex: String?): Color =
+    runCatching { Color(android.graphics.Color.parseColor(hex)) }.getOrDefault(Color(0xFF9CA3AF))
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ProductDetailSheet(p: ProductDto, onDismiss: () -> Unit, onAdd: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val cs = MaterialTheme.colorScheme
     var error by remember { mutableStateOf<String?>(null) }
+    var selected by remember(p.id) { mutableStateOf(p.colors.firstOrNull()) }
+    val mainImage = selected?.image ?: p.images.firstOrNull()
 
     ModalBottomSheet(onDismiss, containerColor = MaterialTheme.colorScheme.surface) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(p.name, style = MaterialTheme.typography.titleLarge)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                p.images.take(4).forEach { AsyncImage(it, null, Modifier.size(96.dp).padding(0.dp)) }
+            // Full photo, never cropped (object-contain), on a neutral card.
+            Box(
+                Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(Radius.lg)).background(cs.surfaceVariant),
+                contentAlignment = Alignment.Center,
+            ) {
+                mainImage?.let { AsyncImage(it, p.name, Modifier.fillMaxSize().padding(12.dp), contentScale = ContentScale.Fit) }
+            }
+            if (p.colors.isNotEmpty()) {
+                selected?.name?.let { Text("Colour: $it", style = MaterialTheme.typography.bodySmall, color = TrackerTheme.colors.textTertiary) }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    p.colors.forEach { col ->
+                        val isSel = col.name == selected?.name
+                        Box(
+                            Modifier.size(32.dp).clip(CircleShape).background(hexColor(col.hex))
+                                .border(if (isSel) 2.dp else 1.dp, if (isSel) cs.primary else cs.outlineVariant, CircleShape)
+                                .clickable { selected = col },
+                        )
+                    }
+                }
+            } else if (p.images.size > 1) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    p.images.take(4).forEach {
+                        Box(Modifier.size(72.dp).clip(RoundedCornerShape(Radius.sm)).background(cs.surfaceVariant), contentAlignment = Alignment.Center) {
+                            AsyncImage(it, null, Modifier.fillMaxSize().padding(4.dp), contentScale = ContentScale.Fit)
+                        }
+                    }
+                }
             }
             p.shortDescription?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             (p.specs as? JsonObject)?.let { specs ->

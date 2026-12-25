@@ -44,7 +44,7 @@
           <td>
             <div class="cell-user">
               @php $cover = collect($p->images)->first(); @endphp
-              <span class="icon-circle" style="background:var(--g-mint);border:0;color:var(--brand-strong);overflow:hidden">@if ($cover)<img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($cover) }}" alt="" style="width:100%;height:100%;object-fit:cover">@else<span class="ms">inventory_2</span>@endif</span>
+              <span class="icon-circle" style="background:var(--g-mint);border:0;color:var(--brand-strong);overflow:hidden">@if ($cover)<img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($cover) }}" alt="" style="width:100%;height:100%;object-fit:contain;padding:3px">@else<span class="ms">inventory_2</span>@endif</span>
               <div><div class="n">{{ $p->name }}</div><div class="s">{{ $p->sku ?: '—' }}</div></div>
             </div>
           </td>

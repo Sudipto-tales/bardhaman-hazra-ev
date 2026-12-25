@@ -56,10 +56,10 @@
         <div class="grid grid-2" style="gap:20px;align-items:start">
           <div>
             <div class="pimg hero-img" style="aspect-ratio:4/3;border-radius:12px;background:var(--g-mint);display:flex;align-items:center;justify-content:center;overflow:hidden">
-              @if ($cover)<img src="{{ Storage::disk('public')->url($cover) }}" alt="{{ $product->name }}" style="width:100%;height:100%;object-fit:cover">@else<span class="ms" style="font-size:48px;color:var(--brand-strong)">inventory_2</span>@endif
+              @if ($cover)<img src="{{ Storage::disk('public')->url($cover) }}" alt="{{ $product->name }}" style="width:100%;height:100%;object-fit:contain;padding:10px">@else<span class="ms" style="font-size:48px;color:var(--brand-strong)">inventory_2</span>@endif
             </div>
             @if (count($images) > 1)
-            <div class="thumbs" style="display:flex;gap:8px;margin-top:8px">@foreach ($images as $img)<img src="{{ Storage::disk('public')->url($img) }}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:8px">@endforeach</div>
+            <div class="thumbs" style="display:flex;gap:8px;margin-top:8px">@foreach ($images as $img)<img src="{{ Storage::disk('public')->url($img) }}" alt="" style="width:56px;height:56px;object-fit:contain;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:8px">@endforeach</div>
             @endif
           </div>
           <div>
@@ -72,6 +72,16 @@
               <div><span>Specs</span><b>{{ count((array) $product->specs) }}</b></div>
               <div><span>Photos</span><b>{{ count($images) }}</b></div>
             </div>
+            @if (count((array) $product->colors))
+            <div class="mt-3">
+              <div class="faint" style="font-size:12.5px;margin-bottom:6px">Colours</div>
+              <div class="row wrap" style="gap:10px">
+                @foreach ((array) $product->colors as $c)
+                  <span class="row" style="gap:6px;font-size:13px"><span style="width:18px;height:18px;border-radius:50%;background:{{ $c['hex'] ?? '#888' }};border:1px solid var(--line);display:inline-block"></span>{{ $c['name'] ?? '' }}</span>
+                @endforeach
+              </div>
+            </div>
+            @endif
           </div>
         </div>
       </div>
@@ -93,7 +103,7 @@
 
         <div class="mt-3" data-panel="media" hidden>
           @if (count($images))
-            <div class="media-grid">@foreach ($images as $img)<div class="media-tile"><img src="{{ Storage::disk('public')->url($img) }}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:10px"></div>@endforeach</div>
+            <div class="media-grid">@foreach ($images as $img)<div class="media-tile" style="background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden"><img src="{{ Storage::disk('public')->url($img) }}" alt="" style="width:100%;height:100%;object-fit:contain;padding:8px"></div>@endforeach</div>
           @else
             <div class="empty"><span class="ms">photo_library</span>No photos yet.</div>
           @endif

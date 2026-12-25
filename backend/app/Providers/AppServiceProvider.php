@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Employee;
+use App\Models\Product;
 use App\Models\User;
 use App\Policies\RolePolicy;
 use App\Services\Sms\LogSmsSender;
@@ -15,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use InvalidArgumentException;
 use Spatie\Permission\Models\Role;
@@ -66,6 +68,12 @@ class AppServiceProvider extends ServiceProvider
 
         // Role policy: spatie's Role model sits outside policy discovery (vendor model)
         Gate::policy(Role::class, RolePolicy::class);
+
+        // Scooters page: live "Featured" strip from the catalogue (Storm/Neon/Lima by default)
+        View::composer('site.models', function ($view) {
+            $view->with('featured', Product::where('is_featured', true)->where('is_active', true)
+                ->with('category:id,name')->orderBy('sort_order')->orderBy('name')->get());
+        });
 
         // Staff "last login" column on the Staff page
         Event::listen(Login::class, function (Login $event) {

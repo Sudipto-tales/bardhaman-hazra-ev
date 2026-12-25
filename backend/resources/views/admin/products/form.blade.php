@@ -8,6 +8,9 @@
     use Illuminate\Support\Facades\Storage;
     $action = $product->exists ? route('admin.products.update', $product) : route('admin.products.store');
     $specs = old('specs') ? array_map(null, old('specs.label', []), old('specs.value', [])) : collect($product->specs)->map(fn ($v, $k) => [$k, $v])->values()->all();
+    $colorRows = old('colors') ?: collect($product->colors ?? [])->map(fn ($c) => [
+        'name' => $c['name'] ?? '', 'hex' => $c['hex'] ?? '', 'existing_image' => $c['image'] ?? '',
+    ])->values()->all();
 @endphp
 
 @push('head')
@@ -32,6 +35,7 @@
       <div class="snav-label">App (now)</div>
       <a href="#basic" class="on"><span class="ms">info</span>Basic</a>
       <a href="#photos"><span class="ms">photo_library</span>Photos</a>
+      <a href="#colors"><span class="ms">palette</span>Colours</a>
       <a href="#specs"><span class="ms">list_alt</span>Specs</a>
       <a href="#brochure"><span class="ms">picture_as_pdf</span>Brochure</a>
       <div class="snav-label">Website (Step 16)</div>
@@ -60,8 +64,8 @@
         @if ($product->exists && count((array) $product->images))
         <div class="media-grid mt-3">
           @foreach ((array) $product->images as $path)
-            <div class="media-tile" style="position:relative">
-              <img src="{{ Storage::disk('public')->url($path) }}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:10px">
+            <div class="media-tile" style="position:relative;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden">
+              <img src="{{ Storage::disk('public')->url($path) }}" alt="" style="width:100%;height:100%;object-fit:contain;padding:6px">
               <label class="row" style="gap:6px;font-size:12px;margin-top:4px"><input type="checkbox" class="check" name="remove_images[]" value="{{ $path }}">Remove</label>
             </div>
           @endforeach
@@ -69,6 +73,17 @@
         @endif
         <label class="dropzone mt-3" id="dz"><input type="file" accept="image/*" multiple name="images[]" id="fPhotos"><span class="ms">add_photo_alternate</span><b>Drop photos here or click to choose</b><span>Added when you save</span></label>
         @error('images.*')<span class="err-msg">{{ $message }}</span>@enderror
+      </section>
+
+      <section class="card" id="colors">
+        <div class="row"><div><div class="sec-title">Colours</div><div class="sec-sub">One photo per colour. In the app, swatches let staff swap the photo. Leave empty for products with no colour variants.</div></div><span class="spacer"></span><button type="button" class="btn btn-ghost btn-sm" id="addColor"><span class="ms">add</span>Add colour</button></div>
+        <div class="stack mt-3" id="colorRows" style="gap:12px">
+          @foreach ($colorRows as $i => $row)
+            @include('admin.products._color-row', ['i' => $i, 'row' => $row])
+          @endforeach
+        </div>
+        @error('colors.*.photo')<span class="err-msg">{{ $message }}</span>@enderror
+        @error('colors.*.name')<span class="err-msg">{{ $message }}</span>@enderror
       </section>
 
       <section class="card" id="specs">
@@ -124,6 +139,9 @@
     <div class="row spec-row" style="gap:8px"><input class="input" name="specs[label][]" placeholder="Label, e.g. Voltage"><input class="input" name="specs[value][]" placeholder="Value, e.g. 60 V"><button type="button" class="btn btn-icon btn-sm rm-spec" aria-label="Remove row"><span class="ms">close</span></button></div>
   </template>
 
+  {{-- colour row template (__I__ → a fresh index in JS) --}}
+  <template id="colorTpl">@include('admin.products._color-row', ['i' => '__I__', 'row' => []])</template>
+
   @include('admin.partials.form-errors-style')
 @endsection
 
@@ -132,6 +150,14 @@
   const { $, $$ } = Admin;
   $("#addSpec")?.addEventListener("click", () => $("#specRows").appendChild($("#specTpl").content.cloneNode(true)));
   document.addEventListener("click", ev => { if (ev.target.closest(".rm-spec")) ev.target.closest(".spec-row").remove(); });
+
+  // Colours: each new row gets a unique index so name/hex/photo stay grouped server-side.
+  let colorIdx = {{ count($colorRows) }};
+  $("#addColor")?.addEventListener("click", () => {
+    const html = $("#colorTpl").innerHTML.replaceAll("__I__", "new" + (colorIdx++));
+    $("#colorRows").insertAdjacentHTML("beforeend", html);
+  });
+  document.addEventListener("click", ev => { if (ev.target.closest(".rm-color")) ev.target.closest(".color-row").remove(); });
   // Open the Website / SEO details if they hold a validation error
   @if ($errors->hasAny(['description','price','meta_title','meta_description']))
     document.getElementById("web").open = document.getElementById("seo").open = true;

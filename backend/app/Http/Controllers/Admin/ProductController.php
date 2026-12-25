@@ -211,6 +211,11 @@ class ProductController extends Controller
             'remove_images.*' => ['string'],
             'brochure' => ['nullable', 'file', 'mimes:pdf', 'max:10240'],
             'remove_brochure' => ['nullable', 'boolean'],
+            'colors' => ['nullable', 'array'],
+            'colors.*.name' => ['nullable', 'string', 'max:60'],
+            'colors.*.hex' => ['nullable', 'string', 'max:7'],
+            'colors.*.existing_image' => ['nullable', 'string'],
+            'colors.*.photo' => ['nullable', 'image', 'max:5120'],
             // website block (Step 16)
             'description' => ['nullable', 'string'],
             'price' => ['nullable', 'numeric', 'min:0'],
@@ -250,6 +255,8 @@ class ProductController extends Controller
         }
         $product->images = array_values($images);
 
+        $product->colors = $this->rebuildColors($product, $request) ?: null;
+
         if ($request->boolean('remove_brochure') && $product->brochure_path) {
             Storage::disk('public')->delete($product->brochure_path);
             $product->brochure_path = null;
@@ -281,5 +288,52 @@ class ProductController extends Controller
         }
 
         return $out;
+    }
+
+    /**
+     * Rebuild the per-colour variants from the indexed `colors[i][name|hex|existing_image|photo]` rows.
+     * Stores new photos, preserves kept ones, and deletes colour photos no longer referenced.
+     * Rows with a blank name are dropped. Returns [] when there are no colours.
+     */
+    private function rebuildColors(Product $product, Request $request): array
+    {
+        $rows = $request->input('colors', []);          // text fields, keyed by row index
+        $files = $request->file('colors', []);          // photo files, same keys
+        $oldPaths = collect($product->colors ?? [])->pluck('image')->filter()->all();
+
+        $out = [];
+        $kept = [];
+        foreach ($rows as $i => $row) {
+            $name = trim((string) ($row['name'] ?? ''));
+            if ($name === '') {
+                continue;
+            }
+            $image = ($row['existing_image'] ?? null) ?: null;
+            $photo = $files[$i]['photo'] ?? null;
+            if ($photo) {
+                if ($image) {
+                    Storage::disk('public')->delete($image);
+                }
+                $image = $photo->store('products/colors', 'public');
+            }
+            if ($image) {
+                $kept[] = $image;
+            }
+            $out[] = ['name' => $name, 'hex' => $this->normalizeHex($row['hex'] ?? null), 'image' => $image];
+        }
+
+        foreach (array_diff($oldPaths, $kept) as $orphan) {
+            Storage::disk('public')->delete($orphan);   // colour removed → drop its photo
+        }
+
+        return $out;
+    }
+
+    /** "#rrggbb" / "rrggbb" → "#RRGGBB"; anything else → null. */
+    private function normalizeHex(?string $hex): ?string
+    {
+        $hex = ltrim(trim((string) $hex), '#');
+
+        return preg_match('/^[0-9A-Fa-f]{6}$/', $hex) ? '#'.strtoupper($hex) : null;
     }
 }

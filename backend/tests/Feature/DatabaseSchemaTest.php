@@ -37,7 +37,8 @@ class DatabaseSchemaTest extends TestCase
 
         $this->assertSame(5, Employee::count());
         $this->assertSame(1, Customer::count());
-        $this->assertSame(['Weight' => '2 kg'], Product::first()->specs);
+        $this->assertSame(17, Product::count()); // Dynamo scooter catalogue (ProductSeeder)
+        $this->assertSame('Up to 180 km', Product::where('slug', 'storm')->firstOrFail()->specs['Range']);
     }
 
     public function test_duplicate_location_insert_is_ignored(): void

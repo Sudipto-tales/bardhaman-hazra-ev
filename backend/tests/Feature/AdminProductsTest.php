@@ -105,6 +105,73 @@ class AdminProductsTest extends TestCase
         $this->assertTrue($product->is_active);
     }
 
+    public function test_form_pages_render_with_the_colour_editor(): void
+    {
+        $product = Product::factory()->create(['colors' => [['name' => 'Orange', 'hex' => '#F97316', 'image' => 'products/colors/o.webp']]]);
+        $this->actingAs($this->staff('website_editor'));
+
+        $this->get($this->adminUrl('products/create'))->assertOk()->assertSee('Colours');
+        $this->get($this->adminUrl("products/{$product->id}/edit"))->assertOk()->assertSee('Orange');
+    }
+
+    public function test_create_saves_colours_with_photos_and_drops_blank_rows(): void
+    {
+        Storage::fake('public');
+        $cat = ProductCategory::factory()->create();
+        $this->actingAs($this->staff('website_editor'));
+
+        $this->post($this->adminUrl('products'), [
+            'name' => 'Storm', 'product_category_id' => $cat->id, 'is_active' => '1',
+            'colors' => [
+                '0' => ['name' => 'Orange', 'hex' => '#f97316', 'photo' => UploadedFile::fake()->image('orange.jpg')],
+                '1' => ['name' => '', 'hex' => '#000000'], // blank name → dropped
+            ],
+        ])->assertRedirect();
+
+        $product = Product::where('name', 'Storm')->sole();
+        $this->assertCount(1, $product->colors);
+        $this->assertSame('Orange', $product->colors[0]['name']);
+        $this->assertSame('#F97316', $product->colors[0]['hex']);   // normalised
+        Storage::disk('public')->assertExists($product->colors[0]['image']);
+    }
+
+    public function test_update_keeps_existing_colour_photo_and_deletes_a_removed_one(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('products/colors/keep.webp', 'a');
+        Storage::disk('public')->put('products/colors/gone.webp', 'b');
+
+        $product = Product::factory()->create(['colors' => [
+            ['name' => 'Orange', 'hex' => '#F97316', 'image' => 'products/colors/keep.webp'],
+            ['name' => 'Blue', 'hex' => '#2563EB', 'image' => 'products/colors/gone.webp'],
+        ]]);
+        $this->actingAs($this->staff('website_editor'));
+
+        // Repost only the Orange row (keeping its existing photo); Blue is omitted → removed.
+        $this->put($this->adminUrl("products/{$product->id}"), [
+            'name' => $product->name, 'product_category_id' => $product->product_category_id, 'is_active' => '1',
+            'colors' => ['0' => ['name' => 'Orange', 'hex' => '#F97316', 'existing_image' => 'products/colors/keep.webp']],
+        ])->assertRedirect();
+
+        $product->refresh();
+        $this->assertCount(1, $product->colors);
+        $this->assertSame('products/colors/keep.webp', $product->colors[0]['image']);
+        Storage::disk('public')->assertExists('products/colors/keep.webp');
+        Storage::disk('public')->assertMissing('products/colors/gone.webp'); // orphan cleaned up
+    }
+
+    public function test_clearing_all_colours_sets_null(): void
+    {
+        $product = Product::factory()->create(['colors' => [['name' => 'Orange', 'hex' => '#F97316', 'image' => null]]]);
+        $this->actingAs($this->staff('website_editor'));
+
+        $this->put($this->adminUrl("products/{$product->id}"), [
+            'name' => $product->name, 'product_category_id' => $product->product_category_id, 'is_active' => '1',
+        ])->assertRedirect();
+
+        $this->assertNull($product->refresh()->colors);
+    }
+
     public function test_duplicate_sku_is_rejected(): void
     {
         $cat = ProductCategory::factory()->create();
