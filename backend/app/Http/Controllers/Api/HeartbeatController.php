@@ -31,7 +31,8 @@ class HeartbeatController extends Controller
 
         /** @var Employee $employee */
         $employee = $request->user();
-        $employee->forceFill(['device_state' => $data, 'heartbeat_at' => now()])->saveQuietly();
+        $employee->forceFill(['device_state' => $data, 'heartbeat_at' => now()]
+            + (isset($data['battery']) ? ['last_battery' => $data['battery']] : []))->saveQuietly();   // newest battery for the live map
 
         $working = $data['checked_in'] && ! $data['on_break'];
         $permissionOk = $data['permission'] === 'granted' && $data['precise'];

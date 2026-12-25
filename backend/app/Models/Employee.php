@@ -185,7 +185,7 @@ class Employee extends Authenticatable
         $now = now(config('app.display_timezone'));
         $today = $this->attendances()->where('at', '>=', $now->copy()->startOfDay()->utc());
 
-        $last = (clone $today)->latest('at')->latest('id')->first(['type', 'at', 'break_type']);
+        $last = (clone $today)->newestFirst()->first(['type', 'at', 'break_type']);
         $checkedIn = in_array($last?->type, ['in', 'break_start', 'break_end'], true);
         $onBreak = $last?->type === 'break_start';
 

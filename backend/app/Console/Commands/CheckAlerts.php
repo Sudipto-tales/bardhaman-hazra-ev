@@ -29,7 +29,7 @@ class CheckAlerts extends Command
         AlertNotifier::digest(fn () => Employee::where('is_active', true)->each(function (Employee $e) use ($cfg, $tz, $now, $local, $holidays, $longAgo) {
             $offDay = WorkCalendar::offRule($local, $holidays, $e->id) !== null;   // holiday, weekly off or leave
             $last = $e->attendances()->where('at', '>=', $local->copy()->startOfDay()->utc())
-                ->latest('at')->latest('id')->first();
+                ->newestFirst()->first();
             $working = in_array($last?->type, ['in', 'break_end'], true);
             $onBreak = $last?->type === 'break_start';
             $state = $e->device_state ?? [];

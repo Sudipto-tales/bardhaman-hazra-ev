@@ -21,7 +21,7 @@ final class LiveBoard
         $dayStart = $today->copy()->startOfDay()->utc();
         $cfg = config('tracker.map');
 
-        $punches = Attendance::where('at', '>=', $dayStart)->orderBy('at')->orderBy('id')->get()->groupBy('employee_id');
+        $punches = Attendance::where('at', '>=', $dayStart)->oldestFirst()->get()->groupBy('employee_id');
 
         $stateTypes = collect(config('alerts.types'))->filter(fn ($t) => $t[2])->keys();
         $alerts = Alert::where(fn ($q) => $q->whereNull('resolved_at')->whereIn('type', $stateTypes))

@@ -21,7 +21,9 @@ Artisan::command('attendance:auto-checkout', function () {
     $count = 0;
 
     foreach (Employee::pluck('id') as $employeeId) {
-        $last = Attendance::where('employee_id', $employeeId)->latest('at')->first();
+        // newestFirst: a check-out during a break (break_end + out, same second) counts as checked out,
+        // else the closed day looks open and gets a second, wrong (auto) check-out
+        $last = Attendance::where('employee_id', $employeeId)->newestFirst()->first();
         if (! in_array($last?->type, ['in', 'break_start', 'break_end'], true) || $last->at->gte($todayStart)) {
             continue; // checked out, or checked in today (still working)
         }

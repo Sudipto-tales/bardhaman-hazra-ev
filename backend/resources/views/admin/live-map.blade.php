@@ -225,7 +225,7 @@
   function select(id) {
     const changed = selected !== id;
     selected = id;
-    if (changed) routeDate = CFG.today;
+    if (changed) { routeDate = CFG.today; routeData = null; }
     renderList(); drawMarkers();
     renderDetail(true);
     const e = E.find(x => x.id === id);
@@ -235,10 +235,18 @@
   function renderDetail(full) {
     const e = E.find(x => x.id === selected), d = $("#detail");
     if (!e) return closeDetail();
-    const s = routeData ? routeData.summary : { km: e.km, visits: e.visits, stops: e.stops };
+    // Today: the poll's numbers are the newest (route reloads only every 3 min); past days: the route's
+    const s = routeData && routeDate !== CFG.today ? routeData.summary : routeData
+      ? { km: Math.max(e.km, routeData.summary.km), visits: Math.max(e.visits, routeData.summary.visits), stops: Math.max(e.stops, routeData.summary.stops) }
+      : { km: e.km, visits: e.visits, stops: e.stops };
+    const statsHTML = `
+        <div><b>${s.km}</b><span>km</span></div>
+        <div><b>${s.visits}</b><span>visits</span></div>
+        <div><b>${routeDate === CFG.today && e.battery !== null ? e.battery + "%" : s.stops}</b><span>${routeDate === CFG.today && e.battery !== null ? "battery" : "stops"}</span></div>`;
     if (!full && $("#detStatus")) {
       $("#detStatus").innerHTML = badgeOf(e);
       $("#detAge").textContent = lastPointText(e);
+      $("#detStats").innerHTML = statsHTML;
       return;
     }
     d.innerHTML = `
@@ -249,10 +257,7 @@
       <div class="mt-2" id="detStatus">${badgeOf(e)}</div>
       <div class="faint mt-1" style="font-size:12px" id="detAge">${lastPointText(e)}</div>
       <div class="row mt-2" style="gap:8px"><label class="faint" style="font-size:12px" for="rDate">Route of</label><input type="date" class="input" id="rDate" value="${routeDate}" max="${CFG.today}" style="height:34px;flex:1"></div>
-      <div class="mini-stats" id="detStats">
-        <div><b>${s.km}</b><span>km</span></div>
-        <div><b>${s.visits}</b><span>visits</span></div>
-        <div><b>${routeDate === CFG.today && e.battery !== null ? e.battery + "%" : s.stops}</b><span>${routeDate === CFG.today && e.battery !== null ? "battery" : "stops"}</span></div>
+      <div class="mini-stats" id="detStats">${statsHTML}
       </div>
       <div id="playBox"></div>
       <div class="row mt-2">

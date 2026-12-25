@@ -63,6 +63,17 @@ class AlertTest extends TestCase
         $this->assertNotNull($alert->fresh()->resolved_at);
     }
 
+    public function test_heartbeat_keeps_the_latest_battery_for_the_live_map(): void
+    {
+        $this->employee->forceFill(['last_battery' => 90])->save();
+
+        $this->heartbeat(['battery' => 64])->assertNoContent();
+        $this->assertSame(64, $this->employee->fresh()->last_battery);
+
+        $this->heartbeat(['battery' => null])->assertNoContent();             // no reading: keep the last one
+        $this->assertSame(64, $this->employee->fresh()->last_battery);
+    }
+
     public function test_no_phone_alerts_while_on_break(): void
     {
         $this->heartbeat(['gps_on' => false, 'tracking' => false, 'on_break' => true])->assertNoContent();

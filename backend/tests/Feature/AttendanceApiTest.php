@@ -100,6 +100,25 @@ class AttendanceApiTest extends TestCase
         $this->assertSame(['break_end', 'out'], Attendance::where('source', 'auto')->orderBy('id')->pluck('type')->all());
     }
 
+    public function test_check_out_during_a_break_is_not_closed_again_at_midnight(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-04 10:00', 'Asia/Kolkata'));
+        $this->send()->assertCreated();
+        $this->send(['type' => 'break_start', 'break_type' => 'tea', 'at' => now()->addHours(3)->getTimestampMs()])->assertCreated();
+        $at = now()->addHours(8)->getTimestampMs();                  // 18:00: break_end + out in the same ms
+        $this->send(['type' => 'out', 'at' => $at])->assertCreated();   // stored in either order (admin adds, retries)
+        $this->send(['type' => 'break_end', 'at' => $at])->assertCreated();
+
+        $this->travelTo(Carbon::parse('2026-12-04 19:00', 'Asia/Kolkata'));   // login on a new phone: not checked in
+        $this->getJson('http://'.config('app.api_domain').'/me')
+            ->assertJsonPath('employee.attendance_today.checked_in', false);
+
+        $this->travelTo(Carbon::parse('2026-12-05 00:20', 'Asia/Kolkata'));
+        $this->artisan('attendance:auto-checkout')->assertSuccessful();
+
+        $this->assertSame(0, Attendance::where('source', 'auto')->count());
+    }
+
     public function test_me_reports_checked_in_today(): void
     {
         $this->send()->assertCreated();
