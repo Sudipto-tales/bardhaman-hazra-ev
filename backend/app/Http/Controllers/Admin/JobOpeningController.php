@@ -32,7 +32,7 @@ class JobOpeningController extends Controller
         ], 'order');
 
         return view('admin.jobs.index', [
-            'openings' => $query->paginate(ListQuery::perPage())->withQueryString(),
+            'openings' => $query->paginate(ListQuery::perPage(gridable: true))->withQueryString(),
             'departments' => JobOpening::DEPARTMENTS,
             'stats' => [
                 'total' => JobOpening::count(),

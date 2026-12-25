@@ -2,7 +2,7 @@
   Server version of admin.js table(): same markup (card table-card, toolbar, tbl, table-foot, pager).
   Search / filters / sort / page are query-string params; rows come from the slot.
   columns: [['label' => 'Name', 'sort' => 'name', 'align' => 'r'], …]  filters: [['name' => 'role', 'label' => 'Role', 'options' => [value => label]], …]
-  gridable + `cards` slot (18g): List/Grid toggle (?view=grid). Grid mode renders the slot as cards, shows a
+  gridable + `cards` slot (18g): List/Grid toggle; grid is the default, ?view=table shows rows (18h). Grid mode renders the slot as cards, shows a
   Sort select (column headers are gone) and pages by ListQuery::perPage() (24 in grid). The last choice per
   page is kept in localStorage (layout script, [data-view-key]).
 --}}
@@ -11,7 +11,7 @@
     $sort = (string) request('sort', '');
     $key = ltrim($sort, '-');
     $pageName = $paginator->getPageName();
-    $grid = $gridable && request('view') === 'grid';
+    $grid = $gridable && request('view') !== 'table';   // grid is the default where offered (18h)
     $keep = fn (array $except) => collect(request()->query())->except($except)->filter(fn ($v) => $v !== null && $v !== '');
     $sortable = collect($columns)->filter(fn ($c) => ! empty($c['sort']));
     $viewUrl = fn (string $v) => request()->fullUrlWithQuery(['view' => $v, $pageName => null]);

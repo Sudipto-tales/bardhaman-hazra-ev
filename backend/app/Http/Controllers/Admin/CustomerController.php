@@ -34,7 +34,7 @@ class CustomerController extends Controller
         ], 'name');
 
         return view('admin.customers.index', [
-            'customers' => $query->paginate(ListQuery::perPage())->withQueryString(),
+            'customers' => $query->paginate(ListQuery::perPage(gridable: true))->withQueryString(),
             'areas' => Customer::whereNotNull('area')->distinct()->orderBy('area')->pluck('area'),
         ]);
     }

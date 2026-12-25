@@ -48,13 +48,14 @@ class AdminRowActionsTest extends TestCase
         $this->actingAs($this->staff('super_admin'));
 
         foreach (['products', 'posts', 'news', 'jobs', 'customers', 'employees', 'staff'] as $page) {
+            // Grid is the default (18h); ?view=table switches to rows.
             $this->get($this->adminUrl($page))->assertOk()
-                ->assertSee('data-view-key="', false)->assertSee('class="tbl"', false)->assertSee('row-acts', false)
-                ->assertDontSee('class="card-grid"', false);
+                ->assertSee('data-view-key="', false)->assertSee('class="card-grid"', false)->assertSee('ent-card', false)
+                ->assertSee('row-acts', false)->assertDontSee('class="tbl"', false);
 
-            $this->get($this->adminUrl("$page?view=grid"))->assertOk()
-                ->assertSee('class="card-grid"', false)->assertSee('ent-card', false)->assertSee('row-acts', false)
-                ->assertDontSee('class="tbl"', false);
+            $this->get($this->adminUrl("$page?view=table"))->assertOk()
+                ->assertSee('class="tbl"', false)->assertSee('row-acts', false)
+                ->assertDontSee('class="card-grid"', false);
         }
     }
 
@@ -81,7 +82,8 @@ class AdminRowActionsTest extends TestCase
             ->assertSee('aria-label="Sort"', false)
             ->assertSee('<option value="name" selected', false);
 
-        $this->get($this->adminUrl('customers?area=Kothrud'))->assertSee('Showing 1–10 of 30');
+        $this->get($this->adminUrl('customers?area=Kothrud'))->assertSee('Showing 1–24 of 30');          // grid by default
+        $this->get($this->adminUrl('customers?view=table&area=Kothrud'))->assertSee('Showing 1–10 of 30');
     }
 
     // ---------- Actions follow permissions ----------

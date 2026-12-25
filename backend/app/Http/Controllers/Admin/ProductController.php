@@ -42,7 +42,7 @@ class ProductController extends Controller
             ->whereBetween('visits.submitted_at', [$from, $to])->count();
 
         return view('admin.products.index', [
-            'products' => $query->paginate(ListQuery::perPage())->withQueryString(),
+            'products' => $query->paginate(ListQuery::perPage(gridable: true))->withQueryString(),
             'categories' => ProductCategory::withCount('products')->orderBy('sort_order')->orderBy('name')->get(),
             'stats' => [
                 'total' => Product::count(),

@@ -36,7 +36,7 @@ class EmployeeController extends Controller
         ListQuery::sort($query, $request, ['name' => 'name', 'seen' => 'last_seen_at', 'battery' => 'last_battery'], 'name');
 
         return view('admin.employees.index', [
-            'employees' => $query->paginate(ListQuery::perPage())->withQueryString(),
+            'employees' => $query->paginate(ListQuery::perPage(gridable: true))->withQueryString(),
             'stats' => [
                 'active' => Employee::where('is_active', true)->count(),
                 'seenToday' => Employee::where('is_active', true)->where('last_seen_at', '>=', $today->copy()->utc())->count(),

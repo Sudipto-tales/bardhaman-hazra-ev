@@ -36,9 +36,14 @@ class ListQuery
         return $query->orderBy($column, str_starts_with($sort, '-') ? 'desc' : 'asc');
     }
 
-    /** 10 rows in list view; 24 cards in grid view (?view=grid, 18g) — fills 2/3/4 columns evenly. */
-    public static function perPage(): int
+    /**
+     * 10 rows in list view; 24 cards in grid view — fills 2/3/4 columns evenly.
+     * Lists that offer a grid ($gridable) show it by default; ?view=table switches to rows (18h).
+     */
+    public static function perPage(bool $gridable = false): int
     {
-        return request()->query('view') === 'grid' ? 24 : 10;
+        $view = request()->query('view');
+
+        return ($gridable ? $view !== 'table' : $view === 'grid') ? 24 : 10;
     }
 }

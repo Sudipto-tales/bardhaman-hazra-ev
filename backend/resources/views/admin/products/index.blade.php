@@ -41,7 +41,7 @@
         ['label' => 'Specs', 'align' => 'r'],
         ['label' => 'Photos', 'align' => 'r'],
         ['label' => 'Shown', 'sort' => 'order'],
-        ['label' => 'Used', 'align' => 'r', 'sort' => 'used'],
+        ['label' => 'In visits', 'align' => 'r', 'sort' => 'used'],
         ['label' => '', 'align' => 'r'],
       ])"
       empty="No products match these filters.">
@@ -60,14 +60,17 @@
           <td class="r">{{ count((array) $p->images) ?: '—' }}</td>
           <td>
             @if ($canEdit)
-              <label class="switch" onclick="event.stopPropagation()" title="Show in the app">
-                <input type="checkbox" class="row-shown" data-id="{{ $p->id }}" @checked($p->is_active)><i></i>
-              </label>
+              <span class="toggle-cell {{ $p->is_active ? 'on' : '' }}" onclick="event.stopPropagation()">
+                <label class="switch" title="Show in the app">
+                  <input type="checkbox" class="row-shown" data-id="{{ $p->id }}" @checked($p->is_active) aria-label="Show {{ $p->name }} in the app"><i></i>
+                </label>
+                <span class="state">{{ $p->is_active ? 'Shown' : 'Hidden' }}</span>
+              </span>
             @else
               <span class="badge {{ $p->is_active ? 'success' : 'neutral' }}">{{ $p->is_active ? 'Shown' : 'Hidden' }}</span>
             @endif
           </td>
-          <td class="r">{{ $p->visit_items_count ?: '—' }}</td>
+          <td class="r" title="{{ $p->visit_items_count ? 'Used in '.$p->visit_items_count.' visit report line(s)' : 'Not in any visit report yet' }}">@if ($p->visit_items_count)<b>{{ $p->visit_items_count }}</b>@else<span class="faint">0</span>@endif</td>
           <td class="r"><x-admin.row-actions :view="$acts($p)['view']" :edit="$acts($p)['edit']" :delete="$acts($p)['delete']" :blocked="$acts($p)['blocked']" :name="$p->name" /></td>
         </tr>
       @endforeach
@@ -78,10 +81,17 @@
             @if ($canEdit)<input type="checkbox" class="check" data-sel="{{ $p->id }}" aria-label="Select {{ $p->name }}">@endif
             <x-slot:badge>@if (count((array) $p->images))<span class="badge neutral"><span class="ms">photo_library</span>{{ count((array) $p->images) }}</span>@else<span class="badge warn"><span class="ms">hide_image</span>No photos</span>@endif</x-slot:badge>
             <x-slot:meta>
-              <span class="badge {{ $p->is_active ? 'success' : 'neutral' }}"><span class="ms">{{ $p->is_active ? 'visibility' : 'visibility_off' }}</span>{{ $p->is_active ? 'In app' : 'Hidden' }}</span>
+              @if ($canEdit)
+                <span class="toggle-cell {{ $p->is_active ? 'on' : '' }}">
+                  <label class="switch" title="Show in the app"><input type="checkbox" class="row-shown" data-id="{{ $p->id }}" @checked($p->is_active) aria-label="Show {{ $p->name }} in the app"><i></i></label>
+                  <span class="state">{{ $p->is_active ? 'Shown' : 'Hidden' }}</span>
+                </span>
+              @else
+                <span class="badge {{ $p->is_active ? 'success' : 'neutral' }}"><span class="ms">{{ $p->is_active ? 'visibility' : 'visibility_off' }}</span>{{ $p->is_active ? 'In app' : 'Hidden' }}</span>
+              @endif
               <span>{{ count((array) $p->specs) }} specs</span>
             </x-slot:meta>
-            <x-slot:foot>{{ $p->visit_items_count ? $p->visit_items_count.' in visits' : 'Not used yet' }}</x-slot:foot>
+            <x-slot:foot>{{ $p->visit_items_count ? 'In '.$p->visit_items_count.' visit report line(s)' : 'Not in any visit report yet' }}</x-slot:foot>
             <x-slot:actions><x-admin.row-actions :view="$a['view']" :edit="$a['edit']" :delete="$a['delete']" :blocked="$a['blocked']" :name="$p->name" /></x-slot:actions>
           </x-admin.grid-card>
         @endforeach
@@ -159,7 +169,11 @@
 
   @can('update', App\Models\Product::class)
   // Per-row "show in app" toggle → bulk show/hide with one id
-  $$(".row-shown").forEach(cb => cb.addEventListener("change", () => submitBulk(cb.checked ? "show" : "hide", [cb.dataset.id])));
+  $$(".row-shown").forEach(cb => cb.addEventListener("change", () => {
+    const cell = cb.closest(".toggle-cell");
+    if (cell) { cell.classList.toggle("on", cb.checked); cell.querySelector(".state").textContent = cb.checked ? "Shown" : "Hidden"; }
+    submitBulk(cb.checked ? "show" : "hide", [cb.dataset.id]);
+  }));
 
   // Selection + bulk bar
   const sel = new Set();

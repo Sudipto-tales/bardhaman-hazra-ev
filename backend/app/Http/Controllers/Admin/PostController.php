@@ -34,7 +34,7 @@ class PostController extends Controller
         ], '-date');
 
         return view('admin.posts.index', [
-            'posts' => $query->paginate(ListQuery::perPage())->withQueryString(),
+            'posts' => $query->paginate(ListQuery::perPage(gridable: true))->withQueryString(),
             'categories' => PostCategory::orderBy('sort_order')->orderBy('name')->get(),
             'stats' => [
                 'total' => Post::count(),

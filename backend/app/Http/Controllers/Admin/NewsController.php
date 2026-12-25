@@ -32,7 +32,7 @@ class NewsController extends Controller
         ], '-date');
 
         return view('admin.news.index', [
-            'articles' => $query->paginate(ListQuery::perPage())->withQueryString(),
+            'articles' => $query->paginate(ListQuery::perPage(gridable: true))->withQueryString(),
             'categories' => NewsArticle::CATEGORIES,
             'stats' => [
                 'total' => NewsArticle::count(),

@@ -490,12 +490,19 @@ table.tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size
 .field label { font-size: 13px; font-weight: 600; }
 .field .hint { font-size: 12px; color: var(--text-3); }
 .field .input, .field .select { width: 100%; height: 42px; }
-.switch { position: relative; width: 46px; height: 28px; flex: none; }
+/* <label class="switch"> is inline by default → block box so width/height apply and it sits on the text's middle (18h). */
+.switch { position: relative; display: inline-block; vertical-align: middle; width: 46px; height: 28px; flex: none; }
 .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
-.switch i { position: absolute; inset: 0; border-radius: var(--pill); background: var(--line-strong); transition: background-color .25s; cursor: pointer; }
-.switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); transition: transform .3s cubic-bezier(.3,1.4,.5,1); }
-.switch input:checked + i { background: var(--brand); }
+.switch i { position: absolute; inset: 0; border-radius: var(--pill); background: color-mix(in srgb, var(--ink) 28%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent); transition: background-color .25s; cursor: pointer; }
+.switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25); transition: transform .3s cubic-bezier(.3,1.4,.5,1); }
+.switch input:checked + i { background: var(--brand); box-shadow: none; }
 .switch input:checked + i::after { transform: translateX(18px); }
+.switch input:focus-visible + i { outline: 3px solid var(--brand-faint); outline-offset: 2px; }
+.switch input:disabled + i { opacity: .5; cursor: not-allowed; }
+/* Switch + its state word in a table cell / card ("Shown" / "Hidden"). */
+.toggle-cell { display: inline-flex; align-items: center; gap: 8px; vertical-align: middle; font-size: 13px; font-weight: 600; }
+.toggle-cell .state { min-width: 46px; color: var(--text-3); }
+.toggle-cell .switch input:checked ~ .state, .toggle-cell.on .state { color: var(--brand-strong); }
 .check { width: 18px; height: 18px; accent-color: var(--brand); }
 
 /* ---------- Drawer, modal, dropdown, toast ---------- */

@@ -29,7 +29,7 @@ class StaffController extends Controller
         ListQuery::sort($query, $request, ['name' => 'name', 'last' => 'last_login_at'], 'name');
 
         return view('admin.staff.index', [
-            'staff' => $query->paginate(ListQuery::perPage())->withQueryString(),
+            'staff' => $query->paginate(ListQuery::perPage(gridable: true))->withQueryString(),
             'roles' => Role::where('guard_name', 'web')->orderBy('id')->get(),
             'assignable' => $this->assignableRoles($request->user()),
             'stats' => [

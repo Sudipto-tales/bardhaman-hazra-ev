@@ -9,8 +9,8 @@
     const params = new URLSearchParams(location.search);
     let saved = null;
     try { saved = localStorage.getItem(key); } catch (e) {}
-    if (!params.has("view") && saved === "grid" && seg.dataset.view !== "grid") {
-      params.set("view", "grid"); params.delete("page");
+    if (!params.has("view") && saved === "table" && seg.dataset.view !== "table") {
+      params.set("view", "table"); params.delete("page");
       location.replace(location.pathname + "?" + params + location.hash);
       return;
     }
