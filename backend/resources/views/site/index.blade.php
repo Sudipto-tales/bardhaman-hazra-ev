@@ -1579,7 +1579,7 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
 <!-- ══════════ FINAL CTA — scroll-scrubbed zoom ══════════ -->
 <section class="fin" id="final">
   <div class="fin__pin">
-    <div class="fin__img"><img src="{{ asset('assets/storm.webp') }}" alt="" loading="lazy"></div>
+    <div class="fin__img"><img src="{{ asset('assets/feature-scooters-rider.webp') }}" alt="" loading="lazy"></div>
     <div class="fin__txt wrap">
       <div class="kicker"><b>●</b> Free · 20 minutes · no obligation</div>
       <h2 class="fin__h"><span class="ln"><span>Try one</span></span><span class="ln"><span><span class="it">out</span> today.</span></span></h2>
@@ -1768,13 +1768,15 @@ $('#collTrack').innerHTML=family.map(m=>`
   <h3>${m.n}</h3>
   <div class="pcard__specs"><div>${m.km||'—'}<small>km range</small></div><div>${m.chg||'4–5 hrs'}<small>charge</small></div><div>${m.warr||'—'}<small>warranty</small></div></div>
   <div class="pcard__row"><div class="pcard__price">Price on request<small>Contact your dealer</small></div>
-   <div class="sw">${(m.sw||[]).map((s,k)=>`<button class="${k?'':'on'}" style="--c:${Array.isArray(s)?s[0]:s}" aria-label="Colour ${k+1}"></button>`).join('')}</div></div>
+   <div class="sw">${(m.sw||[]).map((s,k)=>{const a=Array.isArray(s),im=a?s[2]||'':'';return `<button class="${(im?im===m.img:!k)?'on':''}" style="--c:${a?s[0]:s}" data-img="${im}" title="${a?s[1]||'':''}" aria-label="${a&&s[1]?s[1]:'Colour '+(k+1)}"></button>`}).join('')}</div></div>
   <div class="pcard__foot"><a class="btn btn--ink" style="padding:14px 20px" href="#ride">Test ride</a></div>
   <div class="cut cut--br" style="--r:20px"><a class="rbtn" href="{{ route('site.models') }}" aria-label="Explore ${m.n}"><i data-lucide="arrow-up-right"></i></a></div>
  </article>`).join('');
 $('#collTrack').addEventListener('click',e=>{const b=e.target.closest('.sw button');if(!b)return;
   b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
-  b.closest('.pcard').style.setProperty('--c',b.style.getPropertyValue('--c'))});
+  const card=b.closest('.pcard');card.style.setProperty('--c',b.style.getPropertyValue('--c'));
+  const im=b.dataset.img,ph=card.querySelector('.pcard__media img');if(!im||!ph||ph.getAttribute('src')===im)return;
+  const pre=new Image();pre.onload=pre.onerror=()=>{ph.src=im;ph.alt=`${card.querySelector('h3').textContent} in ${b.title||'this colour'}`};pre.src=im});
 function segMove(){const on=$('#chem .on');if(!on)return;const ind=$('#chem i');ind.style.width=on.offsetWidth+'px';ind.style.transform=`translateX(${on.offsetLeft}px)`}
 
 /* ───────── HIGHLIGHTS stack ───────── */
