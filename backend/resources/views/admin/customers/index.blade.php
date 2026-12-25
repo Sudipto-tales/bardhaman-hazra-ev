@@ -10,9 +10,17 @@
     @endcan
   </div>
 
-  <x-admin.table id="tbl" :paginator="$customers" search="Search…"
+  @php
+    $acts = fn ($c) => [
+      'view' => route('admin.customers.show', $c),
+      'edit' => auth()->user()->can('update', $c) ? route('admin.customers.show', [$c, 'edit' => 1]) : null,
+      'delete' => auth()->user()->can('delete', $c) && ! $c->visits_count ? route('admin.customers.destroy', $c) : null,
+      'blocked' => auth()->user()->can('delete', $c) && $c->visits_count ? 'Has visit reports — can’t be deleted' : null,
+    ];
+  @endphp
+  <x-admin.table id="tbl" :paginator="$customers" search="Search…" gridable
     :filters="[['name' => 'area', 'label' => 'Area', 'options' => $areas->mapWithKeys(fn ($a) => [$a => $a])->all()], ['name' => 'type', 'label' => 'Type', 'options' => config('visits.store_types')]]"
-    :columns="[['label' => 'Store', 'sort' => 'name'], ['label' => 'Owner', 'sort' => 'owner'], ['label' => 'Phone'], ['label' => 'Visits', 'align' => 'r', 'sort' => 'visits'], ['label' => 'Deal value', 'align' => 'r', 'sort' => 'deal'], ['label' => 'Pending', 'align' => 'r'], ['label' => 'Rating', 'sort' => 'rating'], ['label' => 'Last visit', 'sort' => 'last']]">
+    :columns="[['label' => 'Store', 'sort' => 'name'], ['label' => 'Owner', 'sort' => 'owner'], ['label' => 'Phone'], ['label' => 'Visits', 'align' => 'r', 'sort' => 'visits'], ['label' => 'Deal value', 'align' => 'r', 'sort' => 'deal'], ['label' => 'Pending', 'align' => 'r'], ['label' => 'Rating', 'sort' => 'rating'], ['label' => 'Last visit', 'sort' => 'last'], ['label' => '', 'align' => 'r']]">
     @foreach ($customers as $c)
       @php $pending = (float) $c->visits_sum_total_amount - (float) $c->visits_sum_paid_amount; @endphp
       <tr class="clickable" data-href="{{ route('admin.customers.show', $c) }}">
@@ -24,8 +32,24 @@
         <td class="r">@if ($pending > 0)<b style="color:var(--warn)">{{ Money::inr($pending) }}</b>@else<span class="badge success"><span class="ms">done_all</span>Clear</span>@endif</td>
         <td>@include('admin.partials.stars', ['n' => $c->visits_avg_rating ? (int) round($c->visits_avg_rating) : null])</td>
         <td><span class="faint">{{ $c->visits_max_submitted_at ? \Illuminate\Support\Carbon::parse($c->visits_max_submitted_at)->diffForHumans() : 'Never' }}</span></td>
+        <td class="r">@php $x = $acts($c); @endphp<x-admin.row-actions :view="$x['view']" :edit="$x['edit']" :delete="$x['delete']" :blocked="$x['blocked']" :name="$c->name" confirm="Its contacts are deleted too." /></td>
       </tr>
     @endforeach
+    <x-slot:cards>
+      @foreach ($customers as $c)
+        @php $x = $acts($c); $pending = (float) $c->visits_sum_total_amount - (float) $c->visits_sum_paid_amount; @endphp
+        <x-admin.grid-card :href="$x['view']" :title="$c->name" :sub="collect([$c->area, $c->city])->filter()->implode(', ') ?: ($c->owner_name ?: '—')">
+          <x-slot:avatar><span class="icon-circle" style="background:var(--g-mint);border:0;color:var(--brand-strong)"><span class="ms">storefront</span></span></x-slot:avatar>
+          <x-slot:meta>
+            <span><span class="ms" style="font-size:15px;vertical-align:-3px">call</span> {{ $c->phone }}</span>
+            <span class="badge neutral">{{ $c->visits_count }} visits</span>
+            @if ($pending > 0)<span class="badge warn">{{ Money::inr($pending) }} pending</span>@endif
+          </x-slot:meta>
+          <x-slot:foot>{{ Money::inr($c->visits_sum_total_amount) }} deals</x-slot:foot>
+          <x-slot:actions><x-admin.row-actions :view="$x['view']" :edit="$x['edit']" :delete="$x['delete']" :blocked="$x['blocked']" :name="$c->name" confirm="Its contacts are deleted too." /></x-slot:actions>
+        </x-admin.grid-card>
+      @endforeach
+    </x-slot:cards>
   </x-admin.table>
 
   @can('create', App\Models\Customer::class)
@@ -49,7 +73,6 @@
 @push('scripts')
 <script>
   const { drawer, $ } = Admin;
-  document.addEventListener("click", ev => { const tr = ev.target.closest("tr[data-href]"); if (tr && !ev.target.closest("button,a,input")) location.href = tr.dataset.href; });
   const nb = $("#newBtn");
   if (nb) {
     const open = () => drawer({ title: "New customer", body: $("#custForm").innerHTML,

@@ -124,12 +124,7 @@ class ProductController extends Controller
             return back()->with('toast', __('Used in visit reports — hide it instead of deleting.'))->with('toast_icon', 'error');
         }
 
-        foreach ((array) $product->images as $path) {
-            Storage::disk('public')->delete($path);
-        }
-        if ($product->brochure_path) {
-            Storage::disk('public')->delete($product->brochure_path);
-        }
+        $this->deleteFiles($product);
         $product->delete();
 
         return redirect()->route('admin.products.index')->with('toast', __('Product deleted'));
@@ -177,12 +172,7 @@ class ProductController extends Controller
         $deletable = $all->where('visit_items_count', 0);
 
         foreach ($deletable as $product) {
-            foreach ((array) $product->images as $path) {
-                Storage::disk('public')->delete($path);
-            }
-            if ($product->brochure_path) {
-                Storage::disk('public')->delete($product->brochure_path);
-            }
+            $this->deleteFiles($product);
             $product->delete();
         }
 
@@ -216,6 +206,11 @@ class ProductController extends Controller
             'colors.*.hex' => ['nullable', 'string', 'max:7'],
             'colors.*.existing_image' => ['nullable', 'string'],
             'colors.*.photo' => ['nullable', 'image', 'max:5120'],
+            'colors.*.existing_cut' => ['nullable', 'string'],
+            'colors.*.cut_photo' => ['nullable', 'image', 'max:5120'],
+            'colors.*.remove_cut' => ['nullable', 'boolean'],
+            'cutout' => ['nullable', 'image', 'max:5120'],
+            'remove_cutout' => ['nullable', 'boolean'],
             // website block (Step 16)
             'description' => ['nullable', 'string'],
             'price' => ['nullable', 'numeric', 'min:0'],
@@ -256,6 +251,19 @@ class ProductController extends Controller
         $product->images = array_values($images);
 
         $product->colors = $this->rebuildColors($product, $request) ?: null;
+
+        // Background-free cover for the website's Scooters page only (originals stay untouched).
+        if ($request->boolean('remove_cutout') && $product->cutout) {
+            Storage::disk('public')->delete($product->cutout);
+            $product->cutout = null;
+        }
+        if ($request->hasFile('cutout')) {
+            $old = $product->cutout;
+            $product->cutout = $request->file('cutout')->store('products/cutouts', 'public');
+            if ($old) {
+                Storage::disk('public')->delete($old);
+            }
+        }
 
         if ($request->boolean('remove_brochure') && $product->brochure_path) {
             Storage::disk('public')->delete($product->brochure_path);
@@ -299,7 +307,11 @@ class ProductController extends Controller
     {
         $rows = $request->input('colors', []);          // text fields, keyed by row index
         $files = $request->file('colors', []);          // photo files, same keys
-        $oldPaths = collect($product->colors ?? [])->pluck('image')->filter()->all();
+        $old = collect($product->colors ?? []);
+        $oldPaths = $old->pluck('image')->merge($old->pluck('cut'))->filter()->all();
+        // A colour photo can also be a gallery photo (e.g. Lima's main shot): never delete those here.
+        $gallery = (array) $product->images;
+        $drop = fn (?string $path) => $path && ! in_array($path, $gallery, true) && Storage::disk('public')->delete($path);
 
         $out = [];
         $kept = [];
@@ -311,22 +323,42 @@ class ProductController extends Controller
             $image = ($row['existing_image'] ?? null) ?: null;
             $photo = $files[$i]['photo'] ?? null;
             if ($photo) {
-                if ($image) {
-                    Storage::disk('public')->delete($image);
-                }
+                $drop($image);
                 $image = $photo->store('products/colors', 'public');
             }
-            if ($image) {
-                $kept[] = $image;
+            $cut = ($row['existing_cut'] ?? null) ?: null;
+            if ($cut && ! empty($row['remove_cut'])) {
+                $drop($cut);
+                $cut = null;
             }
-            $out[] = ['name' => $name, 'hex' => $this->normalizeHex($row['hex'] ?? null), 'image' => $image];
+            if ($cutPhoto = $files[$i]['cut_photo'] ?? null) {
+                $drop($cut);
+                $cut = $cutPhoto->store('products/cutouts', 'public');
+            }
+            array_push($kept, ...array_filter([$image, $cut]));
+            $out[] = array_filter(
+                ['name' => $name, 'hex' => $this->normalizeHex($row['hex'] ?? null), 'image' => $image, 'cut' => $cut],
+                fn ($v, $k) => $k !== 'cut' || $v !== null,
+                ARRAY_FILTER_USE_BOTH,
+            );
         }
 
         foreach (array_diff($oldPaths, $kept) as $orphan) {
-            Storage::disk('public')->delete($orphan);   // colour removed → drop its photo
+            $drop($orphan);   // colour removed → drop its photo
         }
 
         return $out;
+    }
+
+    /** Delete every stored file of a product: gallery, cut-out, colour photos/cut-outs, brochure. */
+    private function deleteFiles(Product $product): void
+    {
+        $colors = collect($product->colors ?? []);
+        collect((array) $product->images)
+            ->merge([$product->cutout, $product->brochure_path])
+            ->merge($colors->pluck('image'))->merge($colors->pluck('cut'))
+            ->filter()->unique()
+            ->each(fn ($path) => Storage::disk('public')->delete($path));
     }
 
     /** "#rrggbb" / "rrggbb" → "#RRGGBB"; anything else → null. */

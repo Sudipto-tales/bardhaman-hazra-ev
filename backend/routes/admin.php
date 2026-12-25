@@ -52,12 +52,14 @@ Route::domain(config('app.admin_domain'))->name('admin.')->middleware(['auth:web
             Route::post('staff', 'store')->name('staff.store');
             Route::put('staff/{staff}', 'update')->name('staff.update');
             Route::post('staff/{staff}/reset', 'reset')->name('staff.reset');
+            Route::delete('staff/{staff}', 'destroy')->name('staff.destroy');
         });
 
         Route::controller(RoleController::class)->group(function () {
             Route::get('roles', 'index')->name('roles.index');
             Route::post('roles', 'store')->name('roles.store');
             Route::put('roles/{role}', 'update')->name('roles.update');
+            Route::delete('roles/{role}', 'destroy')->name('roles.destroy');
         });
 
         Route::controller(EmployeeController::class)->group(function () {
@@ -76,6 +78,7 @@ Route::domain(config('app.admin_domain'))->name('admin.')->middleware(['auth:web
             Route::post('customers', 'store')->name('customers.store');
             Route::get('customers/{customer}', 'show')->name('customers.show');
             Route::put('customers/{customer}', 'update')->name('customers.update');
+            Route::delete('customers/{customer}', 'destroy')->name('customers.destroy');
             Route::post('customers/{customer}/contacts', 'storeContact')->name('customers.contacts.store');
             Route::put('customers/{customer}/contacts/{contact}', 'updateContact')->name('customers.contacts.update');
             Route::delete('customers/{customer}/contacts/{contact}', 'destroyContact')->name('customers.contacts.destroy');

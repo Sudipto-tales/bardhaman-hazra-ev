@@ -58,6 +58,7 @@ try {
   const injected = JSON.parse(document.getElementById('models-data')?.textContent || '[]');
   MODELS = Array.isArray(injected) && injected.length ? injected : DEMO;
 } catch (e) { MODELS = DEMO; }
+const LIVE = MODELS !== DEMO;   // DB catalogue → product photos are shown whole (no-crop rule), see models.blade.php
 const CATS = [...new Set(MODELS.flatMap(m => m.cats || []))];
 MODELS.forEach((m, i) => {
   m.i = i;
@@ -67,7 +68,11 @@ MODELS.forEach((m, i) => {
   m.from = prices.length ? Math.min(...prices) : null;
   m.kw = [m.n, m.tag, ...(m.cats || [])].filter(Boolean).join(' ').toLowerCase();
   m.colors = (m.sw || []).map(s => s[1]).join(' ');
+  // Selected colour: the swatch whose photo is the card photo (else none until the visitor picks one).
+  m.ci = (m.sw || []).findIndex(s => s[2] && s[2] === m.img);
 });
+const slug = t => String(t || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const detailUrl = m => `ev-details.html?model=${m.id}` + (m.ci >= 0 && m.sw[m.ci][1] ? `&c=${slug(m.sw[m.ci][1])}` : '');
 const PERSONAS = [
   { t:'College run', d:'Licence-free, light, and kind to pocket money.', q:'no licence for college under 45k', ic:'graduation-cap', c:'#7b2ff7' },
   { t:'Daily office', d:'Ninety-plus km so you charge twice a week, not daily.', q:'city commute 90 km under 70k', ic:'briefcase', c:'#f0532b' },
@@ -212,7 +217,7 @@ function cardHTML(m) {
   const bats = ['gr', 'li'].map(k => `<button type="button" data-k="${k}" ${m.v[k] ? '' : 'disabled'}>${V[k].lbl}</button>`).join('');
   const poster = m.img || 'assets/storm.png';
   const hasVid = !!m.vid;
-  const sw = m.sw || [];
+  const sw = m.sw || [], cur = sw[m.ci];
   return `
   <div class="mc__media" data-cursor="${fine && hasVid ? 'PLAY' : ''}">
     <img class="mc__poster" src="${poster}" style="object-position:${m.pos || '50% 50%'}" alt="${m.n} electric scooter" loading="lazy">
@@ -240,11 +245,12 @@ function cardHTML(m) {
   <div class="mc__bar" title="Range against the 200 km lineup best"><i></i></div>
   <div class="mc__foot">
     <p class="mc__price"></p>
-    <div class="sw">${sw.map((s, i) => `<button type="button" style="--sc:${s[0]}" class="${i ? '' : 'on'}" aria-label="${(s[1] || '').split(' ')[0]} colour"></button>`).join('')}</div>
+    ${sw.length ? `<div class="sw-wrap"><span class="sw__name" aria-live="polite">${cur ? cur[1] : `${sw.length} colour${sw.length > 1 ? 's' : ''}`}</span>
+    <div class="sw" role="radiogroup" aria-label="${m.n} colours">${sw.map((s, i) => `<button type="button" role="radio" data-i="${i}" style="--sc:${s[0]}" class="${i === m.ci ? 'on' : ''}" aria-checked="${i === m.ci}" title="${s[1] || ''}" aria-label="${(s[1] || '').split(' ')[0]} colour"></button>`).join('')}</div></div>` : ''}
   </div>
   <div class="mc__acts">
     <a class="btn btn--ink" href="index.html#ride"><span>Book test ride</span></a>
-    <a class="rbtn" href="ev-details.html?model=${m.id}" aria-label="${m.n} full specifications"><i data-lucide="arrow-up-right"></i></a>
+    <a class="rbtn" href="${detailUrl(m)}" aria-label="${m.n} full specifications"><i data-lucide="arrow-up-right"></i></a>
   </div>`;
 }
 function segMove(seg) {
@@ -423,14 +429,39 @@ grid.addEventListener('click', e => {
   const bat = e.target.closest('.mc__bat button');
   if (bat && !bat.disabled) { manual[m.id] = bat.dataset.k; render(); return; }
   const sw = e.target.closest('.sw button');
-  if (sw) { card.querySelectorAll('.sw button').forEach(b => b.classList.toggle('on', b === sw)); card.style.setProperty('--c', sw.style.getPropertyValue('--sc')); return; }
+  if (sw) { pickColour(card, m, +sw.dataset.i); return; }
   if (e.target.closest('.mc__360 button')) { card.classList.contains('spin-on') ? spinOff(card) : spinOn(card, m); return; }
   if (e.target.closest('.spin')) return;
   if (e.target.closest('.mc__media')) {
-    if (fine || !m.vid) location.href = `ev-details.html?model=${m.id}`;
+    if (fine || !m.vid) location.href = detailUrl(m);
     else card.classList.contains('vid-on') || card.classList.contains('vid-wait') ? stopVideo(card) : playVideo(card, m);
   }
 });
+
+/* colour swatches: swap the card photo (and the 360° object) to that colour's own photo */
+function pickColour(card, m, i) {
+  const s = m.sw && m.sw[i]; if (!s) return;
+  m.ci = i;
+  card.querySelectorAll('.sw button').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-checked', k === i); });
+  card.style.setProperty('--c', s[0]);
+  const name = card.querySelector('.sw__name'); if (name) name.textContent = s[1] || '';
+  card.querySelector('.rbtn').href = detailUrl(m);
+  const src = s[2]; if (!src) return;                         // no photo for this colour → accent only
+  const poster = card.querySelector('.mc__poster'), obj = card.querySelector('.spin__obj img');
+  if (poster.getAttribute('src') === src) return;
+  const show = () => {
+    poster.alt = `${m.n} in ${s[1] || 'this colour'}`;
+    if (!m.frames && obj) obj.src = src;
+    if (reduce) { poster.src = src; return; }
+    poster.classList.add('mc__poster--out');
+    setTimeout(() => { poster.src = src; poster.classList.remove('mc__poster--out'); }, 180);
+  };
+  const im = new Image(); im.onload = im.onerror = show; im.src = src;
+}
+// warm the colour photos on first hover/focus so a pick has no flash
+grid.addEventListener('pointerover', e => { const c = e.target.closest('.mc'); if (!c || c.dataset.warm) return; c.dataset.warm = 1;
+  const m = MODELS.find(x => x.id === c.dataset.id); (m.sw || []).forEach(s => { if (s[2]) { const i = new Image(); i.src = s[2]; } }); });
+if (LIVE) grid.classList.add('grid--live');
 
 /* hover video: loads on first hover, one plays at a time */
 let playing = null;

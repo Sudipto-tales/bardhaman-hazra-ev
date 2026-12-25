@@ -16,7 +16,8 @@
     <div class="stat-mini"><span class="icon-circle" style="background:var(--surface-2)"><span class="ms">person_off</span></span><div><div class="v" data-count="{{ $stats['inactive'] }}">{{ $stats['inactive'] }}</div><div class="l">Inactive</div></div></div>
   </div>
 
-  <x-admin.table id="tbl" :paginator="$employees" search="Search name, code, phone…"
+  @php $canEdit = auth()->user()->can('update', App\Models\Employee::class); @endphp
+  <x-admin.table id="tbl" :paginator="$employees" search="Search name, code, phone…" gridable
     :filters="[['name' => 'active', 'label' => 'Status', 'options' => ['1' => 'Active', '0' => 'Inactive']]]"
     :columns="[['label' => 'Employee', 'sort' => 'name'], ['label' => 'Phone'], ['label' => 'Status'], ['label' => 'Battery', 'align' => 'r', 'sort' => 'battery'], ['label' => 'Last contact', 'sort' => 'seen'], ['label' => 'Km today', 'align' => 'r'], ['label' => '', 'align' => 'r']]">
     @foreach ($employees as $e)
@@ -27,9 +28,23 @@
         <td class="r">@include('admin.partials.battery', ['b' => $e->last_battery])</td>
         <td><span class="faint">{{ $e->last_seen_at?->diffForHumans() ?? 'Never' }}</span>@if ($summary = $e->phoneSummary())<div class="s" style="font-size:11px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="{{ $summary }}">{{ $summary }}</div>@endif</td>
         <td class="r">{{ $e->km_today !== null ? number_format($e->km_today / 1000, 1) : '—' }}</td>
-        <td class="r"><a class="btn btn-ghost btn-sm btn-icon" href="{{ route('admin.employees.show', $e) }}" aria-label="Open"><span class="ms">chevron_right</span></a></td>
+        <td class="r">@include('admin.employees._row-actions')</td>
       </tr>
     @endforeach
+    <x-slot:cards>
+      @foreach ($employees as $e)
+        <x-admin.grid-card :href="route('admin.employees.show', $e)" :title="$e->name" :sub="$e->employee_code ? $e->employee_code.' · '.$e->phone : $e->phone">
+          <x-slot:avatar>@include('admin.partials.av', ['u' => $e])</x-slot:avatar>
+          <x-slot:meta>
+            @if (! $e->is_active)<span class="badge neutral"><span class="ms">block</span>Inactive</span>@elseif ($e->must_change_password)<span class="badge warn"><span class="ms">password</span>First login pending</span>@else<span class="badge success"><span class="ms">check_circle</span>Active</span>@endif
+            @include('admin.partials.battery', ['b' => $e->last_battery])
+            <span>{{ $e->km_today !== null ? number_format($e->km_today / 1000, 1).' km today' : '' }}</span>
+          </x-slot:meta>
+          <x-slot:foot>{{ $e->last_seen_at ? 'Seen '.$e->last_seen_at->diffForHumans() : 'Never seen' }}</x-slot:foot>
+          <x-slot:actions>@include('admin.employees._row-actions')</x-slot:actions>
+        </x-admin.grid-card>
+      @endforeach
+    </x-slot:cards>
   </x-admin.table>
 
   @can('create', App\Models\Employee::class)
@@ -40,7 +55,6 @@
 @push('scripts')
 <script>
   const { drawer, $ } = Admin;
-  document.addEventListener("click", ev => { const tr = ev.target.closest("tr[data-href]"); if (tr && !ev.target.closest("button,a,input")) location.href = tr.dataset.href; });
   function newEmployee() {
     drawer({
       title: "New field employee", sub: "They sign in to the app with their phone number",

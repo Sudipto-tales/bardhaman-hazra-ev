@@ -36,8 +36,9 @@ class ListQuery
         return $query->orderBy($column, str_starts_with($sort, '-') ? 'desc' : 'asc');
     }
 
+    /** 10 rows in list view; 24 cards in grid view (?view=grid, 18g) — fills 2/3/4 columns evenly. */
     public static function perPage(): int
     {
-        return 10;
+        return request()->query('view') === 'grid' ? 24 : 10;
     }
 }

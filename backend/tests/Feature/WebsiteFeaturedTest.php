@@ -77,4 +77,49 @@ class WebsiteFeaturedTest extends TestCase
         $this->assertSame('#80CA21', $byId['lima']['c']);
         $this->assertSame('#CA5921', $byId['neon']['c']);
     }
+
+    private function dataBlock(string $html, string $id): array
+    {
+        preg_match('~<script id="'.$id.'"[^>]*>(.*?)</script>~s', $html, $m);
+
+        return json_decode($m[1] ?? '[]', true) ?? [];
+    }
+
+    public function test_scooters_page_uses_background_free_cutouts_only_there(): void
+    {
+        $html = $this->models()->assertOk()->getContent();
+        $lima = collect($this->dataBlock($html, 'models-data'))->keyBy('id')['lima'];
+
+        $this->assertStringEndsWith('/products/lima/lima_main-cut.webp', $lima['img']);   // card + hero turntable
+        $this->assertStringEndsWith('/products/lima/lima_main-cut.webp', $lima['sw'][0][2]); // colour swatch → cut-out
+        $this->assertStringContainsString('products/lima/lima_main-cut.webp', $html);      // featured strip
+        Storage::disk('public')->assertExists('products/lima/lima_main.jpg');             // original kept
+
+        // every other page keeps the original photo
+        $web = 'http://'.config('app.web_domain');
+        $detail = $this->get($web.'/ev-details?model=lima')->assertOk()->getContent();
+        $this->assertStringNotContainsString('-cut.webp', $detail);
+        $this->assertStringEndsWith('/products/lima/lima_main.jpg', collect($this->dataBlock($detail, 'catalog-data'))->keyBy('id')['lima']['img']);
+        $this->assertStringNotContainsString('-cut.webp', $this->get($web.'/')->assertOk()->getContent());
+    }
+
+    public function test_swatches_carry_each_colours_own_photo(): void
+    {
+        $web = 'http://'.config('app.web_domain');
+        $storm = collect($this->dataBlock($this->models()->getContent(), 'models-data'))->keyBy('id')['storm'];
+        $this->assertStringEndsWith('/products/storm/blue.webp', $storm['sw'][1][2]);
+
+        $home = collect($this->dataBlock($this->get($web.'/')->getContent(), 'home-data')['family'])->keyBy('id')['storm'];
+        $this->assertSame(['#2563EB', 'Blue'], array_slice($home['sw'][1], 0, 2));
+        $this->assertStringEndsWith('/products/storm/blue.webp', $home['sw'][1][2]);
+    }
+
+    public function test_detail_page_flags_transparent_photos(): void
+    {
+        $web = 'http://'.config('app.web_domain');
+        $cat = collect($this->dataBlock($this->get($web.'/ev-details?model=storm')->getContent(), 'catalog-data'))->keyBy('id');
+
+        $this->assertContains(Storage::disk('public')->url('products/storm/blue.webp'), $cat['storm']['cuts']); // transparent webp
+        $this->assertArrayNotHasKey('cuts', $cat['lima']);                                                  // photos with a background
+    }
 }

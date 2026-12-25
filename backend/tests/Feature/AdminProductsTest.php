@@ -160,6 +160,44 @@ class AdminProductsTest extends TestCase
         Storage::disk('public')->assertMissing('products/colors/gone.webp'); // orphan cleaned up
     }
 
+    public function test_cutouts_upload_replace_and_remove_without_touching_originals(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('products/lima/main.jpg', 'a');
+        $product = Product::factory()->create([
+            'images' => ['products/lima/main.jpg'],
+            'colors' => [['name' => 'Cream', 'hex' => '#DDC7AE', 'image' => 'products/lima/main.jpg']],
+        ]);
+        $this->actingAs($this->staff('website_editor'));
+        $url = $this->adminUrl("products/{$product->id}");
+        $base = ['name' => $product->name, 'product_category_id' => $product->product_category_id, 'is_active' => '1'];
+
+        // upload a product cut-out + a colour cut-out
+        $this->put($url, $base + [
+            'cutout' => UploadedFile::fake()->image('cut.png'),
+            'colors' => ['0' => ['name' => 'Cream', 'hex' => '#DDC7AE', 'existing_image' => 'products/lima/main.jpg',
+                'cut_photo' => UploadedFile::fake()->image('cream-cut.png')]],
+        ])->assertRedirect();
+        $product->refresh();
+        Storage::disk('public')->assertExists($product->cutout);
+        $cut = $product->colors[0]['cut'];
+        Storage::disk('public')->assertExists($cut);
+        $this->assertSame(['products/lima/main.jpg'], $product->images);          // originals untouched
+
+        // remove both cut-outs; replacing the colour photo must not delete the shared gallery photo
+        $this->put($url, $base + [
+            'remove_cutout' => '1',
+            'colors' => ['0' => ['name' => 'Cream', 'hex' => '#DDC7AE', 'existing_image' => 'products/lima/main.jpg',
+                'existing_cut' => $cut, 'remove_cut' => '1', 'photo' => UploadedFile::fake()->image('cream.jpg')]],
+        ])->assertRedirect();
+        $product->refresh();
+        $this->assertNull($product->cutout);
+        $this->assertArrayNotHasKey('cut', $product->colors[0]);
+        Storage::disk('public')->assertMissing($cut);
+        Storage::disk('public')->assertExists('products/lima/main.jpg');            // still the cover
+        $this->assertNotSame('products/lima/main.jpg', $product->colors[0]['image']);
+    }
+
     public function test_clearing_all_colours_sets_null(): void
     {
         $product = Product::factory()->create(['colors' => [['name' => 'Orange', 'hex' => '#F97316', 'image' => null]]]);

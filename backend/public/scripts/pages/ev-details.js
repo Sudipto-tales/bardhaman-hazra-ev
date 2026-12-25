@@ -8,6 +8,7 @@
 (() => {
 const { $, $$, clamp, reduce } = Site;
 const EASE = 'cubic-bezier(.16,1,.3,1)';
+const slug = t => String(t || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const asset = f => $('#heroImg').getAttribute('src').replace(/[^/]+$/, f);   // same folder as the page's own assets
 
@@ -16,7 +17,8 @@ const q = new URLSearchParams(location.search);
 const idx = Math.max(0, HZ.MODELS.findIndex(m => m.id === q.get('model')));
 const M = HZ.MODELS[idx], S = M.specs || {};
 const imgs = (M.imgs && M.imgs.length ? M.imgs : [M.img]).filter(Boolean);
-const isCut = src => /\.png(\?|$)/i.test(src || '');                       // transparent cut-outs: show whole, never crop
+const CUTS = new Set(M.cuts || []);                                          // server-checked transparent photos (any format)
+const isCut = src => CUTS.has(src) || /\.png(\?|$)/i.test(src || '');       // transparent cut-outs: show whole, never crop
 const words = M.name.split(' '), first = words[0], rest = words.slice(1).join(' ');
 const warrTxt = M.warr != null ? `${M.warr} year${M.warr > 1 ? 's' : ''}` : S['Vehicle Warranty'];
 const PACK = { li: { name: 'Lithium-ion', note: 'Lighter pack with a longer service life.', w: /Li[^·]*?(\d[\d+]*\s*yrs?)/i },
@@ -82,6 +84,17 @@ if (M.sw && M.sw.length > 1) {
   let cIdx = 0, front = 0;
   $('#colTot').textContent = String(M.sw.length).padStart(2, '0');
   sw.innerHTML = M.sw.map(([hex, name], i) => `<button type="button" role="radio" aria-checked="${i === 0}" aria-label="${esc(name)}" style="--sw:${hex}" data-i="${i}"><span></span></button>`).join('');
+  // The picked colour drives the whole page: hero + finale photos follow it (fades in once loaded).
+  const swapMain = (src, alt) => {
+    if (!src) return;
+    const fin = $('#finImg'), im = new Image();
+    im.onload = im.onerror = () => {
+      const put = () => { heroImg.src = src; heroImg.alt = alt; fin.src = src; fin.alt = alt; fin.classList.toggle('pd-fit', isCut(src)); heroImg.style.opacity = ''; };
+      if (reduce) return put();
+      heroImg.style.transition = 'opacity .25s ease'; heroImg.style.opacity = '0'; setTimeout(put, 250);
+    };
+    im.src = src;
+  };
   const setColour = (i, init) => {
     cIdx = (i + M.sw.length) % M.sw.length; const [hex, name, img] = M.sw[cIdx];
     stage.style.setProperty('--tint', hex);
@@ -89,7 +102,8 @@ if (M.sw && M.sw.length > 1) {
     $$('button', sw).forEach((b, k) => b.setAttribute('aria-checked', k === cIdx));
     const next = cImgs[init ? 0 : 1 - front];
     next.src = img || M.img; next.alt = `${M.name} in ${name}`; next.classList.add('pd-fit');
-    if (!init) { cImgs[front].classList.remove('on'); next.classList.add('on'); front = 1 - front; }
+    if (!init) { cImgs[front].classList.remove('on'); next.classList.add('on'); front = 1 - front; swapMain(img, next.alt);
+      history.replaceState(null, '', `?model=${M.id}&c=${slug(name)}`); }
   };
   sw.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setColour(+b.dataset.i); });
   sw.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
@@ -97,7 +111,10 @@ if (M.sw && M.sw.length > 1) {
   let sx = null;
   stage.addEventListener('pointerdown', e => { sx = e.clientX; });
   addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 40) setColour(cIdx + (dx < 0 ? 1 : -1)); });
-  setColour(0, true);
+  // ?c=<colour> (from a Scooters-page card) opens the page in that colour
+  const want = M.sw.findIndex(([, name]) => slug(name) === slug(q.get('c')));
+  setColour(Math.max(0, want), true);
+  if (want >= 0) swapMain(M.sw[want][2], `${M.name} in ${M.sw[want][1]}`);
 } else if (names.length && imgs[0]) {
   stage.style.setProperty('--tint', M.color || '#f0532b'); stage.removeAttribute('data-cursor');
   cImgs[0].src = imgs[0]; cImgs[0].alt = M.name; cImgs[0].classList.add('pd-fit');

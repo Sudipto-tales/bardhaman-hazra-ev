@@ -76,6 +76,23 @@ class CustomerController extends Controller
         return back()->with('toast', __('Saved'));
     }
 
+    /** 18g: only a customer with no visit reports can be deleted (contacts go with it; stops keep, unlinked). */
+    public function destroy(Customer $customer): RedirectResponse
+    {
+        $this->authorize('delete', $customer);
+
+        if ($customer->visits()->exists()) {
+            return back()->with('toast', __('Has visit reports — it can’t be deleted.'))->with('toast_icon', 'error');
+        }
+
+        if ($customer->photo_path) {
+            Storage::disk('public')->delete($customer->photo_path);
+        }
+        $customer->delete();
+
+        return redirect()->route('admin.customers.index')->with('toast', __('Customer deleted'))->with('toast_icon', 'delete');
+    }
+
     public function storeContact(Request $request, Customer $customer): RedirectResponse
     {
         $this->authorize('update', $customer);

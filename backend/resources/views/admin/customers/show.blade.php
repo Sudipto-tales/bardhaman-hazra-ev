@@ -19,6 +19,9 @@
     <div class="lead">{{ collect([$c->area, $c->city])->filter()->implode(', ') ?: 'No area set' }} @unless ($c->is_active)<span class="badge neutral"><span class="ms">block</span>Inactive</span>@endunless</div>
     <div class="actions">
       <a class="btn btn-ghost" href="{{ route('admin.customers.index') }}"><span class="ms">arrow_back</span>All customers</a>
+      @if (auth()->user()->can('delete', $c) && ! $c->visits()->exists())
+        <form class="row-del" method="POST" action="{{ route('admin.customers.destroy', $c) }}" data-name="{{ $c->name }}" data-confirm="Its contacts are deleted too.">@csrf @method('DELETE')<button class="btn btn-ghost" type="submit"><span class="ms" style="color:var(--alert-t)">delete</span>Delete</button></form>
+      @endif
       @if ($canEdit)<button class="btn btn-ink" type="button" id="editBtn"><span class="ms">edit</span>Edit</button>@endif
     </div>
   </div>
@@ -121,7 +124,6 @@
   const { drawer, modal, charts, playChart, $ } = Admin;
   charts.donut($("#cDonut"), {{ $pct }}, { size: 64, stroke: 10 });
   document.addEventListener("admin:ready", () => playChart($("#cDonut")));
-  document.addEventListener("click", ev => { const tr = ev.target.closest("tr[data-href]"); if (tr && !ev.target.closest("button,a,input")) location.href = tr.dataset.href; });
 
   const eb = $("#editBtn");
   if (eb) {
@@ -141,7 +143,7 @@
     document.addEventListener("click", ev => { const b = ev.target.closest("[data-contact]"); if (b) contact(JSON.parse(b.dataset.contact)); });
     @if ($contactErrors->any())
       document.addEventListener("admin:ready", () => setTimeout(() => contact(null), 400));
-    @elseif ($errors->any())
+    @elseif ($errors->any() || request('edit'))
       document.addEventListener("admin:ready", () => setTimeout(edit, 400));
     @endif
   }

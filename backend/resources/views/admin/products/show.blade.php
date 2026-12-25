@@ -180,12 +180,5 @@
   </div>
 </div>
 
-@push('scripts')
-<script>
-  document.addEventListener("click", ev => {
-    const tr = ev.target.closest("tr[data-href]");
-    if (tr && !ev.target.closest("a,button,input,label")) location.href = tr.dataset.href;
-  });
-</script>
-@endpush
+
 @endsection

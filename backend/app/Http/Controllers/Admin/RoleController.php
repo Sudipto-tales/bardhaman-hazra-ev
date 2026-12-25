@@ -83,6 +83,23 @@ class RoleController extends Controller
     }
 
     /** module => [label, cells: column => [exists, checked]] */
+    /** 18g: only custom roles (not in config admin.roles) that nobody holds. */
+    public function destroy(Role $role): RedirectResponse
+    {
+        $this->authorize('delete', $role);
+
+        if (array_key_exists($role->name, config('admin.roles'))) {
+            return back()->with('toast', __('Built-in roles can’t be deleted.'))->with('toast_icon', 'error');
+        }
+        if ($role->users()->exists()) {
+            return back()->with('toast', __('Move its staff to another role first.'))->with('toast_icon', 'error');
+        }
+
+        $role->delete();   // spatie clears role_has_permissions + its cache
+
+        return redirect()->route('admin.roles.index')->with('toast', __('Role deleted'))->with('toast_icon', 'delete');
+    }
+
     private function matrix(Role $role): array
     {
         $existing = Permission::where('guard_name', 'web')->pluck('name')->flip();

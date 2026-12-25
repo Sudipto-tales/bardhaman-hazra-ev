@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Spatie\Permission\Models\Role;
 
-/** staff.html (replaces Filament UserResource). Staff are invited with a temporary password, no delete (deactivate). */
+/** staff.html (replaces Filament UserResource). Staff are invited with a temporary password; deactivate or delete (18g). */
 class StaffController extends Controller
 {
     public function index(Request $request): View
@@ -75,6 +75,31 @@ class StaffController extends Controller
         });
 
         return back()->with('toast', __('Saved'));
+    }
+
+    /**
+     * 18g: delete a staff account. Not yourself, not the last Super Admin. Records they made
+     * (attendance edits, holidays, warranty checks, setting changes) keep, with the user link nulled.
+     */
+    public function destroy(Request $request, User $staff): RedirectResponse
+    {
+        $this->authorize('delete', $staff);
+
+        if ($staff->is($request->user())) {
+            return back()->with('toast', __("You can't delete your own account."))->with('toast_icon', 'error');
+        }
+        if ($staff->hasRole('super_admin') && User::role('super_admin')->count() <= 1) {
+            return back()->with('toast', __("Can't delete the last Super Admin."))->with('toast_icon', 'error');
+        }
+
+        DB::transaction(function () use ($staff) {
+            $staff->signOutOtherSessions('');
+            $staff->notifications()->delete();
+            $staff->syncRoles([]);
+            $staff->delete();
+        });
+
+        return back()->with('toast', __('Staff member deleted'))->with('toast_icon', 'delete');
     }
 
     /** "Reset password & 2FA": new temporary password, 2FA set up again, signed out everywhere. */

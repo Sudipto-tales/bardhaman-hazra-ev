@@ -63,7 +63,7 @@ class AdminVisitPagesTest extends TestCase
         $this->get($this->adminUrl('visits?outcome=order'))->assertSee($this->row($this->clean), false)->assertDontSee($this->row($this->flagged), false);
         $this->get($this->adminUrl('visits?q=%23'.$this->flagged->id))->assertSee($this->row($this->flagged), false)->assertDontSee($this->row($this->clean), false);
         $this->get($this->adminUrl('visits?q=nobody'))->assertSee('Nothing matches these filters.');
-        $this->get($this->adminUrl('visits?group=emp'))->assertOk()->assertSee('<tr class="group"><td colspan="9">Ravi</td></tr>', false);
+        $this->get($this->adminUrl('visits?group=emp'))->assertOk()->assertSee('<tr class="group"><td colspan="10">Ravi</td></tr>', false);
         $this->get($this->adminUrl('visits?period=yesterday'))->assertDontSee($this->row($this->clean), false);
 
         $this->assertSame(['far'], $this->flagged->flags());

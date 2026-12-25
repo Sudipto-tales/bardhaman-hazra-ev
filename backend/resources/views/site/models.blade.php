@@ -120,7 +120,7 @@ document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
     <div class="freal__grid">
       @foreach ($featured as $p)
         @php
-          $cover = collect($p->images)->first();
+          $cover = $p->cutout ?: collect($p->images)->first();   // background-free cut-out when there is one
           $range = $p->specs['Range'] ?? null;
           $load = $p->specs['Max Load'] ?? null;
         @endphp
@@ -264,6 +264,22 @@ document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
 @include('site.partials.api', ['page' => 'models'])
 <script src="{{ asset('scripts/chrome.js') }}"></script>
 <script id="models-data" type="application/json">@json($models ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)</script>
+@if (!empty($models) && count($models))
+{{-- DB catalogue only (absent in html/website): show product photos whole (no-crop rule) and style the
+     colour picker that swaps each card's photo (public/scripts/models.js pickColour). --}}
+<style>
+  .grid--live .mc__poster{object-fit:contain;padding:7% 6% 9%;transition:opacity .18s ease,transform 1s var(--ease),filter .6s}
+  .grid--live .mc:not(.vid-on):hover .mc__poster{transform:scale(1.03)}
+  .mc__poster--out{opacity:0!important}
+  .sw-wrap{display:flex;align-items:center;gap:10px;margin-left:auto}
+  .sw__name{font:500 12px var(--sans);color:var(--ink-2);text-transform:capitalize;white-space:nowrap}
+  .grid--live .sw{gap:8px}
+  .grid--live .sw button{width:22px;height:22px;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.16),0 0 0 1px var(--rule)}
+  .grid--live .sw button.on{transform:scale(1.12);box-shadow:inset 0 0 0 1px rgba(0,0,0,.16),0 0 0 2px var(--card),0 0 0 3.5px var(--ink)}
+  .grid--live .sw button:hover{transform:scale(1.12)}
+  .grid--live .sw button:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+</style>
+@endif
 <script src="{{ asset('scripts/models.js') }}"></script>
 </body>
 </html>

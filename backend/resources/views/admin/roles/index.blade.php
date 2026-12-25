@@ -3,6 +3,8 @@
 @php
     $label = fn ($name) => config("admin.roles.$name.0") ?? str($name)->headline();
     $locked = $current?->name === 'super_admin' || ! auth()->user()->can('update', $current);
+    // 18g: custom roles nobody holds can be deleted
+    $canDeleteRole = $current && ! array_key_exists($current->name, config('admin.roles')) && ! $current->users_count && auth()->user()->can('delete', $current);
 @endphp
 
 @push('head')
@@ -30,6 +32,7 @@
       <div class="toolbar">
         <div><div style="font-family:var(--font-head);font-weight:700;font-size:16px" id="roleTitle">{{ $current ? $label($current->name) : '' }}</div><div class="faint" style="font-size:12px" id="roleDesc">{{ $current ? config("admin.roles.{$current->name}.1") : '' }}</div></div>
         <span class="spacer"></span>
+        @if ($canDeleteRole)<button class="btn btn-ghost btn-sm" type="submit" form="delRoleForm"><span class="ms" style="color:var(--alert-t)">delete</span>Delete role</button>@endif
         @unless ($locked)<button class="btn btn-ink btn-sm" type="submit"><span class="ms">check</span>Save</button>@endunless
       </div>
       <div class="table-wrap"><table class="tbl perm"><thead><tr><th>Page</th><th class="c">View</th><th class="c">Create</th><th class="c">Edit</th><th class="c">Delete</th><th class="c">Export</th></tr></thead><tbody id="perm">
@@ -53,6 +56,9 @@
       @endforeach
     </div>
   </div>
+  @if ($canDeleteRole)
+    <form class="row-del" id="delRoleForm" method="POST" action="{{ route('admin.roles.destroy', $current) }}" data-name="the {{ $label($current->name) }} role" data-confirm="Its permissions go with it." hidden>@csrf @method('DELETE')</form>
+  @endif
   <form method="POST" action="{{ route('admin.roles.store') }}" id="newRoleForm" hidden>@csrf<input type="hidden" name="name"></form>
 @endsection
 

@@ -61,6 +61,7 @@ class ProductSeeder extends Seeder
             }
 
             $colors = null;
+            $cutout = isset($p['cutout']) ? $this->copy($docs.'/'.$p['dir'].'/'.$p['cutout'], $p['slug']) : null;
             if ($p['slug'] === 'storm') {
                 // real per-colour photos + hero
                 $images = [];
@@ -85,7 +86,7 @@ class ProductSeeder extends Seeder
                 // Featured models without colour photos still need a hero accent (hex sampled from the main image).
                 if (isset($p['hero_color']) && $images) {
                     [$cName, $hex] = $p['hero_color'];
-                    $colors = [['name' => $cName, 'hex' => $hex, 'image' => $images[0]]];
+                    $colors = [array_filter(['name' => $cName, 'hex' => $hex, 'image' => $images[0], 'cut' => $cutout])];
                 }
             }
 
@@ -99,6 +100,7 @@ class ProductSeeder extends Seeder
                     'description' => $this->describe($p),
                     'specs' => $p['specs'],
                     'images' => $images,
+                    'cutout' => $cutout,
                     'colors' => $colors,
                     'brochure_path' => null,
                     'price' => null,
@@ -183,6 +185,7 @@ class ProductSeeder extends Seeder
             [
                 'slug' => 'lima', 'name' => 'Lima', 'category' => 'Ultra Premium', 'featured' => true,
                 'dir' => 'Lima', 'files' => ['lima_main.jpg', 'lima_gallery1.jpg', 'lima_gallery2.jpg'],
+                'cutout' => 'lima_main-cut.webp',   // background-free cover, Scooters page only
                 'hero_color' => ['Lime', '#80CA21'],
                 'specs' => [
                     'Range' => 'Up to 120 km', 'Charging' => '4–5 hrs', 'Vehicle Warranty' => '3 years', 'Max Load' => '185 kg',

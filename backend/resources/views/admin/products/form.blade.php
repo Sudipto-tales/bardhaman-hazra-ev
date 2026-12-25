@@ -9,7 +9,7 @@
     $action = $product->exists ? route('admin.products.update', $product) : route('admin.products.store');
     $specs = old('specs') ? array_map(null, old('specs.label', []), old('specs.value', [])) : collect($product->specs)->map(fn ($v, $k) => [$k, $v])->values()->all();
     $colorRows = old('colors') ?: collect($product->colors ?? [])->map(fn ($c) => [
-        'name' => $c['name'] ?? '', 'hex' => $c['hex'] ?? '', 'existing_image' => $c['image'] ?? '',
+        'name' => $c['name'] ?? '', 'hex' => $c['hex'] ?? '', 'existing_image' => $c['image'] ?? '', 'existing_cut' => $c['cut'] ?? '',
     ])->values()->all();
 @endphp
 
@@ -73,6 +73,16 @@
         @endif
         <label class="dropzone mt-3" id="dz"><input type="file" accept="image/*" multiple name="images[]" id="fPhotos"><span class="ms">add_photo_alternate</span><b>Drop photos here or click to choose</b><span>Added when you save</span></label>
         @error('images.*')<span class="err-msg">{{ $message }}</span>@enderror
+        <div class="row mt-4" style="gap:12px;align-items:flex-start">
+          <div style="width:88px;height:88px;flex:0 0 auto;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:repeating-conic-gradient(var(--surface) 0 25%,transparent 0 50%) 0 0/14px 14px">
+            @if ($product->cutout)<img src="{{ Storage::disk('public')->url($product->cutout) }}" alt="" style="width:100%;height:100%;object-fit:contain;padding:6px">@else<span class="ms faint">image</span>@endif
+          </div>
+          <div class="field" style="flex:1"><label>Cut-out (no background)</label><input type="file" accept="image/png,image/webp" name="cutout">
+            <span class="hint">Optional. Transparent PNG/WebP of the cover photo, shown only on the website's Scooters page. Other pages keep the cover.</span>
+            @if ($product->cutout)<label class="row" style="gap:6px;font-size:13px;margin-top:6px"><input type="checkbox" class="check" name="remove_cutout" value="1">Remove cut-out</label>@endif
+            @error('cutout')<span class="err-msg">{{ $message }}</span>@enderror
+          </div>
+        </div>
       </section>
 
       <section class="card" id="colors">

@@ -21,6 +21,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -266,13 +267,13 @@ class AppServiceProvider extends ServiceProvider
             $v['li'] = $variant;
         }
 
-        // Swatches only for colours that carry a real hex (Storm today); [hex, name, image?].
+        // Swatches only for colours with a real hex AND their own photo (no colour we can't picture):
+        // [hex, name, image]. This page prefers the background-free cut-out (colors[].cut / products.cutout)
+        // over the original photo; every other page keeps the originals.
         $sw = collect($p->colors ?? [])
-            ->filter(fn ($c) => ! empty($c['hex']))
-            ->map(fn ($c) => array_values(array_filter(
-                [$c['hex'], $c['name'] ?? '', $url($c['image'] ?? null)],
-                fn ($x) => $x !== null,
-            )))->values()->all();
+            ->filter(fn ($c) => ! empty($c['hex']) && (! empty($c['cut']) || ! empty($c['image'])))
+            ->map(fn ($c) => [$c['hex'], $c['name'] ?? '', $url(($c['cut'] ?? null) ?: $c['image'])])
+            ->values()->all();
 
         return array_filter([
             'id' => $p->slug,
@@ -281,7 +282,7 @@ class AppServiceProvider extends ServiceProvider
             'tag' => $p->is_featured ? 'Featured' : $p->category?->name,
             'f' => $p->is_featured ? true : null,          // hero turntable shows featured only (null → dropped)
             'cats' => array_values(array_filter([$p->category?->name])),
-            'img' => $url(collect($p->images)->first()),
+            'img' => $url($p->cutout ?: collect($p->images)->first()),
             'pos' => '50% 50%',
             'sw' => $sw ?: null,                           // null → script shows no swatches
             'v' => $v,
@@ -330,8 +331,40 @@ class AppServiceProvider extends ServiceProvider
                 str_contains($batt, 'graphene') ? 'gr' : null,
             ])),
             'sw' => $sw ?: null,
+            // which of this page's photos are transparent cut-outs (shown whole, never on a crop/box)
+            'cuts' => collect($p->images)->merge(collect($p->colors ?? [])->pluck('image'))
+                ->filter(fn ($path) => $path && $this->isTransparent($path))
+                ->unique()->map($url)->values()->all() ?: null,
             'specs' => $specs,
         ], fn ($x) => $x !== null);
+    }
+
+    /**
+     * True when a stored PNG/WebP has a transparent corner (i.e. a background-free cut-out).
+     * Decoding is slow on big photos, so the answer is cached per file version (path + mtime).
+     */
+    private function isTransparent(string $path): bool
+    {
+        $disk = Storage::disk('public');
+        if (! preg_match('/\.(png|webp)$/i', $path) || ! $disk->exists($path)) {
+            return false;
+        }
+
+        return Cache::rememberForever('img-alpha:'.md5($path.'|'.$disk->lastModified($path)), function () use ($disk, $path) {
+            $img = @imagecreatefromstring((string) $disk->get($path));
+            if (! $img) {
+                return false;
+            }
+            $w = imagesx($img) - 1;
+            $h = imagesy($img) - 1;
+            foreach ([[0, 0], [$w, 0], [0, $h], [$w, $h]] as [$x, $y]) {
+                if ((imagecolorat($img, $x, $y) >> 24 & 0x7F) > 100) {   // GD alpha: 0 opaque … 127 clear
+                    return true;
+                }
+            }
+
+            return false;
+        });
     }
 
     /**
@@ -351,15 +384,18 @@ class AppServiceProvider extends ServiceProvider
             $warr = $w[1].' yr';
         }
 
+        // [hex, name, photo URL] — the family card swaps to the colour's own photo (original, not the cut-out)
         $sw = collect($p->colors ?? [])
             ->filter(fn ($c) => ! empty($c['hex']))
-            ->map(fn ($c) => $c['hex'])
-            ->values()->all();
+            ->map(fn ($c) => array_values(array_filter(
+                [$c['hex'], $c['name'] ?? '', empty($c['image']) ? null : Storage::disk('public')->url($c['image'])],
+                fn ($x) => $x !== null,
+            )))->values()->all();
 
         return array_filter([
             'id' => $p->slug,
             'n' => $p->name,
-            'c' => $sw[0] ?? '#f0532b',                     // card accent = first swatch, else flame
+            'c' => $sw[0][0] ?? '#f0532b',                     // card accent = first swatch, else flame
             'tag' => $p->is_featured ? 'Featured' : $p->category?->name,
             'cat' => $p->category?->name,                   // "Built for" + lineup filter
             'img' => collect($p->images)->first()

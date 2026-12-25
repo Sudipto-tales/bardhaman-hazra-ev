@@ -36,7 +36,7 @@
         ['name' => 'period', 'label' => 'Date', 'options' => VisitController::PERIODS],
         ['name' => 'flag', 'label' => 'Flags', 'options' => ['1' => 'Flagged only']],
     ]"
-    :columns="[['label' => '#', 'sort' => 'id'], ['label' => 'Store'], ['label' => 'Employee'], ['label' => 'Outcome'], ['label' => 'Deal', 'align' => 'r', 'sort' => 'deal'], ['label' => 'Paid', 'align' => 'r', 'sort' => 'paid'], ['label' => 'Pending', 'align' => 'r'], ['label' => 'Rating', 'sort' => 'rating'], ['label' => 'When', 'sort' => 'when']]">
+    :columns="[['label' => '#', 'sort' => 'id'], ['label' => 'Store'], ['label' => 'Employee'], ['label' => 'Outcome'], ['label' => 'Deal', 'align' => 'r', 'sort' => 'deal'], ['label' => 'Paid', 'align' => 'r', 'sort' => 'paid'], ['label' => 'Pending', 'align' => 'r'], ['label' => 'Rating', 'sort' => 'rating'], ['label' => 'When', 'sort' => 'when'], ['label' => '', 'align' => 'r']]">
     <x-slot:toolbar><a class="btn btn-ghost btn-sm" href="{{ route('admin.export', ['report' => 'visits'] + request()->query()) }}"><span class="ms">download</span>Excel</a></x-slot:toolbar>
     @foreach ($visits as $v)
       @php
@@ -45,7 +45,7 @@
           $flags = $v->flags();
       @endphp
       @if ($group && $g !== $lastGroup)
-        <tr class="group"><td colspan="9">{{ $g }}</td></tr>
+        <tr class="group"><td colspan="10">{{ $g }}</td></tr>
         @php $lastGroup = $g; @endphp
       @endif
       <tr class="clickable" data-href="{{ route('admin.visits.show', $v) }}">
@@ -63,9 +63,10 @@
         <td class="r">@if ($pending > 0)<b style="color:var(--warn)">{{ Money::inr($pending) }}</b>@else — @endif</td>
         <td>@include('admin.partials.stars', ['n' => $v->rating])</td>
         <td><span class="faint">{{ DisplayTime::format($v->submitted_at, 'd M, H:i') }}</span></td>
+        <td class="r"><x-admin.row-actions :view="route('admin.visits.show', $v)" :name="'visit #'.$v->id" /></td>
       </tr>
     @endforeach
-    <x-slot:footer><tr><td colspan="4">Total · {{ $stats->visits }} visits</td><td class="r">{{ Money::inr($stats->deal) }}</td><td class="r">{{ Money::inr($stats->paid) }}</td><td class="r">{{ Money::inr($stats->deal - $stats->paid) }}</td><td colspan="2">{{ $stats->rating ? 'avg ★ '.number_format($stats->rating, 1) : '' }}</td></tr></x-slot:footer>
+    <x-slot:footer><tr><td colspan="4">Total · {{ $stats->visits }} visits</td><td class="r">{{ Money::inr($stats->deal) }}</td><td class="r">{{ Money::inr($stats->paid) }}</td><td class="r">{{ Money::inr($stats->deal - $stats->paid) }}</td><td colspan="3">{{ $stats->rating ? 'avg ★ '.number_format($stats->rating, 1) : '' }}</td></tr></x-slot:footer>
   </x-admin.table>
 </div>
 @endsection
@@ -73,7 +74,6 @@
 @push('scripts')
 <script>
   const { $ } = Admin;
-  document.addEventListener("click", ev => { const tr = ev.target.closest("tr[data-href]"); if (tr && !ev.target.closest("button,a,input")) location.href = tr.dataset.href; });
   $("#groupTabs").addEventListener("tabchange", () => { location.href = $("#groupTabs .tab.on").dataset.href; });
 </script>
 @endpush

@@ -96,6 +96,7 @@
   if (document.documentElement.dataset.theme === "dark") document.querySelector("#themeBtn .ms").textContent = "light_mode";
 </script>
 @include('admin.partials.flash')
+@include('admin.partials.list-js')
 @stack('scripts')
 </body>
 </html>

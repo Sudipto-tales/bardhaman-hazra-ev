@@ -34,12 +34,14 @@
           @if ($locked)
             <span class="faint" title="A weekly off already in force can't be changed — it would rewrite past attendance.">Locked</span>
           @else
-            @can('update', $h)<button class="btn btn-ghost btn-sm" type="button" data-edit="{{ json_encode([
+            <x-admin.row-actions :delete="auth()->user()->can('delete', $h) ? route('admin.holidays.destroy', $h) : null" :name="$h->describe()">
+            @can('update', $h)<button class="btn" type="button" title="Edit" aria-label="Edit" data-edit="{{ json_encode([
               'id' => $h->id, 'type' => $h->type, 'day_of_week' => $h->day_of_week, 'weeks' => $h->weeks ?? [],
               'date' => $h->date?->toDateString(), 'valid_from' => $h->valid_from?->toDateString(),
               'employee_id' => $h->employee_id, 'reason' => $h->reason, 'describe' => $h->describe(),
               'update' => route('admin.holidays.update', $h), 'delete' => route('admin.holidays.destroy', $h),
-            ]) }}"><span class="ms">edit</span>Edit</button>@endcan
+            ]) }}"><span class="ms">edit</span></button>@endcan
+            </x-admin.row-actions>
           @endif
         </td>
       </tr>

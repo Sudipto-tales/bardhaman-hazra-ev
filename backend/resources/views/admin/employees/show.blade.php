@@ -144,14 +144,13 @@
 @push('scripts')
 <script>
   const { drawer, modal, $ } = Admin;
-  document.addEventListener("click", ev => { const tr = ev.target.closest("tr[data-href]"); if (tr && !ev.target.closest("button,a,input")) location.href = tr.dataset.href; });
   const name = @json($e->name);
   const edit = () => drawer({ title: "Edit " + Admin.esc(name), sub: @json($e->phone), body: $("#empForm").innerHTML,
     foot: `<button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-ink" type="submit" form="ef"><span class="ms">check</span>Save</button>` });
   const eb = $("#editBtn");
   if (eb) {
     eb.onclick = edit;
-    if (@json($errors->any())) document.addEventListener("admin:ready", () => setTimeout(edit, 400));
+    if (@json($errors->any() || request('edit'))) document.addEventListener("admin:ready", () => setTimeout(edit, 400));
     $("#resetPw").onclick = () => modal({ title: "Reset password?", body: `${Admin.esc(name)} will be signed out and must use a new temporary password.`, ok: "Reset", onOk: () => $("#resetForm").submit() });
     const d = $("#deact");
     if (d) d.onclick = () => modal({ title: "Deactivate employee?", body: "They can't sign in any more. Tracking history stays for 12 months, then it's purged.", ok: "Deactivate", danger: true, onOk: () => $("#deactForm").submit() });

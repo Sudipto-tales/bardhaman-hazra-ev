@@ -22,8 +22,14 @@
       <div class="card"><div class="stat-label">Used in visits this month</div><div class="stat-value" data-count="{{ $stats['deal_lines'] }}">{{ $stats['deal_lines'] }}</div><div class="stat-cap">deal lines</div></div>
     </div>
 
-    @php $canEdit = auth()->user()->can('update', App\Models\Product::class); @endphp
-    <x-admin.table id="tbl" :paginator="$products" search="Search name or SKU…"
+    @php
+      $canEdit = auth()->user()->can('update', App\Models\Product::class);
+      $canDelete = auth()->user()->can('delete', App\Models\Product::class);
+      $acts = fn ($p) => ['view' => route('admin.products.show', $p), 'edit' => $canEdit ? route('admin.products.edit', $p) : null,
+        'delete' => $canDelete && ! $p->visit_items_count ? route('admin.products.destroy', $p) : null,
+        'blocked' => $canDelete && $p->visit_items_count ? 'Used in visit reports — hide it instead' : null, 'name' => $p->name];
+    @endphp
+    <x-admin.table id="tbl" :paginator="$products" search="Search name or SKU…" gridable
       :filters="[
         ['name' => 'category', 'label' => 'Category', 'options' => $categories->pluck('name', 'id')->all()],
         ['name' => 'status', 'label' => 'Status', 'options' => ['shown' => 'Shown in app', 'hidden' => 'Hidden']],
@@ -36,6 +42,7 @@
         ['label' => 'Photos', 'align' => 'r'],
         ['label' => 'Shown', 'sort' => 'order'],
         ['label' => 'Used', 'align' => 'r', 'sort' => 'used'],
+        ['label' => '', 'align' => 'r'],
       ])"
       empty="No products match these filters.">
       @foreach ($products as $p)
@@ -61,8 +68,24 @@
             @endif
           </td>
           <td class="r">{{ $p->visit_items_count ?: '—' }}</td>
+          <td class="r"><x-admin.row-actions :view="$acts($p)['view']" :edit="$acts($p)['edit']" :delete="$acts($p)['delete']" :blocked="$acts($p)['blocked']" :name="$p->name" /></td>
         </tr>
       @endforeach
+      <x-slot:cards>
+        @foreach ($products as $p)
+          @php $cover = collect($p->images)->first(); $a = $acts($p); @endphp
+          <x-admin.grid-card :href="$a['view']" :img="$cover ? \Illuminate\Support\Facades\Storage::disk('public')->url($cover) : null" icon="inventory_2" fit="contain" :title="$p->name" :sub="($p->sku ?: 'No SKU').' · '.($p->category?->name ?: 'No category')">
+            @if ($canEdit)<input type="checkbox" class="check" data-sel="{{ $p->id }}" aria-label="Select {{ $p->name }}">@endif
+            <x-slot:badge>@if (count((array) $p->images))<span class="badge neutral"><span class="ms">photo_library</span>{{ count((array) $p->images) }}</span>@else<span class="badge warn"><span class="ms">hide_image</span>No photos</span>@endif</x-slot:badge>
+            <x-slot:meta>
+              <span class="badge {{ $p->is_active ? 'success' : 'neutral' }}"><span class="ms">{{ $p->is_active ? 'visibility' : 'visibility_off' }}</span>{{ $p->is_active ? 'In app' : 'Hidden' }}</span>
+              <span>{{ count((array) $p->specs) }} specs</span>
+            </x-slot:meta>
+            <x-slot:foot>{{ $p->visit_items_count ? $p->visit_items_count.' in visits' : 'Not used yet' }}</x-slot:foot>
+            <x-slot:actions><x-admin.row-actions :view="$a['view']" :edit="$a['edit']" :delete="$a['delete']" :blocked="$a['blocked']" :name="$p->name" /></x-slot:actions>
+          </x-admin.grid-card>
+        @endforeach
+      </x-slot:cards>
     </x-admin.table>
   </div>
 
@@ -128,12 +151,6 @@
 <script>
   const { drawer, $, $$, modal } = Admin;
   const catStoreUrl = @json(route('admin.categories.store'));
-
-  // Row click → show page (ignore clicks on controls)
-  document.addEventListener("click", ev => {
-    const tr = ev.target.closest("tr[data-href]");
-    if (tr && !ev.target.closest("button,a,input,label,.switch")) location.href = tr.dataset.href;
-  });
 
   // Open the categories tab if asked (after a redirect)
   if (new URLSearchParams(location.search).get("tab") === "c") {

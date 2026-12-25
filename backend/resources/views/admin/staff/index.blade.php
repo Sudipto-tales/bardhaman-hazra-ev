@@ -18,7 +18,7 @@
     <div class="stat-mini"><span class="icon-circle" style="background:var(--warn-c);color:var(--warn)"><span class="ms">password</span></span><div><div class="v" data-count="{{ $stats['mustChange'] }}">{{ $stats['mustChange'] }}</div><div class="l">Must change password</div></div></div>
   </div>
 
-  <x-admin.table id="tbl" :paginator="$staff" search="Search…"
+  <x-admin.table id="tbl" :paginator="$staff" search="Search…" gridable
     :filters="[['name' => 'role', 'label' => 'Role', 'options' => $roles->mapWithKeys(fn ($r) => [$r->name => $label($r->name)])->all()]]"
     :columns="[['label' => 'Name', 'sort' => 'name'], ['label' => 'Role'], ['label' => '2FA'], ['label' => 'Last active', 'sort' => 'last'], ['label' => 'Status'], ['label' => '', 'align' => 'r']]">
     @foreach ($staff as $s)
@@ -29,9 +29,24 @@
         <td>@if ($s->hasTwoFactorSetUp())<span class="badge success"><span class="ms">verified_user</span>On</span>@else<span class="badge warn"><span class="ms">gpp_maybe</span>Setup pending</span>@endif</td>
         <td>{{ $s->last_login_at?->diffForHumans() ?? 'Never' }}</td>
         <td>@if ($s->is_active)<span class="badge success"><span class="ms">check_circle</span>Active</span>@else<span class="badge neutral"><span class="ms">block</span>Inactive</span>@endif</td>
-        <td class="r">@can('update', $s)<button class="btn btn-ghost btn-sm" type="button" data-edit="{{ json_encode(['id' => $s->id, 'name' => $s->name, 'email' => $s->email, 'role' => $role, 'is_active' => $s->is_active, 'self' => $s->is(auth()->user()), 'update' => route('admin.staff.update', $s), 'reset' => route('admin.staff.reset', $s)]) }}"><span class="ms">edit</span>Edit</button>@endcan</td>
+        <td class="r">@include('admin.staff._row-actions')</td>
       </tr>
     @endforeach
+    <x-slot:cards>
+      @foreach ($staff as $s)
+        @php $role = $s->getRoleNames()->first(); @endphp
+        <x-admin.grid-card :title="$s->name" :sub="$s->email">
+          <x-slot:avatar>@include('admin.partials.av', ['u' => $s])</x-slot:avatar>
+          <x-slot:meta>
+            <span class="badge {{ $role === 'super_admin' ? 'brand' : 'neutral' }}"><span class="ms">shield_person</span>{{ $role ? $label($role) : 'No role' }}</span>
+            @if ($s->hasTwoFactorSetUp())<span class="badge success"><span class="ms">verified_user</span>2FA</span>@else<span class="badge warn"><span class="ms">gpp_maybe</span>2FA pending</span>@endif
+            @unless ($s->is_active)<span class="badge neutral"><span class="ms">block</span>Inactive</span>@endunless
+          </x-slot:meta>
+          <x-slot:foot>{{ $s->last_login_at ? 'Active '.$s->last_login_at->diffForHumans() : 'Never signed in' }}</x-slot:foot>
+          <x-slot:actions>@include('admin.staff._row-actions')</x-slot:actions>
+        </x-admin.grid-card>
+      @endforeach
+    </x-slot:cards>
   </x-admin.table>
 
   {{-- drawer form (demo builds it in JS; here a real form) --}}
