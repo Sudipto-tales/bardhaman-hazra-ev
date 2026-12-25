@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\HolidayController;
 use App\Http\Controllers\Admin\LiveMapController;
 use App\Http\Controllers\Admin\ProductCategoryController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\NewsController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\ProductImportController;
 use App\Http\Controllers\Admin\ProductSalesController;
@@ -153,6 +154,16 @@ Route::domain(config('app.admin_domain'))->name('admin.')->middleware(['auth:web
             Route::get('posts/{post}/edit', 'edit')->name('posts.edit');
             Route::put('posts/{post}', 'update')->name('posts.update');
             Route::delete('posts/{post}', 'destroy')->name('posts.destroy');
+        });
+
+        // Newsroom stories (19.4). Static paths before the {news} binding.
+        Route::controller(NewsController::class)->group(function () {
+            Route::get('news', 'index')->name('news.index');
+            Route::get('news/create', 'create')->name('news.create');
+            Route::post('news', 'store')->name('news.store');
+            Route::get('news/{news}/edit', 'edit')->name('news.edit');
+            Route::put('news/{news}', 'update')->name('news.update');
+            Route::delete('news/{news}', 'destroy')->name('news.destroy');
         });
     });
 });

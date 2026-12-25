@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Author;
 use App\Models\Employee;
+use App\Models\NewsArticle;
 use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\Product;
@@ -90,6 +91,12 @@ class AppServiceProvider extends ServiceProvider
             $view->with('listing', $this->blogListing());
         });
 
+        // News pages: live newsroom articles from the DB (public/scripts/pages/{listing,article}.js
+        // read #listing-data), replacing the hardcoded window.HZ.NEWS in data.js. (Step 19.4)
+        View::composer(['site.news', 'site.news-single'], function ($view) {
+            $view->with('listing', $this->newsListing());
+        });
+
         // Staff "last login" column on the Staff page
         Event::listen(Login::class, function (Login $event) {
             if ($event->user instanceof User) {
@@ -133,6 +140,40 @@ class AppServiceProvider extends ServiceProvider
                 'role' => $a->role,
                 'c' => $a->color,
             ], fn ($v) => $v !== null)),
+        ];
+    }
+
+    /**
+     * Newsroom data for the public /news + /news-single pages, in the exact shape
+     * public/scripts/pages/{listing,article}.js read (the old window.HZ.NEWS). Only published
+     * articles are exposed. The category list is fixed (NewsArticle::CATEGORIES); the byline is a
+     * plain author string, so no authors map is emitted. Design images keep their assets/* path;
+     * uploads resolve to /storage.
+     *
+     * @return array{items: \Illuminate\Support\Collection, cats: array<int, string>}
+     */
+    private function newsListing(): array
+    {
+        $url = fn (?string $p) => $p && ! str_contains($p, '://') && ! str_starts_with($p, 'assets/')
+            ? Storage::disk('public')->url($p) : $p;
+
+        return [
+            'items' => NewsArticle::published()->orderByDesc('published_at')->get()
+                ->map(fn (NewsArticle $a) => array_filter([
+                    'slug' => $a->slug,
+                    'title' => $a->title,
+                    'category' => $a->category,
+                    'date' => $a->published_at?->format('Y-m-d'),
+                    'author' => $a->author,
+                    'img' => $url($a->image),
+                    'pos' => $a->image_pos,
+                    'featured' => $a->is_featured ?: null,
+                    'excerpt' => $a->excerpt,
+                    'body' => (string) $a->body,  // always a string so article.js's x.body.match() is safe
+                    'pending' => $a->pending,
+                    'link' => $a->link,
+                ], fn ($v) => $v !== null))->values(),
+            'cats' => NewsArticle::CATEGORIES,
         ];
     }
 
