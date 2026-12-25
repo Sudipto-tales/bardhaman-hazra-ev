@@ -1,0 +1,167 @@
+name: Deploy staging
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['android/**']
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: tracker_testing
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: root
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'          # = the server's web PHP
+          extensions: bcmath, exif, gd, intl, mbstring, pdo_mysql, zip
+          coverage: none
+      - uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ hashFiles('backend/composer.lock') }}
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - run: cp .env.example .env && php artisan key:generate
+      - run: php artisan test --compact
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+      WEB_ROOT: ${{ vars.WEB_ROOT }}
+      PHP_BIN: ${{ vars.PHP_BIN }}
+      WEB_DOMAIN: ${{ vars.WEB_DOMAIN }}
+      ADMIN_DOMAIN: ${{ vars.ADMIN_DOMAIN }}
+      API_DOMAIN: ${{ vars.API_DOMAIN }}
+      DB_DATABASE: ${{ vars.DB_DATABASE }}
+      DB_USERNAME: ${{ secrets.DB_USERNAME }}
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+      APP_KEY: ${{ secrets.APP_KEY }}
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_PORT: ${{ secrets.SSH_PORT }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+      RELEASE: ${{ github.run_number }}-${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, exif, gd, intl, mbstring, pdo_mysql, zip
+          coverage: none
+
+      - name: Check settings
+        run: |
+          for v in DEPLOY_PATH WEB_ROOT PHP_BIN WEB_DOMAIN ADMIN_DOMAIN API_DOMAIN DB_DATABASE DB_USERNAME DB_PASSWORD APP_KEY SSH_HOST SSH_PORT SSH_USER; do
+            [ -n "${!v}" ] || { echo "::error::$v is not set"; exit 1; }
+          done
+          for v in DB_USERNAME DB_PASSWORD APP_KEY; do
+            case "${!v}" in *"'"*|*$'\n'*) echo "::error::$v must not contain ' or a line break"; exit 1;; esac
+          done
+
+      - name: Build release
+        run: |
+          cd backend
+          composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader
+          cd ..
+          tar -czf "/tmp/$RELEASE.tar.gz" \
+            --exclude='backend/node_modules' --exclude='backend/tests' --exclude='backend/.env' \
+            --exclude='backend/public/storage' --exclude='backend/storage/logs/*.log' \
+            backend docs/dynamo_scooters
+          ls -lh "/tmp/$RELEASE.tar.gz"
+
+      - name: Render .env
+        run: |
+          umask 077
+          cat > /tmp/.env <<EOF
+          APP_NAME="Hazra Electrical Bike"
+          APP_ENV=staging
+          APP_KEY='${APP_KEY}'
+          APP_DEBUG=false
+          APP_URL=https://${WEB_DOMAIN}
+          WEB_DOMAIN=${WEB_DOMAIN}
+          ADMIN_DOMAIN=${ADMIN_DOMAIN}
+          API_DOMAIN=${API_DOMAIN}
+          LOG_CHANNEL=stack
+          LOG_STACK=daily
+          LOG_LEVEL=info
+          DB_CONNECTION=mariadb
+          DB_HOST=localhost
+          DB_PORT=3306
+          DB_DATABASE=${DB_DATABASE}
+          DB_USERNAME='${DB_USERNAME}'
+          DB_PASSWORD='${DB_PASSWORD}'
+          SESSION_DRIVER=database
+          SESSION_SECURE_COOKIE=true
+          CACHE_STORE=database
+          QUEUE_CONNECTION=sync
+          FILESYSTEM_DISK=local
+          MAIL_MAILER=log
+          MAIL_FROM_ADDRESS="noreply@${WEB_DOMAIN}"
+          MAIL_FROM_NAME="Hazra Electrical Bike"
+          SMS_DRIVER=log
+          EOF
+          sed -i 's/^ *//' /tmp/.env
+
+      - name: SSH config
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "${{ secrets.SSH_KEY }}" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -p "$SSH_PORT" "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          cat > ~/.ssh/config <<EOF
+          Host server
+            HostName $SSH_HOST
+            Port $SSH_PORT
+            User $SSH_USER
+            IdentityFile ~/.ssh/id_deploy
+            IdentitiesOnly yes
+            ServerAliveInterval 30
+          EOF
+          ssh server 'echo connected'
+
+      - name: Upload
+        run: |
+          ssh server "mkdir -p '$DEPLOY_PATH/upload' && chmod 700 '$DEPLOY_PATH/upload'"
+          scp -q "/tmp/$RELEASE.tar.gz" /tmp/.env .github/deploy/remote.sh "server:$DEPLOY_PATH/upload/"
+          rm -f /tmp/.env
+
+      - name: Deploy
+        run: |
+          ssh server "DEPLOY_PATH='$DEPLOY_PATH' WEB_ROOT='$WEB_ROOT' PHP_BIN='$PHP_BIN' bash '$DEPLOY_PATH/upload/remote.sh' deploy '$RELEASE'"
+
+      - name: Smoke test
+        run: |
+          set -e
+          ok=1
+          sleep 3
+          curl -fsS "https://$API_DOMAIN/ping" | grep -q '"ok":true' || { echo "::error::api /ping failed"; ok=0; }
+          curl -fsS -o /dev/null "https://$ADMIN_DOMAIN/login"        || { echo "::error::admin /login failed"; ok=0; }
+          curl -fsS -o /dev/null "https://$WEB_DOMAIN/"                || { echo "::error::website / failed"; ok=0; }
+          if [ $ok = 0 ]; then
+            ssh server "DEPLOY_PATH='$DEPLOY_PATH' WEB_ROOT='$WEB_ROOT' PHP_BIN='$PHP_BIN' bash '$DEPLOY_PATH/upload/remote.sh' rollback" || true
+            exit 1
+          fi
+          echo "Staging is live: https://$WEB_DOMAIN  https://$ADMIN_DOMAIN  https://$API_DOMAIN/ping"
