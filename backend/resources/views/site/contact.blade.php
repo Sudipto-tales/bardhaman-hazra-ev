@@ -1,3 +1,8 @@
+@php
+    $coPhone = (string) config('company.phone');
+    $coDigits = preg_replace('/\D/', '', $coPhone);
+    $coEmail = (string) config('company.email');
+@endphp
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -37,7 +42,7 @@
       <h1 data-lines><span class="ln"><span>Let's</span></span><span class="ln"><span><span class="it">talk.</span></span></span></h1>
       <div class="phero__side" data-anim="up">
         <p>Buying, servicing, partnering or just curious — reach the right team directly. We reply within one working day.</p>
-        <div class="phero__cta"><a class="btn btn--flame" href="#message">Send a message <i data-lucide="arrow-right"></i></a><a class="btn btn--line" href="https://wa.me/919829016542" target="_blank" rel="noopener"><i data-lucide="message-circle"></i> WhatsApp</a></div>
+        <div class="phero__cta"><a class="btn btn--flame" href="#message">Send a message <i data-lucide="arrow-right"></i></a><a class="btn btn--line" href="https://wa.me/{{ $coDigits }}" target="_blank" rel="noopener"><i data-lucide="message-circle"></i> WhatsApp</a></div>
       </div>
     </div>
   </div>
@@ -48,7 +53,7 @@
     <div class="card dept" data-anim="up"><span class="card__ico"><i data-lucide="shopping-bag"></i></span><h3>Sales &amp; Bookings</h3><p>Prices, EMI, availability and test rides.</p><div class="dept__links"><a href="{{ route('site.test-ride') }}">Book a test ride <i data-lucide="arrow-right"></i></a><a href="{{ route('site.showroom') }}">Find a showroom <i data-lucide="arrow-right"></i></a></div></div>
     <div class="card dept" data-anim="up" style="--d:.06s;--c:var(--violet)"><span class="card__ico"><i data-lucide="wrench"></i></span><h3>Service &amp; Support</h3><p>Repairs, warranty, batteries and roadside help.</p><div class="dept__links"><a href="{{ route('site.service-support') }}#request">Book a service <i data-lucide="arrow-right"></i></a><a href="{{ route('site.warranty-policy') }}#check">Check warranty <i data-lucide="arrow-right"></i></a></div></div>
     <div class="card dept" data-anim="up" style="--d:.12s;--c:var(--blue)"><span class="card__ico"><i data-lucide="handshake"></i></span><h3>Dealers &amp; Partnerships</h3><p>Open a Hazra dealership or partner with us.</p><div class="dept__links"><a href="{{ route('site.become-a-dealer') }}">Become a dealer <i data-lucide="arrow-right"></i></a><a href="{{ route('site.become-a-dealer') }}#apply">Dealership enquiry <i data-lucide="arrow-right"></i></a></div></div>
-    <div class="card dept" data-anim="up" style="--d:.18s;--c:var(--magenta)"><span class="card__ico"><i data-lucide="mail"></i></span><h3>General Enquiries</h3><p>Press, careers and everything else.</p><div class="dept__links"><a href="mailto:info@hazraev.com">info@hazraev.com <i data-lucide="arrow-right"></i></a><a href="{{ route('site.career') }}">Careers <i data-lucide="arrow-right"></i></a></div></div>
+    <div class="card dept" data-anim="up" style="--d:.18s;--c:var(--magenta)"><span class="card__ico"><i data-lucide="mail"></i></span><h3>General Enquiries</h3><p>Press, careers and everything else.</p><div class="dept__links"><a href="mailto:{{ $coEmail }}">{{ $coEmail }} <i data-lucide="arrow-right"></i></a><a href="{{ route('site.career') }}">Careers <i data-lucide="arrow-right"></i></a></div></div>
   </div>
 </section>
 
@@ -58,13 +63,13 @@
       <div class="kicker"><b>01</b> Contact information</div>
       <h2 class="h2" style="margin:14px 0 26px">Reach <span class="it">us.</span></h2>
       <ul class="foot__contact" style="list-style:none;display:grid;gap:18px;font-size:var(--fs-body)">
-        <li><i data-lucide="phone"></i><div><span class="mono">Call</span><br><a href="tel:+919829016542" style="font-weight:600">+91 98290 16542</a></div></li>
-        <li><i data-lucide="mail"></i><div><span class="mono">Email</span><br><a href="mailto:info@hazraev.com" style="font-weight:600">info@hazraev.com</a></div></li>
+        <li><i data-lucide="phone"></i><div><span class="mono">Call</span><br><a href="tel:+{{ $coDigits }}" style="font-weight:600">{{ $coPhone }}</a></div></li>
+        <li><i data-lucide="mail"></i><div><span class="mono">Email</span><br><a href="mailto:{{ $coEmail }}" style="font-weight:600">{{ $coEmail }}</a></div></li>
         <li><i data-lucide="map-pin"></i><div><span class="mono">Head office &amp; showroom</span><br>Ghordourchati More, Below LIC Division Office, Bardhaman, West Bengal 713103</div></li>
         <li><i data-lucide="store"></i><div><span class="mono">Flagship showroom</span><br>Sahibabad Industrial Area, Ghaziabad, Uttar Pradesh 201010</div></li>
       </ul>
-      <a class="card card--hov" href="https://wa.me/919829016542?text=Hi%20Hazra%2C%20" target="_blank" rel="noopener" style="display:flex;gap:16px;align-items:center;margin-top:28px;--c:#25d366" data-anim="up">
-        <span class="card__ico" style="margin:0"><i data-lucide="message-circle"></i></span><div><h3 style="margin:0">Chat on WhatsApp</h3><p>+91 98290 16542 · usually the fastest way to reach us</p></div><i data-lucide="arrow-up-right" style="margin-left:auto;font-size:20px"></i></a>
+      <a class="card card--hov" href="https://wa.me/{{ $coDigits }}?text=Hi%20Hazra%2C%20" target="_blank" rel="noopener" style="display:flex;gap:16px;align-items:center;margin-top:28px;--c:#25d366" data-anim="up">
+        <span class="card__ico" style="margin:0"><i data-lucide="message-circle"></i></span><div><h3 style="margin:0">Chat on WhatsApp</h3><p>{{ $coPhone }} · usually the fastest way to reach us</p></div><i data-lucide="arrow-up-right" style="margin-left:auto;font-size:20px"></i></a>
     </div>
     <div>
       <form class="fcard" id="contactForm" data-form="/api/contact" data-done="#contactDone" novalidate data-anim="up">
@@ -99,7 +104,7 @@
       <div class="card" style="display:grid;gap:18px;align-content:start" data-anim="up">
         <div><div class="mono">Address</div><p id="locAddr" style="color:var(--ink);font-size:var(--fs-body);margin-top:6px"></p></div>
         <div><div class="mono">Business hours</div><div id="locHours" style="margin-top:6px"></div></div>
-        <div class="phero__cta"><a class="btn btn--flame" id="locDir" href="#" target="_blank" rel="noopener">Get directions <i data-lucide="navigation"></i></a><a class="btn btn--line" href="tel:+919829016542"><i data-lucide="phone"></i> Call</a></div>
+        <div class="phero__cta"><a class="btn btn--flame" id="locDir" href="#" target="_blank" rel="noopener">Get directions <i data-lucide="navigation"></i></a><a class="btn btn--line" href="tel:+{{ $coDigits }}"><i data-lucide="phone"></i> Call</a></div>
       </div>
     </div>
   </div>

@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Author;
 use App\Models\Employee;
+use App\Models\Post;
+use App\Models\PostCategory;
 use App\Models\Product;
 use App\Models\User;
 use App\Policies\RolePolicy;
@@ -16,6 +19,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use InvalidArgumentException;
@@ -69,10 +73,21 @@ class AppServiceProvider extends ServiceProvider
         // Role policy: spatie's Role model sits outside policy discovery (vendor model)
         Gate::policy(Role::class, RolePolicy::class);
 
-        // Scooters page: live "Featured" strip from the catalogue (Storm/Neon/Lima by default)
+        // Scooters page: live data from the catalogue — the "Featured" strip and the
+        // full lineup grid/hero (public/scripts/models.js reads $models; see mapToLineup()).
         View::composer('site.models', function ($view) {
-            $view->with('featured', Product::where('is_featured', true)->where('is_active', true)
-                ->with('category:id,name')->orderBy('sort_order')->orderBy('name')->get());
+            $products = Product::where('is_active', true)->with('category:id,name')
+                ->orderBy('sort_order')->orderBy('name')->get();
+            $view->with([
+                'featured' => $products->where('is_featured', true)->values(),
+                'models' => $products->map(fn (Product $p) => $this->mapToLineup($p))->values(),
+            ]);
+        });
+
+        // Blog pages: live posts/categories/authors from the DB (public/scripts/pages/{listing,article}.js
+        // read #listing-data), replacing the hardcoded window.HZ.POSTS/POST_CATS/AUTHORS in data.js.
+        View::composer(['site.blog', 'site.blog-single'], function ($view) {
+            $view->with('listing', $this->blogListing());
         });
 
         // Staff "last login" column on the Staff page
@@ -81,5 +96,90 @@ class AppServiceProvider extends ServiceProvider
                 $event->user->forceFill(['last_login_at' => now()])->saveQuietly();
             }
         });
+    }
+
+    /**
+     * Blog data for the public /blog + /blog-single pages, in the exact shape
+     * public/scripts/pages/{listing,article}.js read (the old window.HZ.POSTS/POST_CATS/AUTHORS).
+     * Only published posts are exposed. Design images keep their assets/* path; uploads resolve to /storage.
+     *
+     * @return array{items: \Illuminate\Support\Collection, cats: \Illuminate\Support\Collection, authors: \Illuminate\Support\Collection}
+     */
+    private function blogListing(): array
+    {
+        $url = fn (?string $p) => $p && ! str_contains($p, '://') && ! str_starts_with($p, 'assets/')
+            ? Storage::disk('public')->url($p) : $p;
+
+        return [
+            'items' => Post::published()->with('author')->orderByDesc('published_at')->get()
+                ->map(fn (Post $p) => array_filter([
+                    'slug' => $p->slug,
+                    'title' => $p->title,
+                    'category' => $p->category,
+                    'date' => $p->published_at?->format('Y-m-d'),
+                    'read' => $p->read_minutes,
+                    'author' => $p->author?->slug,
+                    'img' => $url($p->image),
+                    'pos' => $p->image_pos,
+                    'featured' => $p->is_featured ?: null,
+                    'excerpt' => $p->excerpt,
+                    'body' => (string) $p->body,  // always a string so article.js's x.body.match() is safe
+                    'pending' => $p->pending,
+                    'link' => $p->link,
+                ], fn ($v) => $v !== null))->values(),
+            'cats' => PostCategory::orderBy('sort_order')->orderBy('name')->pluck('name')->values(),
+            'authors' => Author::orderBy('slug')->get()->keyBy('slug')->map(fn (Author $a) => array_filter([
+                'name' => $a->name,
+                'role' => $a->role,
+                'c' => $a->color,
+            ], fn ($v) => $v !== null)),
+        ];
+    }
+
+    /**
+     * Shape a product for the scooters-page lineup (public/scripts/models.js).
+     * Only real data is emitted; fields we don't have (price when hidden, top speed,
+     * rating, kWh, hover video) are omitted so the script hides them per product.
+     */
+    private function mapToLineup(Product $p): array
+    {
+        $url = fn (?string $path) => $path ? Storage::disk('public')->url($path) : null;
+        $specs = (array) $p->specs;
+
+        preg_match('/(\d{2,3})/', (string) ($specs['Range'] ?? ''), $m);
+        $km = isset($m[1]) ? (int) $m[1] : 0;
+
+        $price = ($p->show_price && $p->price !== null) ? (float) $p->price : null;
+        $pack = $specs['Battery'] ?? '';
+        $batt = strtolower($pack);
+        $variant = ['p' => $price, 'km' => $km, 'kwh' => null, 'pack' => $pack];
+        $v = [];
+        if (str_contains($batt, 'graphene')) {
+            $v['gr'] = $variant;
+        }
+        if (str_contains($batt, 'lith') || ! $v) {   // default to lithium-ion when battery text is unclear
+            $v['li'] = $variant;
+        }
+
+        // Swatches only for colours that carry a real hex (Storm today); [hex, name, image?].
+        $sw = collect($p->colors ?? [])
+            ->filter(fn ($c) => ! empty($c['hex']))
+            ->map(fn ($c) => array_values(array_filter(
+                [$c['hex'], $c['name'] ?? '', $url($c['image'] ?? null)],
+                fn ($x) => $x !== null,
+            )))->values()->all();
+
+        return array_filter([
+            'id' => $p->slug,
+            'n' => $p->name,
+            'c' => $sw[0][0] ?? '#f0532b',                 // card accent = first swatch, else flame
+            'tag' => $p->is_featured ? 'Featured' : $p->category?->name,
+            'f' => $p->is_featured ? true : null,          // hero turntable shows featured only (null → dropped)
+            'cats' => array_values(array_filter([$p->category?->name])),
+            'img' => $url(collect($p->images)->first()),
+            'pos' => '50% 50%',
+            'sw' => $sw ?: null,                           // null → script shows no swatches
+            'v' => $v,
+        ], fn ($x) => $x !== null);
     }
 }

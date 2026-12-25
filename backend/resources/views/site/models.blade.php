@@ -79,7 +79,7 @@ document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
         <text><textPath href="#orb" id="orbTxt"></textPath></text>
       </svg>
       <div class="mh__shadow"></div>
-      <div class="mh__bike" id="bike" data-depth="22"><img id="bikeImg" src="{{ asset('assets/storm.png') }}" alt="" draggable="false"></div>
+      <div class="mh__bike" id="bike" data-depth="22"><img id="bikeImg" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'/%3E" alt="" draggable="false" onerror="this.onerror=null;this.src='{{ asset('assets/storm.png') }}'"></div>
       <div class="mh__read mh__read--a" data-depth="40"><b id="rRange">120</b><small>km · range</small></div>
       <div class="mh__read mh__read--b" data-depth="-30"><b id="rSpeed">55</b><small>km/h · top speed</small></div>
       <div class="mh__read mh__read--c" data-depth="34"><b id="rPrice">₹61k</b><small>starting price</small></div>
@@ -263,6 +263,7 @@ document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
 
 @include('site.partials.api', ['page' => 'models'])
 <script src="{{ asset('scripts/chrome.js') }}"></script>
+<script id="models-data" type="application/json">@json($models ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)</script>
 <script src="{{ asset('scripts/models.js') }}"></script>
 </body>
 </html>

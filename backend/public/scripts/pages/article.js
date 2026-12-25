@@ -3,7 +3,10 @@
    share buttons, related items. Unknown slug → friendly not-found state. */
 (() => {
 const { $, esc } = Site, kind = $('main').dataset.kind, isNews = kind === 'news';
-const ITEMS = (isNews ? HZ.NEWS : HZ.POSTS).slice().sort((a, b) => b.date.localeCompare(a.date));
+// Step 19: server injects {items, cats, authors} from the DB as #listing-data; falls back to HZ.* (data.js).
+const DATA = (() => { try { return JSON.parse(document.getElementById('listing-data')?.textContent || 'null'); } catch (e) { return null; } })();
+const ITEMS = (DATA?.items || (isNews ? HZ.NEWS : HZ.POSTS)).slice().sort((a, b) => b.date.localeCompare(a.date));
+const AUTHORS = DATA?.authors || HZ.AUTHORS;
 const list = isNews ? 'news.html' : 'blog.html', single = isNews ? 'news-single.html' : 'blog-single.html';
 const slug = new URLSearchParams(location.search).get('slug'), x = slug ? ITEMS.find(i => i.slug === slug) : ITEMS[0];
 if (!x) {
@@ -11,7 +14,7 @@ if (!x) {
     <p class="lead">It may have been renamed or taken down.</p><div class="phero__cta" style="margin-top:24px"><a class="btn btn--ink" href="${list}">Back to ${isNews ? 'the newsroom' : 'the blog'} <i data-lucide="arrow-right"></i></a></div></div></section>`;
   document.title = 'Not found | Hazra Electrical Bike'; Site.icons(); return;
 }
-const url = `https://hazraelectricalbike.com/${single}?slug=${x.slug}`, au = isNews ? { name: x.author, role: 'Press office', c: '#15110e' } : HZ.AUTHORS[x.author] || HZ.AUTHORS.editorial;
+const url = `https://hazraelectricalbike.com/${single}?slug=${x.slug}`, au = isNews ? { name: x.author, role: 'Press office', c: '#15110e' } : AUTHORS[x.author] || AUTHORS.editorial;
 document.title = `${x.title} | Hazra ${isNews ? 'Newsroom' : 'Blog'}`;
 const meta = (sel, attr, v) => { const m = document.querySelector(sel); if (m) m.setAttribute(attr, v); };
 meta('meta[name=description]', 'content', x.excerpt); meta('meta[property="og:title"]', 'content', x.title); meta('meta[property="og:description"]', 'content', x.excerpt);

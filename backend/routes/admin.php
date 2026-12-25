@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\HolidayController;
 use App\Http\Controllers\Admin\LiveMapController;
 use App\Http\Controllers\Admin\ProductCategoryController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\ProductImportController;
 use App\Http\Controllers\Admin\ProductSalesController;
 use App\Http\Controllers\Admin\ProfileController;
@@ -142,6 +143,16 @@ Route::domain(config('app.admin_domain'))->name('admin.')->middleware(['auth:web
             Route::put('products/{product}', 'update')->name('products.update');
             Route::delete('products/{product}', 'destroy')->name('products.destroy');
             Route::post('products/{product}/duplicate', 'duplicate')->name('products.duplicate');
+        });
+
+        // Blog posts (19.3). Static paths before the {post} binding.
+        Route::controller(PostController::class)->group(function () {
+            Route::get('posts', 'index')->name('posts.index');
+            Route::get('posts/create', 'create')->name('posts.create');
+            Route::post('posts', 'store')->name('posts.store');
+            Route::get('posts/{post}/edit', 'edit')->name('posts.edit');
+            Route::put('posts/{post}', 'update')->name('posts.update');
+            Route::delete('posts/{post}', 'destroy')->name('posts.destroy');
         });
     });
 });

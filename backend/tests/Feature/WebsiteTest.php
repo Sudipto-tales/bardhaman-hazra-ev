@@ -71,6 +71,31 @@ class WebsiteTest extends TestCase
         }
     }
 
+    /** Footer contact + socials come from config (Settings-overridable), not hardcoded markup. */
+    public function test_footer_shows_configured_company_contact(): void
+    {
+        config([
+            'company.phone' => '+91 70 1234 5678',
+            'company.email' => 'hello@dynamo.test',
+            'company.social.instagram' => 'https://instagram.com/dynamo',
+            'company.social.facebook' => null,  // unset → stays a "#" placeholder
+        ]);
+
+        $html = $this->get(route('site.index'))->getContent();
+
+        $this->assertStringContainsString('hello@dynamo.test', $html);
+        $this->assertStringContainsString('tel:+917012345678', $html);          // call link uses the digits
+        $this->assertStringContainsString('https://wa.me/917012345678', $html);  // WhatsApp link too
+        $this->assertStringContainsString('href="https://instagram.com/dynamo"', $html);
+        $this->assertStringContainsString('class="s-fb" href="#"', $html);        // blank social → placeholder
+
+        // the contact page's own call/email/WhatsApp blocks use the same config
+        $contact = $this->get(route('site.contact'))->getContent();
+        $this->assertStringContainsString('hello@dynamo.test', $contact);
+        $this->assertStringContainsString('tel:+917012345678', $contact);
+        $this->assertStringContainsString('https://wa.me/917012345678', $contact);
+    }
+
     /** Markup unchanged: rendered page == design file once URLs are mapped back to relative file names. */
     public function test_rendered_pages_match_the_design(): void
     {
@@ -84,6 +109,8 @@ class WebsiteTest extends TestCase
         foreach (config('site.pages') as $page => $uri) {
             $html = $this->get(route("site.$page"))->getContent();
             $html = preg_replace('~<script>window\.HAZRA_API_BASE = [^<]*</script>~', '', $html); // partials/api (16b)
+            $html = preg_replace('~<script id="models-data"[^>]*>.*?</script>~s', '', $html);       // DB lineup data (models page)
+            $html = preg_replace('~<script id="listing-data"[^>]*>.*?</script>~s', '', $html);      // DB blog/news data (19)
             $html = preg_replace("~$host/((?:assets|styles|scripts)/)~", '$1', $html);
             $html = preg_replace_callback("~$host(?:/([a-z0-9-]*))?(?=[\"?#])~", fn ($m) => $pageOf[$m[1] ?? ''].'.html', $html);
 

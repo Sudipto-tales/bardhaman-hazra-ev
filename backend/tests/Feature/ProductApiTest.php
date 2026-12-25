@@ -54,10 +54,11 @@ class ProductApiTest extends TestCase
         }
     }
 
-    public function test_non_storm_models_have_empty_colours(): void
+    public function test_models_without_colour_photos_have_empty_colours(): void
     {
-        $neon = collect($this->products())->firstWhere('name', 'Neon');
+        // Storm has photo swatches; Lima/Neon carry a single hero accent; the rest have none.
+        $thunder = collect($this->products())->firstWhere('name', 'Thunder');
 
-        $this->assertSame([], $neon['colors']);
+        $this->assertSame([], $thunder['colors']);
     }
 }

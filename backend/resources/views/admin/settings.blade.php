@@ -47,6 +47,7 @@
   <div class="form-layout">
     <nav class="card snav" aria-label="Settings sections">
       <a href="#general" class="on"><span class="ms">tune</span>General</a>
+      <a href="#website"><span class="ms">language</span>Website</a>
       <a href="#tracking"><span class="ms">my_location</span>Tracking</a>
       <a href="#attendance"><span class="ms">how_to_reg</span>Attendance & office</a>
       <a href="#alerts"><span class="ms">notifications_active</span>Alerts</a>
@@ -70,6 +71,16 @@
           @endforeach
           <div class="field"><label>Time zone</label><div class="row"><input class="input" value="Asia/Kolkata (IST, UTC+5:30)" disabled><span class="ms lock" title="Fixed: stored in UTC, shown in IST">lock</span></div></div>
           <div class="field"><label>Date format</label><div class="row"><select class="select" disabled><option>{{ DisplayTime::now()->format('d M Y') }}</option></select><span class="ms lock" title="Fixed for now">lock</span></div></div>
+        </div>
+      </section>
+
+      <section class="card" id="website">
+        <div class="sec-title">Website</div><div class="sec-sub">Contact details and social links shown in the public website footer and contact page. Blank social links keep the design placeholder.</div>
+        <div class="form-grid mt-3">
+          @foreach (['company.phone' => 'Phone', 'company.email' => 'Email', 'company.social.instagram' => 'Instagram URL', 'company.social.youtube' => 'YouTube URL', 'company.social.facebook' => 'Facebook URL'] as $k => $l)
+            @php $f = $text($k); @endphp
+            <div class="field {{ $errors->has($k) ? 'bad' : '' }}"><label>{{ $l }}</label><input class="input" name="{{ $f['name'] }}" data-k="{{ $k }}" data-orig="{{ $f['orig'] }}" value="{{ $f['value'] }}" @disabled(! $canEdit)>@error($k)<span class="err-msg">{{ $message }}</span>@enderror</div>
+          @endforeach
         </div>
       </section>
 

@@ -28,6 +28,13 @@ class Settings
             'company.name' => ['Company name', '', 'string', null],
             'company.support_phone' => ['Support phone (shown in the app)', '', 'string', null],
         ],
+        'website' => [
+            'company.phone' => ['Website phone', 'Footer & contact page — also the call and WhatsApp links', 'string', null],
+            'company.email' => ['Website email', 'Footer & contact page', 'email', null],
+            'company.social.instagram' => ['Instagram URL', 'Public footer; blank keeps a placeholder link', 'string', null],
+            'company.social.youtube' => ['YouTube URL', 'Public footer; blank keeps a placeholder link', 'string', null],
+            'company.social.facebook' => ['Facebook URL', 'Public footer; blank keeps a placeholder link', 'string', null],
+        ],
         'tracking' => [
             'tracker.interval_moving_sec' => ['Record every (moving)', 'While the phone is moving', 'int', 'sec'],
             'tracker.interval_still_sec' => ['Record every (still)', 'Standing still: fewer points, saves battery', 'int', 'sec'],

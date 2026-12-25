@@ -3,6 +3,7 @@
 use App\Models\Attendance;
 use App\Models\Customer;
 use App\Models\Employee;
+use App\Models\Post;
 use App\Models\Product;
 use App\Models\User;
 use App\Models\Visit;
@@ -38,6 +39,9 @@ return [
             ['route' => 'admin.customers.index', 'icon' => 'store', 'label' => 'Customers', 'can' => ['viewAny', Customer::class]],
             ['route' => 'admin.products.index', 'icon' => 'inventory_2', 'label' => 'Products', 'can' => ['viewAny', Product::class]],
         ]],
+        ['label' => 'Content', 'items' => [                                                               // 19 website content
+            ['route' => 'admin.posts.index', 'icon' => 'article', 'label' => 'Blog', 'can' => ['viewAny', Post::class]],
+        ]],
         ['label' => 'Monitoring', 'items' => [                                                            // 12, 15
             ['route' => 'admin.alerts.index', 'icon' => 'notifications_active', 'label' => 'Alerts', 'count' => 'alerts'],
             ['route' => 'admin.reports.distance', 'icon' => 'route', 'label' => 'Distance & time', 'can' => 'ViewAny:DistanceReport'],
@@ -55,7 +59,7 @@ return [
         'manager' => ['Manager', 'Runs the field team day to day: map, people, visits, alerts.'],
         'hr' => ['HR', 'People and attendance. No sales, no live map.'],
         'sales_coordinator' => ['Sales Coordinator', "Customers and visit reports. Sees products, can't change them."],
-        'website_editor' => ['Website Editor', 'Product catalogue only (app list now, website pages in Step 16).'],
+        'website_editor' => ['Website Editor', 'Product catalogue and the website blog.'],
     ],
 
     // "My access" grid: module => [label, permission subject]. Permissions are "<Action>:<Subject>".
@@ -70,6 +74,7 @@ return [
         'visit' => ['Visit reports', 'Visit'],
         'customer' => ['Customers', 'Customer'],
         'product' => ['Products & categories', 'Product'],
+        'post' => ['Blog', 'Post'],
         'alert' => ['Alerts', 'Alert'],
         'report_dist' => ['Distance & time report', 'DistanceReport'],
         'report_sales' => ['Sales report', 'SalesReport'],

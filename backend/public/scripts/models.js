@@ -18,7 +18,7 @@ const emi = p => inr(Math.round(p * 1.1 / 24 / 10) * 10);
            ['assets/products/matic-s1/360/01.webp', …]. Without it the
            card falls back to a turntable effect on the cutout image. */
 const V = { gr: { lbl: 'Graphene', chg: '6–8h' }, li: { lbl: 'Lithium-ion', chg: '4–5h' } };
-const MODELS = [
+const DEMO = [
  { id:'matic-s1', n:'Matic S1', c:'#7b2ff7', tag:'Bestseller', cats:['City commute','Family'], r:4.8, rv:212, spd:55, img:'scutie_light', pos:'62% 70%',
    sw:[['#7b2ff7','violet purple'],['#12a5e0','blue'],['#f0532b','red']], vid:'assets/1', vt:0,
    v:{ gr:{p:61062,km:110,kwh:2.2,pack:'60V 36Ah'}, li:{p:72679,km:120,kwh:2.6,pack:'60V 42Ah'} } },
@@ -50,12 +50,23 @@ const MODELS = [
    sw:[['#efeaf8','white pearl'],['#3a1a6b','indigo dark'],['#12a5e0','blue']], vid:'assets/1', vt:36,
    v:{ li:{p:104900,km:180,kwh:3.0,pack:'72V 42Ah'} } },
 ];
-const CATS = ['City commute', 'College', 'Family', 'Long range', 'High speed', 'Delivery', 'Budget'];
+// Live catalogue injected by the page (AppServiceProvider → site.models). Falls back to the
+// demo set when empty so the page never breaks. Missing fields (price/speed/rating/kWh/video)
+// are simply absent on a model and the UI hides them for that card.
+let MODELS;
+try {
+  const injected = JSON.parse(document.getElementById('models-data')?.textContent || '[]');
+  MODELS = Array.isArray(injected) && injected.length ? injected : DEMO;
+} catch (e) { MODELS = DEMO; }
+const CATS = [...new Set(MODELS.flatMap(m => m.cats || []))];
 MODELS.forEach((m, i) => {
   m.i = i;
-  m.from = Math.min(...Object.values(m.v).map(v => v.p));
-  m.kw = [m.n, m.tag, ...m.cats].join(' ').toLowerCase();
-  m.colors = m.sw.map(s => s[1]).join(' ');
+  m.v = m.v || {};
+  if (m.img && !/[/.]/.test(m.img)) m.img = 'assets/' + m.img + '.webp';   // demo basenames → asset path; DB sends full URLs
+  const prices = Object.values(m.v).map(v => v.p).filter(p => p != null);
+  m.from = prices.length ? Math.min(...prices) : null;
+  m.kw = [m.n, m.tag, ...(m.cats || [])].filter(Boolean).join(' ').toLowerCase();
+  m.colors = (m.sw || []).map(s => s[1]).join(' ');
 });
 const PERSONAS = [
   { t:'College run', d:'Licence-free, light, and kind to pocket money.', q:'no licence for college under 45k', ic:'graduation-cap', c:'#7b2ff7' },
@@ -126,24 +137,25 @@ const effSort = () => S.sort || (isActive(S) || qEl.value.trim() ? 'rating' : 'f
 /* ───────── MATCHING ───────── */
 const manual = {};   // battery picked by hand on a card
 function variantsFor(m) {
-  return Object.keys(m.v).filter(k => (!S.bat || k === S.bat) && (S.max == null || m.v[k].p <= S.max) && (S.min == null || m.v[k].p >= S.min) && m.v[k].km >= (S.range || 0));
+  return Object.keys(m.v).filter(k => { const vv = m.v[k];
+    return (!S.bat || k === S.bat) && (S.max == null || vv.p == null || vv.p <= S.max) && (S.min == null || vv.p == null || vv.p >= S.min) && vv.km >= (S.range || 0); });
 }
 function pick(m, ks) {
   if (manual[m.id] && ks.includes(manual[m.id])) return manual[m.id];
   const by = f => ks.slice().sort((a, b) => f(m.v[b]) - f(m.v[a]))[0];
   const sort = effSort();
-  if (S.bestBat || sort === 'battery') return by(v => v.kwh);
+  if (S.bestBat || sort === 'battery') return by(v => v.kwh || 0);
   if (sort === 'range') return by(v => v.km);
-  if (sort === 'price-desc') return by(v => v.p);
-  return by(v => -v.p);
+  if (sort === 'price-desc') return by(v => v.p || 0);
+  return by(v => -(v.p || 0));
 }
 function modelOk(m) {
-  if (S.spd === 'low' && m.spd > 25) return false;
-  if (S.spd === 'mid' && (m.spd < 45 || m.spd > 55)) return false;
-  if (S.spd === 'high' && m.spd < 60) return false;
-  if (S.spdMin && m.spd < S.spdMin) return false;
-  if (S.rate && m.r < S.rate) return false;
-  if (S.cat && !m.cats.includes(S.cat)) return false;
+  if (S.spd === 'low' && (m.spd == null || m.spd > 25)) return false;
+  if (S.spd === 'mid' && (m.spd == null || m.spd < 45 || m.spd > 55)) return false;
+  if (S.spd === 'high' && (m.spd == null || m.spd < 60)) return false;
+  if (S.spdMin && (m.spd == null || m.spd < S.spdMin)) return false;
+  if (S.rate && (m.r == null || m.r < S.rate)) return false;
+  if (S.cat && !(m.cats || []).includes(S.cat)) return false;
   if (S.names.length && !S.names.includes(m.id)) return false;
   if (S.colors.length && !S.colors.some(c => m.colors.includes(c))) return false;
   if (S.words.length && !S.words.every(w => m.kw.includes(w))) return false;
@@ -153,15 +165,15 @@ function compute() {
   const out = [];
   MODELS.forEach(m => { if (!modelOk(m)) return; const ks = variantsFor(m); if (!ks.length) return; out.push({ m, k: pick(m, ks), ks }); });
   const sort = effSort(), V_ = r => r.m.v[r.k];
-  const tie = (a, b) => S.bestBat ? V_(b).kwh - V_(a).kwh : (b.m.rv - a.m.rv);
+  const tie = (a, b) => S.bestBat ? (V_(b).kwh || 0) - (V_(a).kwh || 0) : ((b.m.rv || 0) - (a.m.rv || 0));
   const f = {
     featured: (a, b) => a.m.i - b.m.i,
-    rating: (a, b) => (b.m.r - a.m.r) || tie(a, b),
-    'price-asc': (a, b) => V_(a).p - V_(b).p,
-    'price-desc': (a, b) => V_(b).p - V_(a).p,
-    range: (a, b) => V_(b).km - V_(a).km || b.m.r - a.m.r,
-    battery: (a, b) => V_(b).kwh - V_(a).kwh || b.m.r - a.m.r,
-    speed: (a, b) => b.m.spd - a.m.spd || b.m.r - a.m.r,
+    rating: (a, b) => ((b.m.r || 0) - (a.m.r || 0)) || tie(a, b),
+    'price-asc': (a, b) => (V_(a).p ?? Infinity) - (V_(b).p ?? Infinity),
+    'price-desc': (a, b) => (V_(b).p ?? -Infinity) - (V_(a).p ?? -Infinity),
+    range: (a, b) => V_(b).km - V_(a).km || (b.m.r || 0) - (a.m.r || 0),
+    battery: (a, b) => (V_(b).kwh || 0) - (V_(a).kwh || 0) || (b.m.r || 0) - (a.m.r || 0),
+    speed: (a, b) => (b.m.spd || 0) - (a.m.spd || 0) || (b.m.r || 0) - (a.m.r || 0),
   }[sort];
   return out.sort(f);
 }
@@ -198,36 +210,37 @@ const grid = $('#grid'), emptyEl = $('#empty'), qEl = $('#q');
 const cardOf = {};
 function cardHTML(m) {
   const bats = ['gr', 'li'].map(k => `<button type="button" data-k="${k}" ${m.v[k] ? '' : 'disabled'}>${V[k].lbl}</button>`).join('');
+  const poster = m.img || 'assets/storm.png';
+  const hasVid = !!m.vid;
+  const sw = m.sw || [];
   return `
-  <div class="mc__media" data-cursor="${fine ? 'PLAY' : ''}">
-    <img class="mc__poster" src="assets/${m.img}.webp" style="object-position:${m.pos}" alt="${m.n} electric scooter" loading="lazy">
-    <video class="mc__vid" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-    <div class="mc__load"></div>
+  <div class="mc__media" data-cursor="${fine && hasVid ? 'PLAY' : ''}">
+    <img class="mc__poster" src="${poster}" style="object-position:${m.pos || '50% 50%'}" alt="${m.n} electric scooter" loading="lazy">
+    ${hasVid ? '<video class="mc__vid" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video><div class="mc__load"></div>' : ''}
     <div class="spin" role="slider" aria-label="360° view of ${m.n}. Drag or use arrow keys to rotate." aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" tabindex="-1" data-cursor="DRAG">
       <div class="spin__plate"></div><div class="spin__shadow"></div>
-      <div class="spin__obj"><img src="${m.frames ? m.frames[0] : 'assets/storm.png'}" alt="" draggable="false"></div>
+      <div class="spin__obj"><img src="${m.frames ? m.frames[0] : poster}" alt="" draggable="false"></div>
       <span class="spin__deg"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14"/><circle cx="16" cy="16" r="14"/></svg><b>000°</b></span>
       <span class="spin__tip"><i data-lucide="move-horizontal"></i>Drag to rotate</span>
     </div>
-    <div class="mc__tags"><span class="tag tag--flame">${m.tag}</span><span class="tag">${m.cats[0]}</span></div>
-    <span class="mc__hint"><i data-lucide="play"></i>${fine ? 'Hover to play' : 'Tap to play'}</span>
-    <div class="mc__prog"><i></i></div>
+    <div class="mc__tags">${m.tag ? `<span class="tag tag--flame">${m.tag}</span>` : ''}${(m.cats && m.cats[0]) ? `<span class="tag">${m.cats[0]}</span>` : ''}</div>
+    ${hasVid ? `<span class="mc__hint"><i data-lucide="play"></i>${fine ? 'Hover to play' : 'Tap to play'}</span><div class="mc__prog"><i></i></div>` : ''}
     <div class="cut cut--tr mc__rank" style="display:none"><b>#1</b></div>
     <div class="cut cut--br mc__360"><button type="button" aria-pressed="false" aria-label="360° view of ${m.n}"><i data-lucide="rotate-3d"></i>360°</button></div>
   </div>
   <div class="mc__head">
-    <div><h3>${m.n}</h3><p>${m.cats.join(' · ')}</p></div>
-    <span class="rate"><i data-lucide="star"></i>${m.r.toFixed(1)} <small>(${m.rv})</small></span>
+    <div><h3>${m.n}</h3><p>${(m.cats || []).join(' · ')}</p></div>
+    ${m.r != null ? `<span class="rate"><i data-lucide="star"></i>${m.r.toFixed(1)} <small>(${m.rv || 0})</small></span>` : ''}
   </div>
   <p class="mc__why"><i data-lucide="sparkles"></i><span></span></p>
   <div class="mc__bat"><div class="seg">${bats}<i></i></div></div>
   <div class="mc__specs">
-    <div data-s="km"></div><div data-s="spd">${m.spd}<small>km/h top</small></div><div data-s="chg"></div><div data-s="kwh"></div>
+    <div data-s="km"></div>${m.spd != null ? `<div data-s="spd">${m.spd}<small>km/h top</small></div>` : ''}<div data-s="chg"></div><div data-s="kwh"></div>
   </div>
   <div class="mc__bar" title="Range against the 200 km lineup best"><i></i></div>
   <div class="mc__foot">
     <p class="mc__price"></p>
-    <div class="sw">${m.sw.map((s, i) => `<button type="button" style="--sc:${s[0]}" class="${i ? '' : 'on'}" aria-label="${s[1].split(' ')[0]} colour"></button>`).join('')}</div>
+    <div class="sw">${sw.map((s, i) => `<button type="button" style="--sc:${s[0]}" class="${i ? '' : 'on'}" aria-label="${(s[1] || '').split(' ')[0]} colour"></button>`).join('')}</div>
   </div>
   <div class="mc__acts">
     <a class="btn btn--ink" href="index.html#ride"><span>Book test ride</span></a>
@@ -240,7 +253,10 @@ function segMove(seg) {
 }
 function updateCard(r, rank, sort, active) {
   const { m, k, ks } = r, el = cardOf[m.id], v = m.v[k];
-  const price = el.querySelector('.mc__price'), html = `${inr(v.p)}<small>${V[k].lbl} · ex-showroom · EMI ${emi(v.p)}/mo</small>`;
+  const price = el.querySelector('.mc__price');
+  const html = v.p != null
+    ? `${inr(v.p)}<small>${V[k].lbl} · ex-showroom · EMI ${emi(v.p)}/mo</small>`
+    : `Price on request<small>${V[k].lbl} · contact a dealer</small>`;
   if (price.dataset.k !== k + v.p) {
     if (price.dataset.k && !reduce) { price.classList.add('swap'); setTimeout(() => { price.innerHTML = html; price.classList.remove('swap'); }, 220); }
     else price.innerHTML = html;
@@ -249,10 +265,10 @@ function updateCard(r, rank, sort, active) {
   el.querySelector('[data-s=km]').innerHTML = `${v.km}<small>km range</small>`;
   el.querySelector('[data-s=chg]').innerHTML = `${V[k].chg}<small>charge</small>`;
   const kw = el.querySelector('[data-s=kwh]');
-  kw.innerHTML = `${v.kwh.toFixed(1)}<small>kWh pack</small>`;
-  kw.classList.toggle('hi', S.bestBat || sort === 'battery');
+  if (v.kwh != null) { kw.hidden = false; kw.innerHTML = `${v.kwh.toFixed(1)}<small>kWh pack</small>`; kw.classList.toggle('hi', S.bestBat || sort === 'battery'); }
+  else { kw.hidden = true; kw.innerHTML = ''; }
   el.querySelector('[data-s=km]').classList.toggle('hi', !!S.range || sort === 'range');
-  el.querySelector('[data-s=spd]').classList.toggle('hi', !!(S.spd || S.spdMin) || sort === 'speed');
+  el.querySelector('[data-s=spd]')?.classList.toggle('hi', !!(S.spd || S.spdMin) || sort === 'speed');
   el.querySelector('.mc__bar i').style.setProperty('--w', v.km / 2 + '%');
   el.querySelectorAll('.mc__bat button').forEach(b => { b.classList.toggle('on', b.dataset.k === k); b.disabled = !m.v[b.dataset.k] || !ks.includes(b.dataset.k); });
   segMove(el.querySelector('.mc__bat .seg'));
@@ -264,12 +280,13 @@ function updateCard(r, rank, sort, active) {
   // why it matches
   const why = el.querySelector('.mc__why'), parts = [];
   if (active) {
-    if (S.max != null || S.min != null) parts.push(`${inr(v.p)} fits your budget`);
-    if (S.bestBat || sort === 'battery' || S.bat) parts.push(`${v.kwh.toFixed(1)} kWh ${V[k].lbl.toLowerCase()} (${v.pack})`);
+    if ((S.max != null || S.min != null) && v.p != null) parts.push(`${inr(v.p)} fits your budget`);
+    if ((S.bestBat || sort === 'battery') && v.kwh != null) parts.push(`${v.kwh.toFixed(1)} kWh ${V[k].lbl.toLowerCase()} (${v.pack})`);
+    else if (S.bat) parts.push(`${V[k].lbl}${v.pack ? ' · ' + v.pack : ''}`);
     if (S.range || sort === 'range') parts.push(`${v.km} km range`);
-    if (S.spd || S.spdMin || sort === 'speed') parts.push(m.spd <= 25 ? `${m.spd} km/h, no licence needed` : `${m.spd} km/h top speed`);
+    if ((S.spd || S.spdMin || sort === 'speed') && m.spd != null) parts.push(m.spd <= 25 ? `${m.spd} km/h, no licence needed` : `${m.spd} km/h top speed`);
     if (S.cat) parts.push(S.cat.toLowerCase());
-    if (sort === 'rating' || S.rate) parts.push(`${m.r.toFixed(1)}★ from ${m.rv} riders`);
+    if ((sort === 'rating' || S.rate) && m.r != null) parts.push(`${m.r.toFixed(1)}★ from ${m.rv || 0} riders`);
   }
   why.classList.toggle('on', parts.length > 0);
   why.querySelector('span').textContent = parts.join(' · ');
@@ -410,7 +427,7 @@ grid.addEventListener('click', e => {
   if (e.target.closest('.mc__360 button')) { card.classList.contains('spin-on') ? spinOff(card) : spinOn(card, m); return; }
   if (e.target.closest('.spin')) return;
   if (e.target.closest('.mc__media')) {
-    if (fine) location.href = `ev-details.html?model=${m.id}`;
+    if (fine || !m.vid) location.href = `ev-details.html?model=${m.id}`;
     else card.classList.contains('vid-on') || card.classList.contains('vid-wait') ? stopVideo(card) : playVideo(card, m);
   }
 });
@@ -418,13 +435,13 @@ grid.addEventListener('click', e => {
 /* hover video: loads on first hover, one plays at a time */
 let playing = null;
 function playVideo(card, m) {
-  if (card.classList.contains('spin-on')) return;
+  if (!m.vid || card.classList.contains('spin-on')) return;
   if (playing && playing !== card) stopVideo(playing);
   playing = card;
   const v = card.querySelector('.mc__vid');
   if (!v.dataset.ready) {
     v.innerHTML = `<source src="${m.vid}.webm" type="video/webm"><source src="${m.vid}.mp4" type="video/mp4">`;
-    v.poster = `assets/${m.img}.webp`;
+    v.poster = m.img || 'assets/storm.png';
     v.addEventListener('loadedmetadata', () => { try { v.currentTime = Math.min(m.vt || 0, Math.max(v.duration - 1, 0)); } catch (e) {} }, { once: true });
     v.addEventListener('playing', () => { if (playing === card) { card.classList.remove('vid-wait'); card.classList.add('vid-on'); } });
     v.addEventListener('timeupdate', () => card.style.setProperty('--vp', v.duration ? (v.currentTime / v.duration).toFixed(3) : 0));
@@ -520,32 +537,40 @@ ticks.innerHTML = Array.from({ length: 41 }, (_, i) => {
   return s;
 }).join('');
 $('#orbTxt').textContent = MODELS.map(m => m.n).join('  ✦  ') + '  ✦  ';
+const FROMS = MODELS.map(m => m.from).filter(x => x != null);
+const MINFROM = FROMS.length ? Math.min(...FROMS) : null;
 $('#tick').innerHTML = (() => {
   const it = [['shield-check', 'No-licence models'], ['route', 'Up to <em>200 km</em> range'], ['plug-zap', 'Charges from a wall socket'], ['badge-check', 'Up to <em>5-yr</em> warranty'],
-    ['store', '400+ dealers'], ['battery-charging', 'Lithium-ion <em>or</em> graphene'], ['indian-rupee', 'From ' + inr(Math.min(...MODELS.map(m => m.from)))]];
+    ['store', '400+ dealers'], ['battery-charging', 'Lithium-ion <em>or</em> graphene'], ['indian-rupee', MINFROM != null ? 'From ' + inr(MINFROM) : 'Price on request']];
   const s = it.map(([ic, t]) => `<span><i data-lucide="${ic}"></i>${t}</span>`).join('');
   return s + s;
 })();
 $('#fCount').textContent = MODELS.length;
-$('#fFrom').textContent = kfmt(Math.min(...MODELS.map(m => m.from)));
+$('#fFrom').textContent = MINFROM != null ? kfmt(MINFROM) : 'On request';
 
-const HERO = MODELS.slice().sort((a, b) => a.i - b.i);
+// Hero turntable shows the featured scooters (Storm/Lima/Neon); if none are flagged, fall back to the full lineup.
+const FEAT = MODELS.filter(m => m.f);
+const HERO = (FEAT.length ? FEAT : MODELS).slice().sort((a, b) => a.i - b.i);
+HERO.forEach(m => { if (m.img) { const im = new Image(); im.src = m.img; } });   // preload hero photos, no flash on switch
 let hi = 0, auto;
-const best = m => Object.values(m.v).reduce((a, b) => b.km > a.km ? b : a);
+const best = m => Object.values(m.v).reduce((a, b) => b.km > a.km ? b : a, { km: 0 });
 function roll(id, txt) { const el = $(id); el.textContent = txt; if (!reduce) { el.classList.remove('roll'); void el.offsetWidth; el.classList.add('roll'); } }
 function setHero(i, ox = 50, oy = 50) {
   hi = (i + HERO.length) % HERO.length;
   const m = HERO[hi], b = best(m);
+  const img = $('#bikeImg');                                    // scooter photo from the DB (per featured model)
+  if (m.img && img.getAttribute('src') !== m.img) img.src = m.img;
+  img.alt = m.n;
   if (reduce) disc.parentElement.style.setProperty('--mc', m.c);
   else {
     wash.style.setProperty('--wc', m.c); wash.style.setProperty('--wx', ox + '%'); wash.style.setProperty('--wy', oy + '%');
     wash.classList.remove('go'); void wash.offsetWidth; wash.classList.add('go');
     clearTimeout(wash.t); wash.t = setTimeout(() => { stage.style.setProperty('--mc', m.c); wash.classList.remove('go'); }, 900);
-    const img = $('#bikeImg'); img.classList.remove('swap'); void img.offsetWidth; img.classList.add('swap');
+    img.classList.remove('swap'); void img.offsetWidth; img.classList.add('swap');
   }
   $('#arc').style.strokeDashoffset = 1093 * (1 - b.km / 200);
   $('#needle').style.transform = `rotate(${(b.km / 200 - .5) * 270}deg)`;
-  roll('#rRange', b.km); roll('#rSpeed', m.spd); roll('#rPrice', kfmt(m.from));
+  roll('#rRange', b.km); roll('#rSpeed', m.spd != null ? m.spd : '—'); roll('#rPrice', m.from != null ? kfmt(m.from) : 'On request');
   $('#hName').textContent = m.n;
   $('#hIdx').textContent = `${String(hi + 1).padStart(2, '0')} / ${String(HERO.length).padStart(2, '0')} · VIEW ↓`;
 }

@@ -71,6 +71,7 @@
 <script src="{{ asset('scripts/chrome.js') }}" defer></script>
 <script src="{{ asset('scripts/data.js') }}" defer></script>
 <script src="{{ asset('scripts/site.js') }}" defer></script>
+<script id="listing-data" type="application/json">@json($listing ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)</script>
 <script src="{{ asset('scripts/pages/listing.js') }}" defer></script>
 </body>
 </html>

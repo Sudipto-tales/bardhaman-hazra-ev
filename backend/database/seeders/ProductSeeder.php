@@ -82,6 +82,11 @@ class ProductSeeder extends Seeder
                         $images[] = $rel;
                     }
                 }
+                // Featured models without colour photos still need a hero accent (hex sampled from the main image).
+                if (isset($p['hero_color']) && $images) {
+                    [$cName, $hex] = $p['hero_color'];
+                    $colors = [['name' => $cName, 'hex' => $hex, 'image' => $images[0]]];
+                }
             }
 
             Product::updateOrCreate(
@@ -178,6 +183,7 @@ class ProductSeeder extends Seeder
             [
                 'slug' => 'lima', 'name' => 'Lima', 'category' => 'Ultra Premium', 'featured' => true,
                 'dir' => 'Lima', 'files' => ['lima_main.jpg', 'lima_gallery1.jpg', 'lima_gallery2.jpg'],
+                'hero_color' => ['Lime', '#80CA21'],
                 'specs' => [
                     'Range' => 'Up to 120 km', 'Charging' => '4–5 hrs', 'Vehicle Warranty' => '3 years', 'Max Load' => '185 kg',
                     'Battery' => 'Lithium-ion · Lead-Graphene (48V / 60V)', 'Brakes' => 'Front disc, rear drum with regenerative braking',
@@ -191,6 +197,7 @@ class ProductSeeder extends Seeder
             [
                 'slug' => 'neon', 'name' => 'Neon', 'category' => 'Premium', 'featured' => true,
                 'dir' => 'Neon', 'files' => ['neon_main.png'],
+                'hero_color' => ['Amber', '#CA5921'],
                 'specs' => [
                     'Range' => 'Up to 180 km', 'Charging' => '4–5 hrs', 'Vehicle Warranty' => '2 years', 'Max Load' => '200 kg',
                     'Battery' => 'Lithium-ion · Lead-Graphene (60V / 72V)', 'Brakes' => 'Dual disc',

@@ -3,8 +3,11 @@
    CMS-ready: swap HZ.NEWS / HZ.POSTS for GET /api/news or /api/posts (same fields). */
 (() => {
 const { $, esc } = Site, kind = $('main').dataset.kind, isNews = kind === 'news';
-const ITEMS = (isNews ? HZ.NEWS : HZ.POSTS).slice().sort((a, b) => b.date.localeCompare(a.date));
-const CATS = isNews ? ['Company announcements', 'Events & launches', 'Industry news'] : HZ.POST_CATS;
+// Step 19: server injects {items, cats, authors} from the DB as #listing-data; falls back to HZ.* (data.js).
+const DATA = (() => { try { return JSON.parse(document.getElementById('listing-data')?.textContent || 'null'); } catch (e) { return null; } })();
+const ITEMS = (DATA?.items || (isNews ? HZ.NEWS : HZ.POSTS)).slice().sort((a, b) => b.date.localeCompare(a.date));
+const CATS = DATA?.cats || (isNews ? ['Company announcements', 'Events & launches', 'Industry news'] : HZ.POST_CATS);
+const AUTHORS = DATA?.authors || HZ.AUTHORS;
 const detail = s => `${isNews ? 'news-single' : 'blog-single'}.html?slug=${encodeURIComponent(s.slug)}`;
 const PAGE = 6, qs = new URLSearchParams(location.search);
 let cat = CATS.includes(qs.get('cat')) ? qs.get('cat') : 'All', q = qs.get('q') || '', shown = PAGE;
@@ -20,7 +23,7 @@ $('#chips').innerHTML = ['All', ...CATS].map(c => `<button type="button" class="
 const search = $('#q'); search.value = q;
 
 function card(x, i) {
-  const a = !isNews && HZ.AUTHORS[x.author];
+  const a = !isNews && AUTHORS[x.author];
   return `<a class="acard" href="${detail(x)}" data-anim="up" style="--d:${(i % 3) * .07}s" data-cursor="Read">
     <div class="acard__img" style="--pos:${x.pos}"><img src="${x.img}" alt="" loading="lazy"><div class="cut cut--tl"><span class="tag">${esc(x.category)}</span></div><div class="cut cut--br"><span class="rbtn"><i data-lucide="arrow-up-right"></i></span></div></div>
     <div class="acard__meta"><time datetime="${x.date}">${Site.fmtDate(x.date)}</time>${x.read ? `<span>${x.read} min read</span>` : ''}${a ? `<span>${esc(a.name)}</span>` : ''}</div>

@@ -27,5 +27,6 @@ class DatabaseSeeder extends Seeder
         Customer::create(['name' => 'Demo Store', 'phone' => '9800000000', 'lat' => 22.5726, 'lng' => 88.3639, 'address' => 'Kolkata']);
 
         $this->call(ProductSeeder::class); // Dynamo scooter catalogue (replaces the old sample product)
+        $this->call(BlogSeeder::class);    // public blog content (Step 19.3)
     }
 }

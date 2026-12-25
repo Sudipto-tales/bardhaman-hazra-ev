@@ -63,10 +63,10 @@ class ProductSeederTest extends TestCase
     {
         $this->seed(ProductSeeder::class);
 
-        $neon = Product::where('slug', 'neon')->firstOrFail();
-        $this->assertNull($neon->colors);                                   // no misleading swatches
-        $this->assertSame('Silver, Army Green, Black', $neon->specs['Available colours']);
-        $this->assertNotEmpty($neon->images);
+        $thunder = Product::where('slug', 'thunder')->firstOrFail();
+        $this->assertNull($thunder->colors);                                // no misleading swatches
+        $this->assertSame('Grey, Sage Green, White Green, Beige, Silver', $thunder->specs['Available colours']);
+        $this->assertNotEmpty($thunder->images);
     }
 
     public function test_preserves_an_existing_storm(): void
