@@ -504,6 +504,7 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
 .cell-ico{width:70px;height:110px;border:3px solid currentColor;border-radius:12px;position:relative;padding:6px;display:flex;flex-direction:column-reverse;gap:4px}
 .cell-ico::before{content:"";position:absolute;top:-10px;left:50%;width:24px;height:7px;background:currentColor;border-radius:3px 3px 0 0;transform:translateX(-50%)}
 .cell-ico i{height:20%;border-radius:4px;background:var(--c);opacity:.15;animation:charge 2.4s infinite;animation-delay:calc(var(--k)*.3s)}
+.batt-photo{height:clamp(124px,15vw,172px);width:auto;object-fit:contain;filter:drop-shadow(0 14px 26px #0007)}
 @keyframes charge{40%,80%{opacity:1}}
 @media (max-width:800px){.batt__grid{grid-template-columns:1fr}.flip{height:440px}}
 
@@ -1016,8 +1017,8 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
 <section class="hero">
   <div class="hero__stage">
     <div class="hero__img" id="heroImg">
-      <img class="light" src="{{ asset('assets/scutie_light.webp') }}" alt="Hazra electric scooter">
-      <img class="dark" src="{{ asset('assets/dark_scutie.webp') }}" alt="" aria-hidden="true">
+      <img class="light" src="{{ asset('assets/hero-trio.webp') }}" alt="Storm, Lima and Neon electric scooters" style="object-position:50% 48%">
+      <img class="dark" src="{{ asset('assets/hero-trio.webp') }}" alt="" aria-hidden="true" style="object-position:50% 48%">
       <div class="cut cut--tl"><a class="tag tag--flame" href="{{ route('site.models') }}"><i data-lucide="sparkles"></i>Just launched · NJA ~ 7</a></div>
 
       <div class="hero__ov">
@@ -1055,9 +1056,9 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
           <span class="rbtn" style="width:50px;height:50px"><i data-lucide="arrow-down"></i></span>
         </a>
       </div>
-      <div class="spec-tag" style="left:70%;top:24%;animation-delay:1.7s">LED<small>projector headlamp</small></div>
+      <!-- <div class="spec-tag" style="left:70%;top:24%;animation-delay:1.7s">LED<small>projector headlamp</small></div>
       <div class="spec-tag" style="left:84%;top:52%;animation-delay:1.9s">200 KM<small>top range / charge</small></div>
-      <div class="spec-tag" style="left:58%;top:66%;animation-delay:2.1s">HYDRAULIC<small>front + rear suspension</small></div>
+      <div class="spec-tag" style="left:58%;top:66%;animation-delay:2.1s">HYDRAULIC<small>front + rear suspension</small></div> -->
     </div>
   </div>
 </section>
@@ -1147,9 +1148,6 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
         <h2 class="h2" style="margin-top:14px">Six models. <span class="it grad">One</span> spine.</h2>
       </div>
       <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
-        <div class="seg" id="chem" aria-label="Battery type">
-          <i></i><button class="on" data-chem="gr">Graphene</button><button data-chem="li">Lithium‑ion</button>
-        </div>
         <span style="font:600 var(--fs-meta) var(--mono)" id="collCount">01 / 06</span>
         <div class="prog" id="collProg"><i></i></div>
       </div>
@@ -1269,23 +1267,23 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
     <div class="batt__grid">
       <div class="flip" tabindex="0" role="button" aria-label="Lead-graphene details" data-anim="left" data-cursor="Flip">
         <div class="flip__f">
-          <div class="cell-ico"><i style="--k:0;--c:var(--orange)"></i><i style="--k:1;--c:var(--orange)"></i><i style="--k:2;--c:var(--orange)"></i><i style="--k:3;--c:var(--orange)"></i></div>
+          <img class="batt-photo" src="{{ asset('assets/batt-lead.webp') }}" alt="Lead-graphene battery pack" loading="lazy">
           <div><h3>Lead<br>Graphene</h3><p style="opacity:.7;margin:10px 0 18px">The value pick. Lower upfront price, tough in heat, easy to replace.</p><span class="flip__cta"><i data-lucide="rotate-3d"></i> Tap to compare</span></div>
         </div>
         <div class="flip__b">
           <h3 style="font-size:var(--fs-d-s)">Graphene</h3>
-          <ul><li>Typical pack <b>60V / 32AH</b></li><li>Charge time <b>6–8 h</b></li><li>Cycle life <b>~600</b></li><li>Weight <b>Heavier</b></li><li>Starts from <b>₹42,400</b></li></ul>
+          <ul><li>Typical pack <b>60V / 32AH</b></li><li>Charge time <b>6–8 h</b></li><li>Cycle life <b>~600</b></li><li>Weight <b>Heavier</b></li></ul>
           <span class="flip__cta"><i data-lucide="rotate-ccw"></i> Tap to flip back</span>
         </div>
       </div>
       <div class="flip" tabindex="0" role="button" aria-label="Lithium-ion details" data-anim="right" data-cursor="Flip">
         <div class="flip__f">
-          <div class="cell-ico"><i style="--k:0;--c:var(--blue)"></i><i style="--k:1;--c:var(--blue)"></i><i style="--k:2;--c:var(--blue)"></i><i style="--k:3;--c:var(--blue)"></i></div>
+          <img class="batt-photo" src="{{ asset('assets/batt-li.webp') }}" alt="Lithium-ion battery pack" loading="lazy">
           <div><h3>Lithium<br>Ion</h3><p style="opacity:.7;margin:10px 0 18px">The range pick. Lighter, faster to charge, lasts years longer.</p><span class="flip__cta"><i data-lucide="rotate-3d"></i> Tap to compare</span></div>
         </div>
         <div class="flip__b">
           <h3 style="font-size:var(--fs-d-s)">Li‑ion</h3>
-          <ul><li>Typical pack <b>72V / 45AH</b></li><li>Charge time <b>4–5 h</b></li><li>Cycle life <b>~1,500+</b></li><li>Weight <b>Lighter</b></li><li>Starts from <b>₹51,100</b></li></ul>
+          <ul><li>Typical pack <b>72V / 45AH</b></li><li>Charge time <b>4–5 h</b></li><li>Cycle life <b>~1,500+</b></li><li>Weight <b>Lighter</b></li></ul>
           <span class="flip__cta"><i data-lucide="rotate-ccw"></i> Tap to flip back</span>
         </div>
       </div>
@@ -1353,8 +1351,8 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
       <h2 class="h2" style="margin-top:14px" data-anim="rise">Every model, <span class="it" style="color:var(--violet)">one sheet.</span></h2></div>
       <div class="chips" id="lchips" role="group" aria-label="Filter by category"></div>
     </div>
-    <div class="lrows" id="lrows"><div class="lhead"><span>#</span><span>Model</span><span>Built for</span><span>Range</span><span>Top</span><span>Charge</span><span>From</span><span></span></div></div>
-    <p class="sample-note">Li‑ion figures shown · EMI indicative over 24 months · hover a row to preview</p>
+    <div class="lrows" id="lrows"><div class="lhead"><span>#</span><span>Model</span><span>Built for</span><span>Range</span><span>Load</span><span>Charge</span><span>Warranty</span><span></span></div></div>
+    <p class="sample-note">Claimed range figures · prices on request · hover a row to preview</p>
   </div>
 </section>
 
@@ -1554,6 +1552,7 @@ html:not(.ready) .hero, html:not(.ready) .hero *{animation-play-state:paused!imp
 <!-- /SITE:DOCK -->
 
 @include('site.partials.api', ['page' => 'index'])
+<script id="home-data" type="application/json">@json($homeData ?? null, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)</script>
 <script src="{{ asset('scripts/chrome.js') }}"></script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -1581,7 +1580,7 @@ const roads=[
  {k:'Ride',t:'Suspension that eats potholes',d:'Hydraulic telescopic forks up front and twin shocks at the rear, tuned on the roads our riders actually use.',v:'2×',u:'hydraulic, front + rear',tags:['Telescopic fork','Twin rear shocks','12″ wheels']},
  {k:'Weather',t:'Sealed for the monsoon',d:'Motor, controller and pack are sealed against spray and standing water up to the hub, and heat-tested through a 45° summer.',v:'IP67',u:'pack + motor rating',tags:['Water-wading','Heat-tested','Sealed connectors']}];
 
-const packFaces={front:['Front · cell label','72V / 45Ah lithium-ion. One pack powers every Matic Pro and Matic X.'],
+const packFaces={front:['Front · cell label','72V / 45Ah lithium-ion. One pack powers every highway-speed model, from Storm to RX4.'],
  right:['Right · cooling fins','Aluminium ribs draw heat out of the cells on long summer climbs.'],
  back:['Back · spec plate','Serial, chemistry and charge rating. These are the numbers your dealer scans at service.'],
  left:['Left · BMS window','The battery-management system balances 20 cell groups and cuts power before anything overheats.']};
@@ -1708,29 +1707,23 @@ function scramble(el){const node=[...el.childNodes].find(n=>n.nodeType===3&&n.te
     if(++f<=total)setTimeout(step,28);else node.textContent=final})()}
 
 /* ───────── COLLECTION ───────── */
-let chem='gr';
-const variant=m=>{const only=!m.v[chem];return {v:m.v[chem]||m.v.li,only,chg:CHG[only?'li':chem]}};
-$('#collTrack').innerHTML=models.map(m=>{const {v,only,chg}=variant(m);return `
+const homeData=(()=>{try{return JSON.parse(document.getElementById('home-data').textContent)}catch(e){return null}})();
+const family=(homeData&&homeData.family)||models.slice(0,6).map(m=>({id:m.n,n:m.n,c:m.c,tag:m.tag,cat:(CATS[m.n]||[])[0]||'',img:`assets/${m.img}.webp`,pos:m.pos,km:(m.v.li||m.v.gr)[1],chg:'4–5 hrs',warr:'Up to 5 yr',sw:m.sw}));
+$('#collTrack').innerHTML=family.map(m=>`
  <article class="pcard" style="--c:${m.c}" data-cursor="View">
-  <div class="pcard__media"><img src="{{ asset('assets/${m.img}.webp') }}" alt="${m.n}" loading="lazy" style="object-position:${m.pos}">
-    <div class="cut cut--tl"><span class="tag">${m.tag}</span></div>
-    <div class="cut cut--tr" style="--r:18px"><span class="rate"><i data-lucide="star"></i>${m.r.toFixed(1)} · ${m.rv}</span></div></div>
+  <div class="pcard__media"><img src="${m.img}" alt="${m.n}" loading="lazy" style="object-position:${m.pos||'50% 50%'}">
+    <div class="cut cut--tl"><span class="tag">${m.tag}</span></div></div>
   <h3>${m.n}</h3>
-  <div class="pcard__specs"><div data-rng>${v[1]}<small>km range</small></div><div>${m.spd}<small>km/h top</small></div><div data-chg>${chg}<small>charge</small></div></div>
-  <div class="pcard__row"><div class="pcard__price" data-price>${priceHTML(v,only)}</div>
-   <div class="sw">${m.sw.map((s,k)=>`<button class="${k?'':'on'}" style="--c:${s}" aria-label="Colour ${k+1}"></button>`).join('')}</div></div>
+  <div class="pcard__specs"><div>${m.km||'—'}<small>km range</small></div><div>${m.chg||'4–5 hrs'}<small>charge</small></div><div>${m.warr||'—'}<small>warranty</small></div></div>
+  <div class="pcard__row"><div class="pcard__price">Price on request<small>Contact your dealer</small></div>
+   <div class="sw">${(m.sw||[]).map((s,k)=>`<button class="${k?'':'on'}" style="--c:${Array.isArray(s)?s[0]:s}" aria-label="Colour ${k+1}"></button>`).join('')}</div></div>
   <div class="pcard__foot"><a class="btn btn--ink" style="padding:14px 20px" href="#ride">Test ride</a></div>
   <div class="cut cut--br" style="--r:20px"><a class="rbtn" href="{{ route('site.models') }}" aria-label="Explore ${m.n}"><i data-lucide="arrow-up-right"></i></a></div>
- </article>`}).join('');
+ </article>`).join('');
 $('#collTrack').addEventListener('click',e=>{const b=e.target.closest('.sw button');if(!b)return;
   b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
   b.closest('.pcard').style.setProperty('--c',b.style.getPropertyValue('--c'))});
-function segMove(){const on=$('#chem .on'),ind=$('#chem i');ind.style.width=on.offsetWidth+'px';ind.style.transform=`translateX(${on.offsetLeft}px)`}
-$('#chem').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.classList.contains('on'))return;
-  $$('#chem button').forEach(x=>x.classList.toggle('on',x===b));chem=b.dataset.chem;segMove();
-  $$('.pcard').forEach((card,i)=>{const {v,only,chg}=variant(models[i]),pr=card.querySelector('[data-price]');
-    pr.classList.add('swap');setTimeout(()=>{pr.innerHTML=priceHTML(v,only);
-      card.querySelector('[data-rng]').firstChild.textContent=v[1];card.querySelector('[data-chg]').firstChild.textContent=chg;pr.classList.remove('swap')},250+i*40)})});
+function segMove(){const on=$('#chem .on');if(!on)return;const ind=$('#chem i');ind.style.width=on.offsetWidth+'px';ind.style.transform=`translateX(${on.offsetLeft}px)`}
 
 /* ───────── HIGHLIGHTS stack ───────── */
 $('#stack').innerHTML=highlights.map((h,i)=>`
@@ -1881,18 +1874,20 @@ new IntersectionObserver(([e])=>{smVis=e.isIntersecting;if(smVis)showSmart(smI);
 showSmart(0);
 
 /* ───────── LINE-UP — FLIP-animated category filter ───────── */
-const lcats=['All',...new Set(Object.values(CATS).flat())];
+const lineup=((homeData&&homeData.models)||models.map(m=>({n:m.n,c:m.c,cat:CATS[m.n]||[],img:`assets/${m.img}.webp`,km:(m.v.li||m.v.gr)[1],chg:'4–5 hrs',warr:'Up to 5 yr',load:'200 kg'})))
+ .map(m=>({n:m.n,c:m.c,img:m.img,km:m.km,chg:m.chg||'4–5 hrs',warr:m.warr||'—',load:m.load||'—',cat:Array.isArray(m.cat)?m.cat:(m.cat?[m.cat]:[])}));
+const lcats=['All',...new Set(lineup.flatMap(m=>m.cat))];
 $('#lchips').innerHTML=lcats.map((c,i)=>`<button class="chip ${i?'':'on'}" data-c="${c}">${c}</button>`).join('');
-$('#lrows').insertAdjacentHTML('beforeend',models.map((m,i)=>{const v=m.v.li,cat=CATS[m.n];return `
- <a class="lrow" href="{{ route('site.models') }}" style="--c:${m.c}" data-c="${cat.join('|')}" data-img="assets/${m.img}.webp">
-  <span class="lrow__n">0${i+1}</span>
+$('#lrows').insertAdjacentHTML('beforeend',lineup.map((m,i)=>`
+ <a class="lrow" href="{{ route('site.models') }}" style="--c:${m.c}" data-c="${m.cat.join('|')}" data-img="${m.img}">
+  <span class="lrow__n">${String(i+1).padStart(2,'0')}</span>
   <span class="lrow__name"><i></i>${m.n}</span>
-  <span class="lrow__cat">${cat.map(c=>`<span>${c}</span>`).join('')}</span>
-  <span class="lbar"><i style="--w:${v[1]/200*100}%;--d:${i*.08}s"></i>${v[1]} km</span>
-  <span class="lrow__v">${m.spd}<small>km/h</small></span>
-  <span class="lrow__v">4–5h<small>charge</small></span>
-  <span class="lrow__v">${(m.v.gr||v)[0]}<small>EMI ${emi((m.v.gr||v)[0])}/mo</small></span>
-  <span class="arr"><i data-lucide="arrow-up-right"></i></span></a>`}).join(''));
+  <span class="lrow__cat">${m.cat.map(c=>`<span>${c}</span>`).join('')}</span>
+  <span class="lbar"><i style="--w:${Math.min(m.km/200*100,100)}%;--d:${i*.08}s"></i>${m.km} km</span>
+  <span class="lrow__v">${m.load}<small>max load</small></span>
+  <span class="lrow__v">${m.chg}<small>charge</small></span>
+  <span class="lrow__v">${m.warr}<small>warranty</small></span>
+  <span class="arr"><i data-lucide="arrow-up-right"></i></span></a>`).join(''));
 $('#lchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||b.classList.contains('on'))return;
   $$('#lchips .chip').forEach(x=>x.classList.toggle('on',x===b));
   const rows=$$('.lrow'),first=new Map(rows.map(r=>[r,r.getBoundingClientRect()])),c=b.dataset.c,lr=$('#lrows');
@@ -2038,7 +2033,7 @@ function onScroll(){const y=scrollY,vh=innerHeight,docH=root.scrollHeight-vh;
   const on=Math.floor(mp*words.length);words.forEach((w,i)=>w.classList.toggle('on',i<on));
   if(!mobile){const r=coll.getBoundingClientRect(),max=track.scrollWidth-innerWidth,p=clamp(-r.top/(coll.offsetHeight-vh));
     track.style.transform=`translateX(${-p*max}px)`;$('#collProg').style.setProperty('--p',p);
-    $('#collCount').textContent=`0${Math.min(Math.round(p*(models.length-1))+1,6)} / 06`}
+    $('#collCount').textContent=`0${Math.min(Math.round(p*(family.length-1))+1,family.length)} / 0${family.length}`}
   scards.forEach((c,i)=>{const n=scards[i+1];if(!n)return;const p=clamp(1-(n.getBoundingClientRect().top-96-(i+1)*22)/vh);
     c.style.transform=`scale(${1-p*.07})`;c.style.filter=`brightness(${1-p*.35})`});
   const jr=jour.getBoundingClientRect();jpath.style.setProperty('--p',clamp((vh*.8-jr.top)/jr.height));

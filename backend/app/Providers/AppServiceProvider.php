@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Author;
 use App\Models\Employee;
+use App\Models\JobOpening;
 use App\Models\NewsArticle;
 use App\Models\Post;
 use App\Models\PostCategory;
@@ -85,6 +86,26 @@ class AppServiceProvider extends ServiceProvider
             ]);
         });
 
+        // Homepage: the "electric family" strip (#collection, top 6 by tier) + the "one sheet"
+        // lineup (#lrows, all models) read #home-data; the inline script falls back to its own
+        // prototype array when the script is absent (keeps html/website/ standalone + parity). (Step 19.2)
+        View::composer('site.index', function ($view) {
+            // Lower rank = shown first. Picks Storm, Lima, Thunder, Neon, Xplore 2.0, RX4 as the family.
+            $tier = [
+                'Flagship' => 1, 'Ultra Premium' => 2, 'Exclusive' => 3,
+                'Premium' => 4, 'High-speed' => 5, 'Premium Entry' => 6,
+            ];
+            $products = Product::where('is_active', true)->with('category:id,name')
+                ->orderBy('sort_order')->get();
+            $ranked = $products
+                ->sortBy(fn (Product $p) => ($tier[$p->category?->name] ?? 9) * 1000 + $p->sort_order)
+                ->values();
+            $view->with('homeData', [
+                'family' => $ranked->take(6)->map(fn (Product $p) => $this->mapToHome($p))->values(),
+                'models' => $products->map(fn (Product $p) => $this->mapToHome($p))->values(),
+            ]);
+        });
+
         // Blog pages: live posts/categories/authors from the DB (public/scripts/pages/{listing,article}.js
         // read #listing-data), replacing the hardcoded window.HZ.POSTS/POST_CATS/AUTHORS in data.js.
         View::composer(['site.blog', 'site.blog-single'], function ($view) {
@@ -95,6 +116,12 @@ class AppServiceProvider extends ServiceProvider
         // read #listing-data), replacing the hardcoded window.HZ.NEWS in data.js. (Step 19.4)
         View::composer(['site.news', 'site.news-single'], function ($view) {
             $view->with('listing', $this->newsListing());
+        });
+
+        // Career page: live openings from the DB (public/scripts/pages/career.js reads #career-data),
+        // replacing the hardcoded JOBS array in that script. (Step 19.5)
+        View::composer('site.career', function ($view) {
+            $view->with('openings', $this->careerListing());
         });
 
         // Staff "last login" column on the Staff page
@@ -178,6 +205,31 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
+     * Career openings for the public /career page, in the exact shape public/scripts/pages/career.js
+     * reads (the old JOBS array). Only open roles are exposed; the department→colour map (DC) stays
+     * in the script. Ordered by sort_order then title.
+     *
+     * @return array{jobs: \Illuminate\Support\Collection}
+     */
+    private function careerListing(): array
+    {
+        return [
+            'jobs' => JobOpening::open()->orderBy('sort_order')->orderBy('title')->get()
+                ->map(fn (JobOpening $o) => [
+                    'id' => $o->slug,
+                    't' => $o->title,
+                    'd' => $o->department,
+                    'loc' => $o->location,
+                    'type' => $o->type,
+                    'exp' => $o->experience ?? '',
+                    'sum' => $o->summary ?? '',
+                    'do' => array_values($o->responsibilities ?? []),
+                    'need' => array_values($o->requirements ?? []),
+                ])->values(),
+        ];
+    }
+
+    /**
      * Shape a product for the scooters-page lineup (public/scripts/models.js).
      * Only real data is emitted; fields we don't have (price when hidden, top speed,
      * rating, kWh, hover video) are omitted so the script hides them per product.
@@ -221,6 +273,46 @@ class AppServiceProvider extends ServiceProvider
             'pos' => '50% 50%',
             'sw' => $sw ?: null,                           // null → script shows no swatches
             'v' => $v,
+        ], fn ($x) => $x !== null);
+    }
+
+    /**
+     * Shape a product for the homepage family strip + lineup table (inline script in site.index).
+     * No prices/top-speed/ratings exist in the catalogue, so cards show Range · Charge · Warranty
+     * and "Price on request" instead. Swatches carry raw hex (only colours with a real hex).
+     */
+    private function mapToHome(Product $p): array
+    {
+        $specs = (array) $p->specs;
+
+        preg_match('/(\d{2,3})/', (string) ($specs['Range'] ?? ''), $m);
+        $km = isset($m[1]) ? (int) $m[1] : null;
+
+        $warr = (string) ($specs['Vehicle Warranty'] ?? '');
+        if (preg_match('/(\d+)\s*year/i', $warr, $w)) {
+            $warr = $w[1].' yr';
+        }
+
+        $sw = collect($p->colors ?? [])
+            ->filter(fn ($c) => ! empty($c['hex']))
+            ->map(fn ($c) => $c['hex'])
+            ->values()->all();
+
+        return array_filter([
+            'id' => $p->slug,
+            'n' => $p->name,
+            'c' => $sw[0] ?? '#f0532b',                     // card accent = first swatch, else flame
+            'tag' => $p->is_featured ? 'Featured' : $p->category?->name,
+            'cat' => $p->category?->name,                   // "Built for" + lineup filter
+            'img' => collect($p->images)->first()
+                ? Storage::disk('public')->url(collect($p->images)->first())
+                : null,
+            'pos' => '50% 50%',
+            'km' => $km,
+            'chg' => $specs['Charging'] ?? null,
+            'warr' => $warr ?: null,
+            'load' => $specs['Max Load'] ?? null,            // lineup "Max load" column
+            'sw' => $sw ?: null,
         ], fn ($x) => $x !== null);
     }
 }

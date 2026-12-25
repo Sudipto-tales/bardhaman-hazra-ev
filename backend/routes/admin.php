@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\DistanceReportController;
 use App\Http\Controllers\Admin\EmployeeController;
 use App\Http\Controllers\Admin\ExportController;
 use App\Http\Controllers\Admin\HolidayController;
+use App\Http\Controllers\Admin\JobOpeningController;
 use App\Http\Controllers\Admin\LiveMapController;
 use App\Http\Controllers\Admin\ProductCategoryController;
 use App\Http\Controllers\Admin\ProductController;
@@ -164,6 +165,16 @@ Route::domain(config('app.admin_domain'))->name('admin.')->middleware(['auth:web
             Route::get('news/{news}/edit', 'edit')->name('news.edit');
             Route::put('news/{news}', 'update')->name('news.update');
             Route::delete('news/{news}', 'destroy')->name('news.destroy');
+        });
+
+        // Career openings (19.5). Static paths before the {opening} binding.
+        Route::controller(JobOpeningController::class)->group(function () {
+            Route::get('jobs', 'index')->name('jobs.index');
+            Route::get('jobs/create', 'create')->name('jobs.create');
+            Route::post('jobs', 'store')->name('jobs.store');
+            Route::get('jobs/{opening}/edit', 'edit')->name('jobs.edit');
+            Route::put('jobs/{opening}', 'update')->name('jobs.update');
+            Route::delete('jobs/{opening}', 'destroy')->name('jobs.destroy');
         });
     });
 });

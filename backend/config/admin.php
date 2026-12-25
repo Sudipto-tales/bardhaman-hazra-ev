@@ -3,6 +3,7 @@
 use App\Models\Attendance;
 use App\Models\Customer;
 use App\Models\Employee;
+use App\Models\JobOpening;
 use App\Models\NewsArticle;
 use App\Models\Post;
 use App\Models\Product;
@@ -43,6 +44,7 @@ return [
         ['label' => 'Content', 'items' => [                                                               // 19 website content
             ['route' => 'admin.posts.index', 'icon' => 'article', 'label' => 'Blog', 'can' => ['viewAny', Post::class]],
             ['route' => 'admin.news.index', 'icon' => 'newspaper', 'label' => 'News', 'can' => ['viewAny', NewsArticle::class]],
+            ['route' => 'admin.jobs.index', 'icon' => 'work', 'label' => 'Careers', 'can' => ['viewAny', JobOpening::class]],
         ]],
         ['label' => 'Monitoring', 'items' => [                                                            // 12, 15
             ['route' => 'admin.alerts.index', 'icon' => 'notifications_active', 'label' => 'Alerts', 'count' => 'alerts'],
@@ -78,6 +80,7 @@ return [
         'product' => ['Products & categories', 'Product'],
         'post' => ['Blog', 'Post'],
         'news' => ['News', 'NewsArticle'],
+        'job' => ['Careers', 'JobOpening'],
         'alert' => ['Alerts', 'Alert'],
         'report_dist' => ['Distance & time report', 'DistanceReport'],
         'report_sales' => ['Sales report', 'SalesReport'],

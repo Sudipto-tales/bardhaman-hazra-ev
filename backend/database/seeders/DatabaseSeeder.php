@@ -29,5 +29,6 @@ class DatabaseSeeder extends Seeder
         $this->call(ProductSeeder::class); // Dynamo scooter catalogue (replaces the old sample product)
         $this->call(BlogSeeder::class);    // public blog content (Step 19.3)
         $this->call(NewsSeeder::class);    // public newsroom content (Step 19.4)
+        $this->call(JobOpeningSeeder::class); // public career openings (Step 19.5)
     }
 }
