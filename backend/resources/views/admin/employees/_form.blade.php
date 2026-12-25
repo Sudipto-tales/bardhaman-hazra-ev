@@ -16,7 +16,7 @@
       @if ($e)
         <div class="field full @error('email') bad @enderror"><label for="f7">Email</label><input id="f7" class="input" type="email" name="email" value="{{ $v('email') }}">@error('email')<span class="err-msg">{{ $message }}</span>@enderror</div>
         <div class="field @error('color') bad @enderror"><label for="f8">Colour</label><select id="f8" class="select" name="color">@foreach (App\Models\Employee::COLORS as $c)<option value="{{ $c }}" @selected($v('color') === $c)>● {{ $c }}</option>@endforeach</select><span class="hint">Avatar and route on the map</span></div>
-        <div class="field @error('photo') bad @enderror"><label for="f9">Photo</label><input id="f9" class="input" type="file" name="photo" accept="image/*">@error('photo')<span class="err-msg">{{ $message }}</span>@enderror<span class="hint">JPG/PNG, max 2 MB</span></div>
+        <div class="field @error('photo') bad @enderror"><label for="f9">Photo</label><input id="f9" class="input" type="file" name="photo" accept="image/*" @if ($e?->photo_path) data-current="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($e->photo_path) }}" @endif>@error('photo')<span class="err-msg">{{ $message }}</span>@enderror<span class="hint">JPG/PNG, max 2 MB</span></div>
       @else
         <div class="field full @error('password') bad @enderror">
           <label>Temporary password</label>

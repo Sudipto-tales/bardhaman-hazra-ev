@@ -91,6 +91,7 @@
   </div>
 </div>
 <script src="{{ asset('admin-assets/admin.js') }}"></script>
+<script src="{{ asset('admin-assets/uploads.js') }}" defer></script>
 <script>
   // theme icon (admin.js sets it when it builds the shell itself)
   if (document.documentElement.dataset.theme === "dark") document.querySelector("#themeBtn .ms").textContent = "light_mode";
