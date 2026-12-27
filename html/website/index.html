@@ -1578,10 +1578,10 @@ html{overflow-x:hidden}
   <div class="wrap">
     <div class="fillt" data-fill>Newsroom</div>
     <div class="head" style="margin-top:26px">
-      <div class="kicker scr"><b>17</b> Latest from Hazra</div>
-      <a class="btn btn--line mag" href="news-single.html">All news <i data-lucide="arrow-right"></i></a>
+      <div class="kicker scr"><b>17</b> EV news &amp; local updates</div>
+      <a class="btn btn--line mag" href="news.html">All news <i data-lucide="arrow-right"></i></a>
     </div>
-    <!-- SAMPLE headlines for the prototype; wire to the news feed later. -->
+    <!-- Live newsroom (#home-data news, latest 4); the news array below is the standalone fallback. -->
     <div class="bento" id="bento"></div>
   </div>
 </section>
@@ -1944,9 +1944,9 @@ const row=a=>a.map(rc).join('');
 $('#rmarq').innerHTML=`<div class="rrow">${row(reviews.slice(0,4)).repeat(2)}</div><div class="rrow rrow--rev">${row(reviews.slice(4)).repeat(2)}</div>`;
 
 /* ───────── NEWS ───────── */
-$('#bento').innerHTML=news.map((n,i)=>`
+$('#bento').innerHTML=((homeData&&homeData.news&&homeData.news.length)?homeData.news:news).map((n,i)=>`
  <a class="ncard" href="${n.href}" style="--pos:${n.pos};--tint:${n.tint};--d:${i*.08}s" data-anim="${['rise','clip','up','up'][i]}" data-cursor="Read">
-  <div class="ncard__img"><img src="assets/${n.img}.webp" alt="" loading="lazy" data-par></div>
+  <div class="ncard__img"><img src="${n.src||`assets/${n.img}.webp`}" alt="" loading="lazy" data-par></div>
   <div class="cut cut--tl"><span class="tag">${n.k}</span></div>
   <div class="date">${n.d}</div><h3>${n.t}</h3><p>${n.p}</p>
   <div class="cut cut--br"><span class="rbtn"><i data-lucide="arrow-up-right"></i></span></div>

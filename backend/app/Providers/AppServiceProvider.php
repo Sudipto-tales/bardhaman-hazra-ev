@@ -104,6 +104,8 @@ class AppServiceProvider extends ServiceProvider
             $view->with('homeData', [
                 'family' => $ranked->take(6)->map(fn (Product $p) => $this->mapToHome($p))->values(),
                 'models' => $products->map(fn (Product $p) => $this->mapToHome($p))->values(),
+                // Newsroom bento (#bento): latest 4 published articles, in the inline news[] shape.
+                'news' => $this->homeNews(),
             ]);
         });
 
@@ -182,6 +184,25 @@ class AppServiceProvider extends ServiceProvider
                 'c' => $a->color,
             ], fn ($v) => $v !== null)),
         ];
+    }
+
+    /** Latest 4 live news articles for the homepage bento: {d,k,t,p,src,pos,tint,href}. */
+    private function homeNews(): array
+    {
+        $tint = ['Industry news' => '#7b2ff7', 'West Bengal' => '#f0532b', 'Government & policy' => '#12a5e0', 'Guides' => '#a41fbf'];
+
+        return NewsArticle::published()->orderByDesc('published_at')->limit(4)->get()
+            ->map(fn (NewsArticle $a) => [
+                'd' => $a->published_at->timezone(config('app.display_timezone', 'Asia/Kolkata'))->format('M Y'),
+                'k' => $a->category,
+                't' => $a->title,
+                'p' => (string) $a->excerpt,
+                'src' => $a->image ? (str_contains($a->image, '://') ? $a->image
+                    : (str_starts_with($a->image, 'assets/') ? asset($a->image) : Storage::disk('public')->url($a->image))) : asset('assets/storm.webp'),
+                'pos' => $a->image_pos ?: '50% 50%',
+                'tint' => $tint[$a->category] ?? '#f0532b',
+                'href' => route('site.news-single').'?slug='.$a->slug,
+            ])->values()->all();
     }
 
     /**

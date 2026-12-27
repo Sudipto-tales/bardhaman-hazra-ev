@@ -42,7 +42,7 @@ class AdminNewsTest extends TestCase
         $this->actingAs($this->staff('website_editor'));
 
         $this->get($this->adminUrl('news'))->assertOk()
-            ->assertSee('NJA ~ 7 arrives with a 72V platform');
+            ->assertSee("India's electric scooter market heads towards a record year");
     }
 
     public function test_create_generates_a_slug_and_redirects_to_edit(): void
@@ -72,16 +72,16 @@ class AdminNewsTest extends TestCase
     public function test_update_changes_fields(): void
     {
         $this->actingAs($this->staff('website_editor'));
-        $article = NewsArticle::where('slug', 'dealerships-400')->firstOrFail();
+        $article = NewsArticle::where('slug', 'west-bengal-ev-charging-network')->firstOrFail();
 
         $this->put($this->adminUrl('news/'.$article->id), $this->payload([
-            'title' => '450 dealerships and counting',
-            'slug' => 'dealerships-400',
+            'title' => 'West Bengal adds more public chargers',
+            'slug' => 'west-bengal-ev-charging-network',
             'status' => 'draft',
         ]))->assertRedirect();
 
         $article->refresh();
-        $this->assertSame('450 dealerships and counting', $article->title);
+        $this->assertSame('West Bengal adds more public chargers', $article->title);
         $this->assertSame('draft', $article->status);
     }
 
@@ -109,7 +109,7 @@ class AdminNewsTest extends TestCase
 
         $this->post($this->adminUrl('news'), $this->payload(['category' => 'Not A Category']))
             ->assertSessionHasErrors('category');
-        $this->assertSame(8, NewsArticle::count());   // only the seeded stories
+        $this->assertSame(10, NewsArticle::count());   // only the seeded stories
     }
 
     public function test_roles_without_news_permission_are_blocked(): void

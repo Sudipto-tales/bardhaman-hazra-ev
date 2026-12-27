@@ -28,9 +28,18 @@ if (location.hash) addEventListener('load', () => { const t = document.getElemen
 const mark = $('#mark'); if (mark) mark.innerHTML = [...mark.textContent].map(c => `<span>${c}</span>`).join('');
 
 /* ── reveals ── */
-const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; e.target.classList.add('in'); io.unobserve(e.target); }),
+/* clip / iris / rise targets start with zero visible area, so the observer would never see them:
+   watch their parent instead and reveal every such child when it scrolls in (same as the homepage). */
+const proxy = new Map(), direct = new Set();
+const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return;
+  [...(proxy.get(e.target) || []), ...(direct.has(e.target) ? [e.target] : [])].forEach(t => t.classList.add('in'));
+  proxy.delete(e.target); direct.delete(e.target); io.unobserve(e.target); }),
   { threshold: .12, rootMargin: '0px 0px -6% 0px' });
-Site.reveal = (c = document) => $$('[data-anim]:not(.in),[data-lines]:not(.in),.wbars:not(.in)', c).forEach(el => reduce ? el.classList.add('in') : io.observe(el));
+const watch = el => {
+  if (!/clip|iris|rise/.test(el.dataset.anim || '')) { direct.add(el); return io.observe(el); }
+  const p = el.parentElement; proxy.set(p, [...(proxy.get(p) || []), el]); io.observe(p);
+};
+Site.reveal = (c = document) => $$('[data-anim]:not(.in),[data-lines]:not(.in),.wbars:not(.in)', c).forEach(el => reduce ? el.classList.add('in') : watch(el));
 Site.reveal();
 
 /* ── statement word reveal: <p class="stmt" data-words>…</p>, *word* = italic serif ── */

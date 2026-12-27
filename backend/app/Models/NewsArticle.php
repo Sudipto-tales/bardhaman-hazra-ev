@@ -9,7 +9,7 @@ use Illuminate\Support\Carbon;
 class NewsArticle extends Model
 {
     /** Fixed newsroom categories (HZ.NEWS), in display order. */
-    public const CATEGORIES = ['Company announcements', 'Events & launches', 'Industry news'];
+    public const CATEGORIES = ['Industry news', 'West Bengal', 'Government & policy', 'Guides', 'Company announcements', 'Events & launches'];
 
     protected $fillable = [
         'slug', 'title', 'category', 'author', 'excerpt', 'body', 'pending', 'link',

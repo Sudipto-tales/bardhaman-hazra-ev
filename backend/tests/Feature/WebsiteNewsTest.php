@@ -34,11 +34,11 @@ class WebsiteNewsTest extends TestCase
         $this->assertCount(NewsArticle::published()->count(), $data['items']);
         $this->assertSame(NewsArticle::CATEGORIES, $data['cats']);
 
-        $first = collect($data['items'])->firstWhere('slug', 'nja-7-launch');
-        $this->assertSame('Events & launches', $first['category']);
+        $first = collect($data['items'])->firstWhere('slug', 'e-scooter-market-record-year');
+        $this->assertSame('Industry news', $first['category']);
         $this->assertTrue($first['featured']);
         $this->assertSame('Hazra Newsroom', $first['author']);
-        $this->assertStringContainsString('projector lighting', $first['body']);
+        $this->assertStringContainsString('13,99,727 units', $first['body']);
     }
 
     public function test_drafts_and_future_dated_articles_are_hidden(): void
@@ -63,7 +63,7 @@ class WebsiteNewsTest extends TestCase
         // article.js finds the story client-side; the server injects every published article
         $slugs = collect($this->listingData('news-single')['items'])->pluck('slug');
 
-        $this->assertContains('east-india-50-points', $slugs);
+        $this->assertContains('bardhaman-ev-charging-guide', $slugs);
     }
 
     public function test_images_resolve_assets_paths_and_uploads(): void
@@ -74,7 +74,19 @@ class WebsiteNewsTest extends TestCase
         ]);
 
         $items = collect($this->listingData('news')['items']);
-        $this->assertSame('assets/storm.webp', $items->firstWhere('slug', 'nja-7-launch')['img']);
+        $this->assertSame('assets/news/market.webp', $items->firstWhere('slug', 'e-scooter-market-record-year')['img']);
         $this->assertStringContainsString('/storage/news/cover.webp', $items->firstWhere('slug', 'uploaded')['img']);
+    }
+
+    public function test_homepage_newsroom_shows_the_latest_four_articles(): void
+    {
+        $html = $this->get(route('site.index'))->getContent();
+        preg_match('~<script id="home-data"[^>]*>(.*?)</script>~s', $html, $m);
+        $news = json_decode($m[1], true)['news'];
+
+        $this->assertCount(4, $news);
+        $this->assertSame("Bardhaman's EV charging infrastructure: what riders should know", $news[0]['t']);
+        $this->assertStringEndsWith('/assets/news/bardhaman-charging.webp', $news[0]['src']);
+        $this->assertStringContainsString('news-single?slug=bardhaman-ev-charging-guide', $news[0]['href']);
     }
 }
