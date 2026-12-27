@@ -995,7 +995,12 @@ html{overflow-x:hidden}
 /* hero card: its column may never grow past the card (the Google chip used to force it wider) */
 .hero__side{grid-template-columns:minmax(0,1fr)}
 .hero__side>*{min-width:0}
-.gchip{flex-wrap:wrap;row-gap:4px}
+/* narrow phones: the one-line chip doesn't fit → two lines (logo · rating + stars / review count), still only as wide as its text */
+@media (max-width:30em){
+  .gchip{display:inline-grid;grid-template-columns:auto auto auto;justify-content:start;column-gap:8px;row-gap:3px;border-radius:22px}
+  .gchip__g{grid-row:span 2;align-self:center}
+  .gchip>span:last-child{grid-column:2/-1}
+}
 @media (max-width:640px){
   :root{--sec-l:56px;--sec-s:30px}
   .hero__ov{padding:64px 16px 20px;gap:18px}
