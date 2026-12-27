@@ -28,10 +28,10 @@ document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="preload" href="{{ site_image('showroom/showroom-poster.webp') }}" as="image">
-<link rel="stylesheet" href="{{ asset('styles/pages/showroom.css') }}">
-<link rel="stylesheet" href="{{ asset('styles/bento-glass.css') }}">
-<link rel="stylesheet" href="{{ asset('styles/components/nav.css') }}">
-<link rel="stylesheet" href="{{ asset('styles/components/site-chrome.css') }}">
+<link rel="stylesheet" href="{{ asset_v('styles/pages/showroom.css') }}">
+<link rel="stylesheet" href="{{ asset_v('styles/bento-glass.css') }}">
+<link rel="stylesheet" href="{{ asset_v('styles/components/nav.css') }}">
+<link rel="stylesheet" href="{{ asset_v('styles/components/site-chrome.css') }}">
 <!-- Tailwind (Play CDN) for layout utilities only. Preflight is off so the site's own base styles stay in
      charge; colours/fonts map to the same CSS tokens. Everything that sizes the first screen is in
      showroom.css, so nothing shifts while Tailwind boots. For production, compile it to a static file. -->
@@ -51,8 +51,8 @@ tailwind.config = {
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 @include('site.partials.api', ['page' => 'showroom'])
-<script src="{{ asset('scripts/chrome.js') }}" defer></script>
-<script src="{{ asset('scripts/showroom.js') }}" defer></script>
+<script src="{{ asset_v('scripts/chrome.js') }}" defer></script>
+<script src="{{ asset_v('scripts/showroom.js') }}" defer></script>
 </head>
 <body>
 

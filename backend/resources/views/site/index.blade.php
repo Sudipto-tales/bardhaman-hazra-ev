@@ -1037,9 +1037,9 @@ html{overflow-x:hidden}
   .intro{display:none}
 }
 </style>
-<link rel="stylesheet" href="{{ asset('styles/bento-glass.css') }}">
-<link rel="stylesheet" href="{{ asset('styles/components/nav.css') }}">
-<link rel="stylesheet" href="{{ asset('styles/components/site-chrome.css') }}">
+<link rel="stylesheet" href="{{ asset_v('styles/bento-glass.css') }}">
+<link rel="stylesheet" href="{{ asset_v('styles/components/nav.css') }}">
+<link rel="stylesheet" href="{{ asset_v('styles/components/site-chrome.css') }}">
 </head>
 <body>
 <script>document.documentElement.classList.add('intro-on')</script>
@@ -1659,7 +1659,7 @@ html{overflow-x:hidden}
 
 @include('site.partials.api', ['page' => 'index'])
 <script id="home-data" type="application/json">@json($homeData ?? null, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)</script>
-<script src="{{ asset('scripts/chrome.js') }}"></script>
+<script src="{{ asset_v('scripts/chrome.js') }}"></script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;

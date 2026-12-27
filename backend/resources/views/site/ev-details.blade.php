@@ -14,11 +14,11 @@
 <link rel="icon" href="{{ asset('assets/hazraev.png') }}" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('styles/site.css') }}">
-<link rel="stylesheet" href="{{ asset('styles/components/nav.css') }}">
-<link rel="stylesheet" href="{{ asset('styles/components/site-chrome.css') }}">
-<link rel="stylesheet" href="{{ asset('styles/pages/story.css') }}">
-<link rel="stylesheet" href="{{ asset('styles/pages/ev-details.css') }}">
+<link rel="stylesheet" href="{{ asset_v('styles/site.css') }}">
+<link rel="stylesheet" href="{{ asset_v('styles/components/nav.css') }}">
+<link rel="stylesheet" href="{{ asset_v('styles/components/site-chrome.css') }}">
+<link rel="stylesheet" href="{{ asset_v('styles/pages/story.css') }}">
+<link rel="stylesheet" href="{{ asset_v('styles/pages/ev-details.css') }}">
 <script src="https://unpkg.com/lucide@0.544.0/dist/umd/lucide.min.js" defer></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
 </head>
@@ -312,9 +312,9 @@
 @include('site.partials.dock', ['page' => 'ev-details'])
 <!-- /SITE:DOCK -->
 @include('site.partials.api', ['page' => 'ev-details'])
-<script src="{{ asset('scripts/chrome.js') }}" defer></script>
-<script src="{{ asset('scripts/data.js') }}" defer></script>
-<script src="{{ asset('scripts/site.js') }}" defer></script>
-<script src="{{ asset('scripts/pages/ev-details.js') }}" defer></script>
+<script src="{{ asset_v('scripts/chrome.js') }}" defer></script>
+<script src="{{ asset_v('scripts/data.js') }}" defer></script>
+<script src="{{ asset_v('scripts/site.js') }}" defer></script>
+<script src="{{ asset_v('scripts/pages/ev-details.js') }}" defer></script>
 </body>
 </html>

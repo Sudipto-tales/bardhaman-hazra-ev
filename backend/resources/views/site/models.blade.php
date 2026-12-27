@@ -20,10 +20,10 @@ document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/lucide@0.544.0/dist/umd/lucide.min.js"></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-<link rel="stylesheet" href="{{ asset('styles/pages/models.css') }}">
-<link rel="stylesheet" href="{{ asset('styles/bento-glass.css') }}">
-<link rel="stylesheet" href="{{ asset('styles/components/nav.css') }}">
-<link rel="stylesheet" href="{{ asset('styles/components/site-chrome.css') }}">
+<link rel="stylesheet" href="{{ asset_v('styles/pages/models.css') }}">
+<link rel="stylesheet" href="{{ asset_v('styles/bento-glass.css') }}">
+<link rel="stylesheet" href="{{ asset_v('styles/components/nav.css') }}">
+<link rel="stylesheet" href="{{ asset_v('styles/components/site-chrome.css') }}">
 <link rel="preload" href="{{ asset('assets/storm.png') }}" as="image">
 </head>
 <body>
@@ -262,7 +262,7 @@ document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
 <!-- /SITE:DOCK -->
 
 @include('site.partials.api', ['page' => 'models'])
-<script src="{{ asset('scripts/chrome.js') }}"></script>
+<script src="{{ asset_v('scripts/chrome.js') }}"></script>
 <script id="models-data" type="application/json">@json($models ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)</script>
 @if (!empty($models) && count($models))
 {{-- DB catalogue only (absent in html/website): show product photos whole (no-crop rule) and style the
@@ -280,6 +280,6 @@ document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
   .grid--live .sw button:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 </style>
 @endif
-<script src="{{ asset('scripts/models.js') }}"></script>
+<script src="{{ asset_v('scripts/models.js') }}"></script>
 </body>
 </html>

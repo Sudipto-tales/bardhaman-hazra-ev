@@ -114,6 +114,7 @@ class WebsiteTest extends TestCase
             $html = preg_replace('~<script id="listing-data"[^>]*>.*?</script>~s', '', $html);      // DB blog/news data (19)
             $html = preg_replace('~<script id="career-data"[^>]*>.*?</script>~s', '', $html);       // DB career openings (19.5)
             $html = preg_replace('~<script id="catalog-data"[^>]*>.*?</script>~s', '', $html);      // DB catalogue for data.js (partials/api)
+            $html = preg_replace('~\.(css|js)\?v=\d+~', '.$1', $html);                              // asset_v() cache stamp
             $html = preg_replace("~$host/((?:assets|styles|scripts)/)~", '$1', $html);
             $html = preg_replace_callback("~$host(?:/([a-z0-9-]*))?(?=[\"?#])~", fn ($m) => $pageOf[$m[1] ?? ''].'.html', $html);
 
