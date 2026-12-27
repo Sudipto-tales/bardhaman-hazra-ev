@@ -5,7 +5,9 @@
    Layout: three floating glass capsules — brand · links (sliding highlight) · actions.
    The link for the page you are on is not shown (stamped `hidden` by tools/stamp-chrome.py,
    re-checked by chrome.js).
-   Breakpoints: >1360 full · 1201–1360 tighter · ≤1200 burger + dropdown card · ≤640 compact · ≤420 icons. */
+   Breakpoints: >1360 full · 1201–1360 tighter · ≤1200 burger + dropdown card · ≤40em (640px) compact · ≤30em (480px) icons · ≤22.5em (360px) tiny.
+   Phone steps are in em so a larger browser text size switches to the compact bar sooner.
+   Safety net (≤1200): the actions column may shrink and the Test Ride label ellipsises, so the bar never runs off screen. */
 
 /* ══ shell ══ */
 .nav{position:fixed;inset:0 0 auto;z-index:50;padding:12px clamp(10px,1.6vw,24px) 0;pointer-events:none;transition:transform .5s var(--ease)}
@@ -115,7 +117,10 @@ html:not(.ready) .pill{animation-play-state:paused}
 
 /* ══ ≤1200: links move into a dropdown glass card under the bar ══ */
 @media (max-width:1200px){
-  .nav__in{grid-template-columns:auto 1fr}
+  .nav__in{grid-template-columns:auto minmax(0,1fr)}
+  .nav__end{min-width:0;max-width:100%}
+  .nav__ride{min-width:0}
+  .nav__ride span{min-width:0;overflow:hidden;text-overflow:ellipsis}
   .burger{display:grid}
   .links{position:fixed;top:78px;left:clamp(10px,1.6vw,24px);right:clamp(10px,1.6vw,24px);height:auto;max-height:calc(100svh - 96px);overflow:auto;overscroll-behavior:contain;
     flex-direction:column;align-items:stretch;gap:2px;padding:10px;border-radius:28px;
@@ -150,7 +155,7 @@ html:not(.ready) .pill{animation-play-state:paused}
 }
 
 /* ══ ≤640: compact bar ══ */
-@media (max-width:640px){
+@media (max-width:40em){
   .nav{padding-top:10px}
   .pill{height:54px}
   .brand{padding:0 14px 0 5px;font-size:19px}
@@ -159,13 +164,21 @@ html:not(.ready) .pill{animation-play-state:paused}
   .links{top:72px;max-height:calc(100svh - 88px)}
 }
 
-/* ══ ≤420: icon-only actions ══ */
-@media (max-width:420px){
+/* ══ ≤480: icon-only actions ══ */
+@media (max-width:30em){
   .brand__name{display:none}
   .brand{padding:0 5px}
   .nav__ride{width:44px;padding:0;justify-content:center}
   .nav__ride span{display:none}
   .tgl{--tx:24px;width:68px}
+}
+
+/* ══ ≤360: tiny phones ══ */
+@media (max-width:22.5em){
+  .nav{padding-left:8px;padding-right:8px}
+  .nav__in{gap:6px}
+  .nav__end{gap:4px;padding:0 5px}
+  .tgl{--tx:16px;width:60px}
 }
 
 /* current page: its link is stamped `hidden` — keep it hidden at every breakpoint */
