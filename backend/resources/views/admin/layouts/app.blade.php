@@ -17,6 +17,8 @@
         ? \App\Models\Alert::whereNull('resolved_at')
             ->whereIn('type', collect(config('alerts.types'))->filter(fn ($t) => $t[2])->keys())->count()
         : 0;
+    // 2026-12-27: waiting "check in again" requests today → badge on Field employees
+    $openRequests = $me->can('viewAny', \App\Models\Employee::class) ? \App\Models\CheckinRequest::pendingToday()->count() : 0;
     $bell = $me->unreadNotifications()->latest()->take(8)->get();
 @endphp
 <!DOCTYPE html>
@@ -44,7 +46,7 @@
         <div class="nav-group"><div class="nav-label">{{ $group['label'] }}</div>
           @foreach ($group['items'] as $item)
             @php $on = $item['route'] === $active || str_starts_with((string) $active, str($item['route'])->beforeLast('.').'.') && str_ends_with($item['route'], '.index'); @endphp
-            <a class="nav-item {{ $on ? 'active' : '' }}" href="{{ route($item['route']) }}" @if ($on) aria-current="page" @endif><span class="ms " aria-hidden="true">{{ $item['icon'] }}</span><span>{{ $item['label'] }}</span>@if (($item['count'] ?? null) === 'alerts' && $openAlerts)<span class="count">{{ $openAlerts }}</span>@endif</a>
+            <a class="nav-item {{ $on ? 'active' : '' }}" href="{{ route($item['route']) }}" @if ($on) aria-current="page" @endif><span class="ms " aria-hidden="true">{{ $item['icon'] }}</span><span>{{ $item['label'] }}</span>@if (($item['count'] ?? null) === 'alerts' && $openAlerts)<span class="count">{{ $openAlerts }}</span>@elseif (($item['count'] ?? null) === 'requests' && $openRequests)<span class="count" title="Waiting re-check-in requests">{{ $openRequests }}</span>@endif</a>
           @endforeach
         </div>
       @endforeach

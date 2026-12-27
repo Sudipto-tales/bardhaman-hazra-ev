@@ -43,9 +43,26 @@ class AttendanceController extends Controller
         $ms = fn (int $v) => Carbon::createFromTimestampMs($v)->utc();
         $office = config('attendance.office');
 
+        // Check in again after a check-out (2026-12-27): only with today's approved, unused request
+        $slot = $employee->sessionAt($ms($data['at']), $data['type']);
+        $approved = null;
+        if ($slot['after_checkout']) {
+            $request = $employee->checkinRequestFor($ms($data['at'])->tz(config('app.display_timezone'))->toDateString());
+            $approved = $request?->status === 'approved' && $request->used_by_attendance_id === null ? $request : null;
+            if (! $approved) {
+                return response()->json([
+                    'message' => $request?->status === 'rejected'
+                        ? 'Your admin rejected checking in again today.'
+                        : 'You already checked out today. Ask your admin first.',
+                    'code' => 'checkin_needs_approval',
+                ], 422);
+            }
+        }
+
         $attendance = $employee->attendances()->create([
             'uuid' => $data['uuid'],
             'type' => $data['type'],
+            'session' => $slot['session'],
             'break_type' => $data['type'] === 'break_start' ? $data['break_type'] : null,
             'note' => $data['note'] ?? null,
             'at' => $ms($data['at']),
@@ -62,12 +79,14 @@ class AttendanceController extends Controller
             )) : null,
         ]);
 
+        $approved?->update(['used_by_attendance_id' => $attendance->id]);
+
         if ($attendance->is_mock) {
             $employee->raiseAlert('mock_location', 'Fake GPS at '.str_replace('_', ' ', $attendance->type),
                 at: $attendance->at);   // event time, not upload time (offline phones upload late)
         }
 
-        if ($attendance->type === 'in') {
+        if ($attendance->type === 'in' && $attendance->session === 1) {   // late = the day's first check-in only
             $employee->resolveAlerts('not_checked_in');
 
             $tz = config('app.display_timezone');

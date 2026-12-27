@@ -18,13 +18,13 @@
 
   @php $canEdit = auth()->user()->can('update', App\Models\Employee::class); @endphp
   <x-admin.table id="tbl" :paginator="$employees" search="Search name, code, phone…" gridable
-    :filters="[['name' => 'active', 'label' => 'Status', 'options' => ['1' => 'Active', '0' => 'Inactive']]]"
+    :filters="[['name' => 'active', 'label' => 'Status', 'options' => ['1' => 'Active', '0' => 'Inactive']], ['name' => 'request', 'label' => 'Requests', 'options' => ['pending' => 'Re-check-in request']]]"
     :columns="[['label' => 'Employee', 'sort' => 'name'], ['label' => 'Phone'], ['label' => 'Status'], ['label' => 'Battery', 'align' => 'r', 'sort' => 'battery'], ['label' => 'Last contact', 'sort' => 'seen'], ['label' => 'Km today', 'align' => 'r'], ['label' => '', 'align' => 'r']]">
     @foreach ($employees as $e)
       <tr class="clickable" data-href="{{ route('admin.employees.show', $e) }}">
         <td><div class="cell-user">@include('admin.partials.av', ['u' => $e, 'size' => 'sm'])<div><div class="n">{{ $e->name }}</div>@if ($e->employee_code)<div class="s">{{ $e->employee_code }}</div>@endif</div></div></td>
         <td>{{ $e->phone }}</td>
-        <td>@if (! $e->is_active)<span class="badge neutral"><span class="ms">block</span>Inactive</span>@elseif ($e->must_change_password)<span class="badge warn"><span class="ms">password</span>First login pending</span>@else<span class="badge success"><span class="ms">check_circle</span>Active</span>@endif</td>
+        <td>@if (! $e->is_active)<span class="badge neutral"><span class="ms">block</span>Inactive</span>@elseif ($e->must_change_password)<span class="badge warn"><span class="ms">password</span>First login pending</span>@else<span class="badge success"><span class="ms">check_circle</span>Active</span>@endif @if ($e->pending_request)<span class="badge warn" title="Asked to check in again today"><span class="ms">front_hand</span>Re-check-in request</span>@endif</td>
         <td class="r">@include('admin.partials.battery', ['b' => $e->last_battery])</td>
         <td><span class="faint">{{ $e->last_seen_at?->diffForHumans() ?? 'Never' }}</span>@if ($summary = $e->phoneSummary())<div class="s" style="font-size:11px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="{{ $summary }}">{{ $summary }}</div>@endif</td>
         <td class="r">{{ $e->km_today !== null ? number_format($e->km_today / 1000, 1) : '—' }}</td>
@@ -37,6 +37,7 @@
           <x-slot:avatar>@include('admin.partials.av', ['u' => $e])</x-slot:avatar>
           <x-slot:meta>
             @if (! $e->is_active)<span class="badge neutral"><span class="ms">block</span>Inactive</span>@elseif ($e->must_change_password)<span class="badge warn"><span class="ms">password</span>First login pending</span>@else<span class="badge success"><span class="ms">check_circle</span>Active</span>@endif
+            @if ($e->pending_request)<span class="badge warn" title="Asked to check in again today"><span class="ms">front_hand</span>Re-check-in request</span>@endif
             @include('admin.partials.battery', ['b' => $e->last_battery])
             <span>{{ $e->km_today !== null ? number_format($e->km_today / 1000, 1).' km today' : '' }}</span>
           </x-slot:meta>

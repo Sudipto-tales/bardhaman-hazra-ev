@@ -25,6 +25,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import com.tracker.field.attendance.AfterCheckout
+import com.tracker.field.attendance.afterCheckout
+import com.tracker.field.attendance.requestCheckin
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -163,6 +166,8 @@ fun HomeScreen(onOpenVisit: (String) -> Unit) {
     var resumeDialog by remember { mutableStateOf<VisitEntity?>(null) }
     var discardTarget by remember { mutableStateOf<VisitEntity?>(null) }
     var refreshing by remember { mutableStateOf(false) }
+    var recheckSheet by remember { mutableStateOf(false) }
+    val checkout by c.session.checkoutFlow.collectAsState(initial = null to null)
     val perms = rememberPermState()
     val online = rememberOnline(context)
     val now = rememberNow()
@@ -176,6 +181,12 @@ fun HomeScreen(onOpenVisit: (String) -> Unit) {
     val tz = profile?.attendance?.timezone?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: ZoneId.systemDefault()
     val companyToday = Instant.ofEpochMilli(now).atZone(tz).toLocalDate().toString()
     val offReason = profile?.attendanceToday?.takeIf { it.date == companyToday && it.offReason != null }?.offReason
+    // Check in again after a check-out (2026-12-27): ask → admin approves / rejects, that day only
+    val after = afterCheckout(now, tz, checkout.first, checkout.second, profile?.attendanceToday)
+    val waiting = after is AfterCheckout.Waiting
+    LaunchedEffect(waiting) {   // no push on shared hosting: check /me every minute while waiting
+        while (waiting) { delay(60_000); c.refreshProfile() }
+    }
 
     // Day ended at 12 midnight: the server wrote the automatic check-out → clear the phone's state.
     LaunchedEffect(checkedInAt, now) {
@@ -285,6 +296,57 @@ fun HomeScreen(onOpenVisit: (String) -> Unit) {
                     Box(Modifier.weight(1f)) { GhostButton("New visit") { newVisitAction() } }
                     Box(Modifier.weight(1f)) { GhostButton("Check out") { confirmOut = true } }
                 }
+            }
+            // ── Checked out today: check in again only with approval ─────
+            after is AfterCheckout.Approved -> {
+                GradientCard(colors.mint, horizontalAlignment = Alignment.CenterHorizontally) {
+                    Badge("Approved", colors.moving, R.drawable.ic_check_circle)
+                    Text("You can check in again today.", Modifier.padding(top = Space.s2), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+                    profile?.attendanceToday?.request?.note?.let {
+                        Text("“$it”", Modifier.padding(top = Space.s1), style = MaterialTheme.typography.bodySmall, color = colors.textTertiary, textAlign = TextAlign.Center)
+                    }
+                }
+                PrimaryButton("Check in · session ${after.session}", busy, icon = R.drawable.ic_location_on) {
+                    scope.launch {
+                        busy = true
+                        message = punch(context, "in")
+                        if (message == null) c.session.setUsedRequest(after.requestId)
+                        busy = false
+                    }
+                }
+                GhostButton("New visit") { newVisitAction() }
+            }
+            after is AfterCheckout.Rejected -> {
+                GradientCard(colors.sage, horizontalAlignment = Alignment.CenterHorizontally) {
+                    Badge("Request rejected", colors.alert, R.drawable.ic_error)
+                    Text("No more check-in today.", Modifier.padding(top = Space.s2), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+                    after.note?.let {
+                        Text("“$it”", Modifier.padding(top = Space.s1), style = MaterialTheme.typography.bodySmall, color = colors.textTertiary, textAlign = TextAlign.Center)
+                    }
+                }
+                GhostButton("New visit") { newVisitAction() }
+            }
+            after is AfterCheckout.Waiting || after is AfterCheckout.CanAsk -> {
+                val (outAt, worked) = when (after) {
+                    is AfterCheckout.Waiting -> after.outAt to after.workedMin
+                    is AfterCheckout.CanAsk -> after.outAt to after.workedMin
+                    else -> null to null
+                }
+                GradientCard(colors.sage, horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (waiting) Badge("Waiting for approval", colors.stopped, R.drawable.ic_schedule)
+                    else Badge("Checked out", colors.offDuty, R.drawable.ic_logout)
+                    Text(
+                        listOfNotNull(outAt?.let { "Checked out at ${it.clock()}" }, worked?.let { "Worked ${it / 60} h ${it % 60} m" }).joinToString(" · "),
+                        Modifier.padding(top = Space.s2), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, textAlign = TextAlign.Center,
+                    )
+                    Text(
+                        if (waiting) "Your admin will approve or reject. This updates by itself." else "To work again today, ask your admin.",
+                        Modifier.padding(top = Space.s2), textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.bodySmall, color = colors.textTertiary,
+                    )
+                }
+                if (!waiting) PrimaryButton("Request to start again", busy, icon = R.drawable.ic_play_arrow) { recheckSheet = true }
+                GhostButton("New visit") { newVisitAction() }
             }
             // ── Not checked in ───────────────────────────────────────────
             else -> {
@@ -410,6 +472,29 @@ fun HomeScreen(onOpenVisit: (String) -> Unit) {
             }
             PrimaryButton("Check out") { confirmOut = false; startPunch("out") }
             GhostButton("Keep working") { confirmOut = false }
+        }
+    }
+
+    if (recheckSheet) ModalBottomSheet({ recheckSheet = false }, containerColor = cs.surface) {
+        var reason by remember { mutableStateOf("") }
+        var error by remember { mutableStateOf<String?>(null) }
+        Column(
+            Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 26.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text("Request to start again", style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold))
+            Text("You already checked out today. Your admin decides; if approved, a new session starts.",
+                style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+            OutlinedTextField(reason, { reason = it.take(255) }, Modifier.fillMaxWidth(), label = { Text("Why?") }, minLines = 2)
+            error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.alert.text) }
+            PrimaryButton("Send request", busy, enabled = reason.isNotBlank()) {
+                scope.launch {
+                    busy = true
+                    error = requestCheckin(context, reason)
+                    busy = false
+                    if (error == null) recheckSheet = false
+                }
+            }
         }
     }
 

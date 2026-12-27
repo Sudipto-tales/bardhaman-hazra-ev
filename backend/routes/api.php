@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AttendanceController;
+use App\Http\Controllers\Api\CheckinRequestController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\HeartbeatController;
@@ -32,6 +33,7 @@ Route::domain(config('app.api_domain'))->middleware('api.app-version')->group(fu
             Route::get('/products', [ProductController::class, 'index']);
             Route::post('/visits', [VisitController::class, 'store'])->middleware('throttle:30,1');
             Route::post('/attendance', [AttendanceController::class, 'store'])->middleware('throttle:20,1');
+            Route::post('/attendance/requests', [CheckinRequestController::class, 'store'])->middleware('throttle:10,1');
             Route::post('/heartbeat', [HeartbeatController::class, 'store'])->middleware('throttle:30,1');
         });
     });

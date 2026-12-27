@@ -32,6 +32,7 @@ Artisan::command('attendance:auto-checkout', function () {
             'uuid' => (string) Str::uuid(),
             'employee_id' => $employeeId,
             'type' => $type,
+            'session' => $last->session ?? 1,   // closes the open session (2026-12-27)
             'at' => $last->at->copy()->tz($tz)->endOfDay()->startOfSecond()->utc(),
             'source' => 'auto',
             'note' => $note,

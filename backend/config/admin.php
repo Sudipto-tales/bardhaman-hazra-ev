@@ -28,7 +28,7 @@ return [
             ['route' => 'admin.live-map', 'icon' => 'map', 'label' => 'Live map', 'can' => 'ViewAny:LiveMap'],                       // 14
         ]],
         ['label' => 'People', 'items' => [
-            ['route' => 'admin.employees.index', 'icon' => 'badge', 'label' => 'Field employees', 'can' => ['viewAny', Employee::class]],
+            ['route' => 'admin.employees.index', 'icon' => 'badge', 'label' => 'Field employees', 'can' => ['viewAny', Employee::class], 'count' => 'requests'],
             ['route' => 'admin.staff.index', 'icon' => 'manage_accounts', 'label' => 'Staff', 'can' => ['viewAny', User::class]],
             ['route' => 'admin.roles.index', 'icon' => 'shield_person', 'label' => 'Roles', 'can' => ['viewAny', Role::class]],
         ]],

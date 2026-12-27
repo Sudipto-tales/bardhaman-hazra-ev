@@ -150,7 +150,18 @@ data class AttendanceToday(
     val onBreakSince: Long? = null,
     val breakType: String? = null,
     val offReason: String? = null,
+    // Check in again after a check-out (2026-12-27)
+    val checkedOut: Boolean = false,
+    val checkedOutAt: Long? = null,
+    val workedMin: Int? = null,
+    val session: Int = 1,
+    val request: CheckinRequestDto? = null,
 )
+
+/** status: pending | approved | rejected | used | expired */
+@Serializable data class CheckinRequestDto(val id: Long, val status: String, val note: String? = null)
+@Serializable data class CheckinRequestBody(val reason: String)
+@Serializable data class CheckinRequestResult(val request: CheckinRequestDto)
 
 // Stored as JSON in Room (AttendanceEntity.payloadJson): fields added later get a default (Step 9 stored-JSON rule)
 @Serializable
@@ -203,6 +214,8 @@ interface Api {
     // Attendance is GPS only: just the JSON payload, no selfie part (2026-12-23).
     @Multipart @POST("attendance")
     suspend fun submitAttendance(@Part("data") data: RequestBody): Response<IdResponse>
+
+    @POST("attendance/requests") suspend fun requestCheckin(@Body body: CheckinRequestBody): Response<CheckinRequestResult>
 
     @POST("heartbeat") suspend fun heartbeat(@Body body: HeartbeatDto): Response<Unit>
 }

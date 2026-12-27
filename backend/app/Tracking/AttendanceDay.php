@@ -40,14 +40,27 @@ final class AttendanceDay
         // Real actions only: the midnight auto records (11.7) never beat real ones that arrived late
         $real = array_values(array_filter($list, fn ($r) => ! $isAuto($r)));
 
-        $in = $out = null;
+        // Sessions (2026-12-27): check-in → check-out, then (after admin approval) another check-in → check-out …
+        // The time between a check-out and the next check-in is not worked time.
+        $sessions = [];
+        $cur = null;
         foreach ($real as $r) {
-            if ($r->type === 'in' && ! $in) {
-                $in = $r;                       // first check-in
-            } elseif ($r->type === 'out' && $in) {
-                $out = $r;                      // last check-out after it
+            if ($r->type === 'in' && ! $cur) {
+                $cur = ['in' => $r, 'out' => null];
+            } elseif ($r->type === 'out' && $cur) {
+                $cur['out'] = $r;
+                $sessions[] = $cur;
+                $cur = null;
+            } elseif ($r->type === 'out' && $sessions) {
+                $sessions[count($sessions) - 1]['out'] = $r;   // a second check-out: the last one counts
             }
         }
+        if ($cur) {
+            $sessions[] = $cur;
+        }
+        $in = $sessions[0]['in'] ?? null;                    // first check-in
+        $closed = array_values(array_filter($sessions, fn ($s) => $s['out'] !== null));
+        $out = $closed ? $closed[count($closed) - 1]['out'] : null;   // last check-out
 
         $start = $at($dutyStart);
         $result = [
@@ -61,6 +74,7 @@ final class AttendanceDay
             'break_min' => 0,
             'off_reason' => $offReason,
             'records' => $list,
+            'sessions' => [],                   // [no, in, out|null, worked_min|null]
         ];
 
         if (! $in) {
@@ -104,10 +118,27 @@ final class AttendanceDay
         }
         $result['break_min'] = array_sum(array_column($result['breaks'], 'min'));
 
-        if ($out && end($real)->type === 'out') {
-            $worked = max(0, intdiv($out->at->getTimestamp() - $in->at->getTimestamp(), 60) - $result['break_min']);
-            $result['worked_min'] = $worked;
-            $result['status'] = $worked < $cfg['half_day_min'] ? 'half_day' : 'present';
+        // Worked = each closed session minus the breaks that started in it
+        $total = 0;
+        foreach ($sessions as $i => $sess) {
+            $from = $sess['in']->at->getTimestamp();
+            $to = $sess['out']?->at->getTimestamp();
+            $worked = null;
+            if ($to !== null) {
+                $breaks = array_sum(array_map(fn ($b) => $b['min'], array_filter($result['breaks'],
+                    fn ($b) => $b['start']->getTimestamp() >= $from && $b['start']->getTimestamp() <= $to)));
+                $worked = max(0, intdiv($to - $from, 60) - $breaks);
+                $total += $worked;
+            }
+            $result['sessions'][] = ['no' => $i + 1, 'in' => $local($sess['in']->at),
+                'out' => $sess['out'] ? $local($sess['out']->at) : null, 'worked_min' => $worked];
+        }
+        if ($closed) {
+            $result['worked_min'] = $total;    // an open last session adds nothing until it's closed
+        }
+
+        if ($out && $cur === null) {
+            $result['status'] = $total < $cfg['half_day_min'] ? 'half_day' : 'present';
 
             $early = intdiv($at($dutyEnd)->getTimestamp() - $out->at->getTimestamp(), 60);
             if ($offReason === null && $early > $cfg['early_checkout_grace_min']) {

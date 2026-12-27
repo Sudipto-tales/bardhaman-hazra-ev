@@ -109,6 +109,31 @@ class AttendanceDayTest extends TestCase
         $this->assertSame('working', $d['status']);
     }
 
+    public function test_two_sessions_gap_not_counted(): void
+    {
+        $d = $this->day([
+            $this->r('in', '09:00'), $this->r('break_start', '10:00', breakType: 'tea'), $this->r('break_end', '10:20'),
+            $this->r('out', '12:00'), $this->r('in', '15:00'), $this->r('out', '18:00'),
+        ]);
+
+        $this->assertSame(160 + 180, $d['worked_min']);   // 09–12 minus 20 min tea + 15–18; 12–15 not worked
+        $this->assertSame('present', $d['status']);
+        $this->assertSame('18:00', $d['out']->format('H:i'));
+        $this->assertCount(2, $d['sessions']);
+        $this->assertSame([1, 160], [$d['sessions'][0]['no'], $d['sessions'][0]['worked_min']]);
+        $this->assertSame([2, 180], [$d['sessions'][1]['no'], $d['sessions'][1]['worked_min']]);
+    }
+
+    public function test_open_second_session_at_midnight_keeps_first_session(): void
+    {
+        $d = $this->day([$this->r('in', '07:52'), $this->r('out', '11:48'), $this->r('in', '20:20')]);
+
+        $this->assertSame('auto_checkout', $d['status']);
+        $this->assertSame(236, $d['worked_min']);          // the morning still counts
+        $this->assertNull($d['sessions'][1]['out']);
+        $this->assertNull($d['sessions'][1]['worked_min']);
+    }
+
     public function test_absent_not_yet_and_off_day(): void
     {
         $this->assertSame('absent', $this->day([])['status']);

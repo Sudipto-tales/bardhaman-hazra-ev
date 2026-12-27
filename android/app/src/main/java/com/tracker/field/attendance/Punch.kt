@@ -92,6 +92,7 @@ suspend fun punch(context: Context, type: String, breakType: String? = null, not
         "out" -> {
             c.session.setBreak(null, null)
             c.session.setCheckedIn(null)
+            c.session.setCheckedOut(cap.now)     // checking in again today needs an admin's approval (2026-12-27)
             c.session.setOnDuty(false)
             TrackingService.stop(context)        // onDestroy flushes uploads
         }

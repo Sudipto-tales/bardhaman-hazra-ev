@@ -58,6 +58,8 @@
                 <span class="badge {{ $badge }}">{{ in_array($d['status'], ['off', 'leave']) ? $label.' · '.$d['off_reason'] : $label }}</span>
                 @if ($d['late_min'])<span class="badge warn">Late {{ $d['late_min'] }} min</span>@endif
                 @if ($d['early_min'])<span class="badge warn">Early {{ $d['early_min'] }} min</span>@endif
+                @if (count($d['sessions'] ?? []) > 1)<span class="badge info" title="Checked in again after a check-out (approved)"><span class="ms">repeat</span>{{ count($d['sessions']) }} sessions</span>@endif
+                @if (in_array($e->id, $pendingRequests))<a class="badge warn" href="{{ route('admin.employees.show', $e) }}" title="Asked to check in again — open to decide"><span class="ms">front_hand</span>Re-check-in request</a>@endif
                 @foreach ($flags as $f)<span class="badge alert"><span class="ms">flag</span>{{ $f }}</span>@endforeach
               </div>
             </td>

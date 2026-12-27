@@ -32,6 +32,8 @@ class Session(private val context: Context) {
         val TRACK_UNTIL = longPreferencesKey("track_until")
         val BREAK_SINCE = longPreferencesKey("break_since")
         val BREAK_TYPE = stringPreferencesKey("break_type")
+        val CHECKED_OUT_AT = longPreferencesKey("checked_out_at")      // 2026-12-27: own last check-out (re-check-in needs approval)
+        val USED_REQUEST = longPreferencesKey("used_checkin_request")  // approved request already used for a check-in
     }
 
     // Cached for synchronous readers (OkHttp interceptor, receivers, location callback)
@@ -129,6 +131,13 @@ class Session(private val context: Context) {
             else { it[K.BREAK_SINCE] = since; type?.let { t -> it[K.BREAK_TYPE] = t } }
         }
     }
+
+    /** Last own check-out + the approved request already used (2026-12-27): drives Home's "check in again" flow. */
+    val checkoutFlow: Flow<Pair<Long?, Long?>> = context.store.data.map { it[K.CHECKED_OUT_AT] to it[K.USED_REQUEST] }
+
+    suspend fun setCheckedOut(at: Long) = context.store.edit { it[K.CHECKED_OUT_AT] = at }
+
+    suspend fun setUsedRequest(id: Long) = context.store.edit { it[K.USED_REQUEST] = id }
 
     /** null = checked out. */
     suspend fun setCheckedIn(at: Long?, remindAt: Long = Long.MAX_VALUE, trackUntil: Long = Long.MAX_VALUE) {

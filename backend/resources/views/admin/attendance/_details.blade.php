@@ -5,6 +5,14 @@
     $breakTypes = config('attendance.break_types');
 @endphp
 <div class="att-details">
+  @if (count($day['sessions'] ?? []) > 1)
+    <div style="font-size:13px;margin-bottom:12px">
+      @foreach ($day['sessions'] as $s)
+        <div><b>Session {{ $s['no'] }}</b> · {{ $s['in']->format('H:i') }} – {{ $s['out']?->format('H:i') ?? 'open' }}@if ($s['worked_min'] !== null) · {{ intdiv($s['worked_min'], 60) }}h {{ str_pad($s['worked_min'] % 60, 2, '0', STR_PAD_LEFT) }}m @endif</div>
+      @endforeach
+      <div class="faint">Time between sessions is not worked time.</div>
+    </div>
+  @endif
   @if ($day['breaks'])
     <p class="faint" style="font-size:13px;font-weight:600;margin-bottom:12px">
       {{ count($day['breaks']) }} {{ \Illuminate\Support\Str::plural('break', count($day['breaks'])) }} · {{ $day['break_min'] }} min

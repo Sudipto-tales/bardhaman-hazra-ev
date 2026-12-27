@@ -27,6 +27,7 @@
 @section('content')
 <div data-tabs-scope>
   @include('admin.partials.temp-password')
+  @if ($checkinRequest)@include('admin.employees._checkin-request')@endif
 
   <div class="card sage mt-3" id="hero"><div class="hero">
     @include('admin.partials.av', ['u' => $e, 'size' => 'xl'])

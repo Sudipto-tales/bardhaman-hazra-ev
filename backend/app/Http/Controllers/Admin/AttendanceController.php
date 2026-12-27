@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
+use App\Models\CheckinRequest;
 use App\Models\Employee;
 use App\Models\Holiday;
 use App\Support\DisplayTime;
@@ -57,6 +58,7 @@ class AttendanceController extends Controller
             'rows' => $days,
             'companyOff' => $companyOff,
             'canAdd' => auth()->user()->can('create', Attendance::class),
+            'pendingRequests' => $date === $today ? CheckinRequest::pendingToday()->pluck('employee_id')->all() : [],
             'stats' => [
                 'present' => $summaries->whereNotNull('in')->count(),
                 'late' => $summaries->whereNotNull('late_min')->count(),
@@ -111,10 +113,13 @@ class AttendanceController extends Controller
             'note' => ['required', 'string', 'max:255'],
         ]);
 
-        Employee::findOrFail($data['employee_id'])->attendances()->create([
+        $employee = Employee::findOrFail($data['employee_id']);
+        $at = Carbon::parse("{$data['date']} {$data['time']}", $tz)->utc();
+        $employee->attendances()->create([
             'uuid' => (string) Str::uuid(),
             'type' => $data['type'],
-            'at' => Carbon::parse("{$data['date']} {$data['time']}", $tz)->utc(),
+            'session' => $employee->sessionAt($at, $data['type'])['session'],   // admin needs no request
+            'at' => $at,
             'source' => 'admin',
             'note' => $data['note'],
             'created_by_user_id' => auth()->id(),

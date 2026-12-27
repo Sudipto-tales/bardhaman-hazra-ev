@@ -55,6 +55,7 @@ final class AttendanceSheet
                 $cells[$date] = ['code' => $code, 'title' => implode(' · ', array_filter([
                     $s['in'] ? $s['in']->format('H:i').($s['out'] ? '–'.$s['out']->format('H:i') : '') : null,
                     $s['late_min'] ? "late {$s['late_min']} min" : null,
+                    count($s['sessions'] ?? []) > 1 ? count($s['sessions']).' sessions' : null,
                     $s['worked_min'] !== null ? sprintf('%d:%02d worked', intdiv($s['worked_min'], 60), $s['worked_min'] % 60) : null,
                     in_array($s['status'], ['off', 'leave'], true) ? $s['off_reason'] : null,
                 ]))];

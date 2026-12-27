@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\DisplayTime;
 use App\Tracking\AlertNotifier;
 use App\Tracking\AttendanceDay;
 use App\Tracking\WorkCalendar;
@@ -176,6 +177,50 @@ class Employee extends Authenticatable
         return $this->hasMany(Attendance::class);
     }
 
+    public function checkinRequests()
+    {
+        return $this->hasMany(CheckinRequest::class);
+    }
+
+    /** The latest "check in again" request for a local day (default today). */
+    public function checkinRequestFor(?string $date = null): ?CheckinRequest
+    {
+        return $this->checkinRequests()->whereDate('date', $date ?? DisplayTime::now()->toDateString())->latest('id')->first();
+    }
+
+    /** AttendanceDay summary of one local day (Y-m-d) for this employee: status, sessions, worked time. */
+    public function attendanceDay(string $date): array
+    {
+        $tz = config('app.display_timezone');
+        $start = Carbon::parse($date, $tz)->startOfDay();
+        $records = $this->attendances()->where('at', '>=', $start->copy()->utc())->where('at', '<', $start->copy()->addDay()->utc())->get();
+        $rule = WorkCalendar::offRule($start, Holiday::all(), $this->id);
+
+        return AttendanceDay::summarize($this->duty_start ?? "09:00", $this->duty_end ?? "19:00", $records, $date, $tz, now(), config("attendance"),   // fresh model: DB defaults not loaded
+            $rule?->reason, WorkCalendar::isLeave($rule));
+    }
+
+    /**
+     * The session a new record at $at belongs to (2026-12-27): records of that local day before it, oldest first.
+     * A check-in after a check-out opens the next session; everything else stays in the current one.
+     *
+     * @return array{session: int, after_checkout: bool}
+     */
+    public function sessionAt(Carbon $at, string $type): array
+    {
+        $local = $at->copy()->tz(DisplayTime::zone());
+        $prior = $this->attendances()
+            ->where('at', '>=', $local->copy()->startOfDay()->utc())->where('at', '<=', $at->copy()->utc())
+            ->oldestFirst()->get(['type', 'session']);
+        $current = (int) ($prior->max('session') ?: 1);
+        $afterCheckout = $prior->last()?->type === 'out';
+
+        return [
+            'session' => $type === 'in' && $afterCheckout ? $current + 1 : $current,
+            'after_checkout' => $type === 'in' && $afterCheckout,
+        ];
+    }
+
     /**
      * Restores "checked in" / "on break" after login on a new phone or reinstall (11.10);
      * off_reason + date for the Home card and the check-in reminder.
@@ -188,8 +233,17 @@ class Employee extends Authenticatable
         $last = (clone $today)->newestFirst()->first(['type', 'at', 'break_type']);
         $checkedIn = in_array($last?->type, ['in', 'break_start', 'break_end'], true);
         $onBreak = $last?->type === 'break_start';
+        $checkedOut = $last?->type === 'out';
+        $request = $this->checkinRequestFor($now->toDateString());
+        $day = $checkedOut ? $this->attendanceDay($now->toDateString()) : null;
 
         return [
+            // Checked out today (2026-12-27): checking in again needs an approved request (CheckinRequest)
+            'checked_out' => $checkedOut,
+            'checked_out_at' => $checkedOut ? $last->at->getTimestampMs() : null,
+            'worked_min' => $day['worked_min'] ?? null,
+            'session' => (int) ((clone $today)->max('session') ?: 1),
+            'request' => $request ? ['id' => $request->id, 'status' => $request->state(), 'note' => $request->note] : null,
             'date' => $now->toDateString(),
             'checked_in' => $checkedIn,
             'since' => $checkedIn ? (clone $today)->where('type', 'in')->latest('at')->first(['at'])?->at->getTimestampMs() : null,

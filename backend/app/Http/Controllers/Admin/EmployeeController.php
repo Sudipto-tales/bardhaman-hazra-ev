@@ -28,6 +28,11 @@ class EmployeeController extends Controller
 
         $query = Employee::query()->addSelect(['km_today' => DailySummary::select('distance_m')
             ->whereColumn('employee_id', 'employees.id')->whereDate('date', $today->toDateString())->limit(1)]);
+        // Waiting "check in again" request today (2026-12-27): flag on the row/card + Requests filter
+        $query->withExists(['checkinRequests as pending_request' => fn ($q) => $q->pendingToday()]);
+        if ($request->query('request') === 'pending') {
+            $query->whereHas('checkinRequests', fn ($q) => $q->pendingToday());
+        }
         ListQuery::search($query, $request->query('q'), ['name', 'employee_code', 'phone']);
         if (in_array($request->query('active'), ['0', '1'], true)) {
             $query->where('is_active', $request->query('active') === '1');
@@ -71,10 +76,20 @@ class EmployeeController extends Controller
         $visits = $employee->visits()->with('customer')->whereBetween('submitted_at', $range)->get();
 
         $timeline = collect()
-            ->concat($employee->attendances()->whereBetween('at', $range)->get()->map(fn ($a) => [
+            ->concat($employee->attendances()->whereBetween('at', $range)->whereIn('type', ['in', 'out'])->get()->map(fn ($a) => [
                 'at' => $a->at, 'class' => 'visit', 'icon' => $a->type === 'in' ? 'how_to_reg' : 'logout',
-                'time' => DisplayTime::format($a->at, 'H:i'), 'title' => $a->type === 'in' ? 'Checked in' : 'Checked out', 'sub' => 'GPS recorded',
+                'time' => DisplayTime::format($a->at, 'H:i'),
+                'title' => ($a->type === 'in' ? 'Checked in' : 'Checked out').($a->session > 1 ? " · session {$a->session}" : ''),
+                'sub' => $a->source === 'admin' ? 'Added by admin' : 'GPS recorded',
             ]))
+            // Check in again requests (2026-12-27): asked, then approved / rejected
+            ->concat($employee->checkinRequests()->with('decidedBy')->whereDate('date', $day->toDateString())->get()->flatMap(fn ($r) => array_filter([
+                ['at' => $r->created_at, 'class' => 'stopped', 'icon' => 'front_hand', 'time' => DisplayTime::format($r->created_at, 'H:i'),
+                    'title' => 'Asked to check in again', 'sub' => $r->reason],
+                $r->decided_at ? ['at' => $r->decided_at, 'class' => $r->status === 'approved' ? 'visit' : 'stopped',
+                    'icon' => $r->status === 'approved' ? 'check_circle' : 'cancel', 'time' => DisplayTime::format($r->decided_at, 'H:i'),
+                    'title' => ($r->status === 'approved' ? 'Approved' : 'Rejected').' by '.($r->decidedBy?->name ?? 'admin'), 'sub' => $r->note ?: ''] : null,
+            ])))
             ->concat($employee->stops()->whereBetween('start_at', $range)->get()->map(fn ($s) => [
                 'at' => $s->start_at, 'class' => 'stopped', 'icon' => 'pause_circle',
                 'time' => DisplayTime::format($s->start_at, 'H:i').' – '.DisplayTime::format($s->end_at, 'H:i'),
@@ -95,6 +110,8 @@ class EmployeeController extends Controller
             'timeline' => $timeline,
             'visits' => $employee->visits()->with('customer')->latest('submitted_at')->paginate(ListQuery::perPage(), ['*'], 'vpage')->withQueryString(),
             'tokens' => $employee->tokens()->count(),
+            'checkinRequest' => ($r = $employee->checkinRequestFor()) && $r->state() === 'pending' ? $r : null,
+            'todayDay' => $employee->attendanceDay(DisplayTime::now()->toDateString()),
         ]);
     }
 

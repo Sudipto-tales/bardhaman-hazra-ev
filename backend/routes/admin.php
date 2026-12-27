@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AlertController;
 use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\AttendanceSheetController;
 use App\Http\Controllers\Admin\BrochureController;
+use App\Http\Controllers\Admin\CheckinRequestController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DistanceReportController;
@@ -73,6 +74,7 @@ Route::domain(config('app.admin_domain'))->name('admin.')->middleware(['auth:web
             Route::post('employees/{employee}/sign-out', 'signOut')->name('employees.sign-out');
             Route::put('employees/{employee}/active', 'setActive')->name('employees.active');
         });
+        Route::post('checkin-requests/{checkinRequest}', [CheckinRequestController::class, 'decide'])->name('checkin-requests.decide');
 
         // Sales (18c)
         Route::controller(CustomerController::class)->group(function () {
