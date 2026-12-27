@@ -11,7 +11,7 @@
     $canEdit = auth()->user()->can('update', $c);
     $contactErrors = $errors->contact;
     $mine = fn (string $field, $value) => $contactErrors->any() ? $value : old($field, $value);   // old() belongs to the form that failed
-    $osm = fn ($lat, $lng) => "https://www.openstreetmap.org/?mlat=$lat&mlon=$lng#map=18/$lat/$lng";
+    $gmap = fn ($lat, $lng) => "https://www.google.com/maps/search/?api=1&query=$lat,$lng";
 @endphp
 
 @section('content')
@@ -58,7 +58,7 @@
           <div><span>Email</span><b>{{ $c->email ?: '—' }}</b></div>
           <div><span>GST number</span><b>{{ $c->gst_number ?: '—' }}</b></div>
           <div><span>Address</span><b>{{ collect([$c->address, $c->pincode])->filter()->implode(' · ') ?: '—' }}</b></div>
-          <div><span>Map pin</span><b>@if ($c->lat !== null)<a class="link" target="_blank" rel="noopener" href="{{ $osm($c->lat, $c->lng) }}">{{ round((float) $c->lat, 6) }}, {{ round((float) $c->lng, 6) }}</a>@else Not set yet (first visit sets it) @endif</b></div>
+          <div><span>Map pin</span><b>@if ($c->lat !== null)<a class="link" target="_blank" rel="noopener" href="{{ $gmap($c->lat, $c->lng) }}">{{ round((float) $c->lat, 6) }}, {{ round((float) $c->lng, 6) }}</a>@else Not set yet (first visit sets it) @endif</b></div>
           <div><span>Visit radius</span><b>{{ $c->radius_m }} m</b></div>
           <div><span>Added by</span><b>{{ $c->createdBy?->name ?? 'Admin' }}</b></div>
         </div>

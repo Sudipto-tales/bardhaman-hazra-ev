@@ -9,7 +9,7 @@
     $flags = $v->flags();
     $pending = $v->pendingAmount();
     $pct = $v->total_amount > 0 ? (int) round($v->paid_amount / $v->total_amount * 100) : 0;
-    $osm = fn ($lat, $lng) => "https://www.openstreetmap.org/?mlat=$lat&mlon=$lng#map=18/$lat/$lng";
+    $gmap = fn ($lat, $lng) => "https://www.google.com/maps/search/?api=1&query=$lat,$lng";
     $point = fn ($lat, $lng) => round((float) $lat, 6).', '.round((float) $lng, 6);
     $qty = fn ($q) => $q === null ? '—' : rtrim(rtrim((string) $q, '0'), '.');
 @endphp
@@ -100,16 +100,16 @@
       </div>
 
       <div class="card" id="where">
-        <div class="card-head"><div><div class="title">Where &amp; when</div><div class="sub">GPS + time at form open and at submit · links open OpenStreetMap</div></div></div>
+        <div class="card-head"><div><div class="title">Where &amp; when</div><div class="sub">GPS + time at form open and at submit · links open Google Maps</div></div></div>
         <div class="timeline">
           <div class="tl-item moving"><span class="tl-ic"><span class="ms">edit_note</span></span><div class="tl-time">{{ DisplayTime::format($v->started_at, 'H:i') }}</div><div class="tl-title">Form opened</div>
-            <div class="tl-sub">@if ($v->start_lat !== null)<a class="link" target="_blank" rel="noopener" href="{{ $osm($v->start_lat, $v->start_lng) }}">{{ $point($v->start_lat, $v->start_lng) }}</a>{{ $v->start_accuracy ? ' · ±'.round($v->start_accuracy).' m' : '' }}@else No GPS fix @endif</div></div>
+            <div class="tl-sub">@if ($v->start_lat !== null)<a class="link" target="_blank" rel="noopener" href="{{ $gmap($v->start_lat, $v->start_lng) }}">{{ $point($v->start_lat, $v->start_lng) }}</a>{{ $v->start_accuracy ? ' · ±'.round($v->start_accuracy).' m' : '' }}@else No GPS fix @endif</div></div>
           <div class="tl-item {{ in_array('far', $flags) ? 'alert' : 'visit' }}"><span class="tl-ic"><span class="ms">send</span></span><div class="tl-time">{{ DisplayTime::format($v->submitted_at, 'H:i') }}</div><div class="tl-title">Submitted</div>
-            <div class="tl-sub"><a class="link" target="_blank" rel="noopener" href="{{ $osm($v->lat, $v->lng) }}">{{ $point($v->lat, $v->lng) }}</a>{{ $v->accuracy ? ' · ±'.round($v->accuracy).' m' : '' }}
+            <div class="tl-sub"><a class="link" target="_blank" rel="noopener" href="{{ $gmap($v->lat, $v->lng) }}">{{ $point($v->lat, $v->lng) }}</a>{{ $v->accuracy ? ' · ±'.round($v->accuracy).' m' : '' }}
               · {{ $v->distance_from_store_m === null ? 'new store (pin set from this visit)' : $v->distance_from_store_m.' m from the store'.(in_array('far', $flags) ? ' — flagged' : '') }}</div></div>
           <div class="tl-item"><span class="tl-ic"><span class="ms">cloud_done</span></span><div class="tl-time">{{ DisplayTime::format($v->created_at, 'H:i') }}</div><div class="tl-title">Received by server</div><div class="tl-sub">{{ in_array('late', $flags) ? 'Uploaded late from the offline queue' : 'Uploaded from the app' }}</div></div>
         </div>
-        @if ($c->lat !== null)<a class="btn btn-ghost btn-block mt-2" target="_blank" rel="noopener" href="{{ $osm($c->lat, $c->lng) }}"><span class="ms">location_on</span>Store pin on the map</a>@endif
+        @if ($c->lat !== null)<a class="btn btn-ghost btn-block mt-2" target="_blank" rel="noopener" href="{{ $gmap($c->lat, $c->lng) }}"><span class="ms">location_on</span>Store pin on the map</a>@endif
       </div>
     </div>
   </div>

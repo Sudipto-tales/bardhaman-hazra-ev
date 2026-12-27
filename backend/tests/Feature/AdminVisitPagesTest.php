@@ -75,7 +75,7 @@ class AdminVisitPagesTest extends TestCase
         $this->get($this->adminUrl("visits/{$this->clean->id}"))->assertOk()
             ->assertSee('Visit #'.$this->clean->id)->assertSee('Sharma Traders')->assertSee('Widget')
             ->assertSee('₹600')                                         // pending
-            ->assertSee('openstreetmap.org/?mlat=22.57', false)
+            ->assertSee('google.com/maps/search/?api=1&amp;query=22.57', false)
             ->assertSee('storage/visits/p.jpg', false);
 
         $this->get($this->adminUrl("visits/{$this->flagged->id}"))->assertSee('Sent 2500 m from the store');

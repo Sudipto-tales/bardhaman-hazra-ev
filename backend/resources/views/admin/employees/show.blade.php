@@ -110,7 +110,7 @@
         <div class="kv" id="device">
           <div><span>Battery</span><b>@include('admin.partials.battery', ['b' => $e->last_battery])</b></div>
           <div><span>Last heartbeat</span><b>{{ $e->last_seen_at?->diffForHumans() ?? 'Never' }}</b></div>
-          <div><span>Last position</span><b>@if ($e->last_lat)<a class="link" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat={{ $e->last_lat }}&mlon={{ $e->last_lng }}#map=17/{{ $e->last_lat }}/{{ $e->last_lng }}">Open map</a>@else — @endif</b></div>
+          <div><span>Last position</span><b>@if ($e->last_lat)<a class="link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query={{ $e->last_lat }},{{ $e->last_lng }}">Open map</a>@else — @endif</b></div>
           <div><span>Signed in on the app</span><b>{{ $tokens ? 'Yes' : 'No' }}</b></div>
           <div><span>Consent</span><b>{{ $e->consent_version ? 'v'.$e->consent_version.' · '.DisplayTime::format($e->consented_at, 'd M Y') : 'Not yet' }}</b></div>
         </div>
