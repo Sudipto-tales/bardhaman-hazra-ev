@@ -11,6 +11,7 @@
 
 /* ══ shell ══ */
 .nav{position:fixed;inset:0 0 auto;z-index:50;padding:12px clamp(10px,1.6vw,24px) 0;pointer-events:none;transition:transform .5s var(--ease)}
+@supports (padding:max(0px)){.nav{padding-left:max(clamp(10px,1.6vw,24px),env(safe-area-inset-left));padding-right:max(clamp(10px,1.6vw,24px),env(safe-area-inset-right));padding-top:max(12px,env(safe-area-inset-top))}}
 .nav__in{max-width:var(--maxw);margin:0 auto;display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:10px}
 .nav :focus-visible{outline:2px solid var(--flame);outline-offset:3px}
 
