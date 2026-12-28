@@ -81,6 +81,7 @@ class ProductSeederTest extends TestCase
         $existing = Product::create([
             'slug' => 'storm', 'product_category_id' => $cat->id, 'name' => 'My Custom Storm',
             'specs' => ['Note' => 'hand edited'], 'images' => ['products/storm/mine.webp'],
+            'colors' => [['name' => 'Mine', 'hex' => '#000000', 'image' => 'products/storm/mine.webp']],
         ]);
 
         $this->seed(ProductSeeder::class);
@@ -89,8 +90,26 @@ class ProductSeederTest extends TestCase
         $this->assertSame($existing->id, $storm->id);
         $this->assertSame('My Custom Storm', $storm->name);
         $this->assertSame(['products/storm/mine.webp'], $storm->images);
+        $this->assertSame('Mine', $storm->colors[0]['name']);
         $this->assertEquals(82000, $storm->price);                          // only the price list applies
         $this->assertSame(14, Product::count());
+    }
+
+    public function test_existing_storm_without_colours_gets_the_colour_photos(): void
+    {
+        $cat = ProductCategory::create(['name' => 'Old Cat', 'slug' => 'old-cat']);
+        Product::create([
+            'slug' => 'storm', 'product_category_id' => $cat->id, 'name' => 'Storm',
+            'images' => ['products/storm/storm_hero.webp'], 'colors' => [],
+        ]);
+
+        $this->seed(ProductSeeder::class);
+
+        $storm = Product::where('slug', 'storm')->firstOrFail();
+        $this->assertCount(5, $storm->colors);
+        $this->assertSame('products/storm/storm_hero.webp', $storm->images[0]);   // kept, colours appended
+        $this->assertCount(6, $storm->images);
+        Storage::disk('public')->assertExists('products/storm/blue.webp');
     }
 
     public function test_is_idempotent(): void

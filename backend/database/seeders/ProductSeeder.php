@@ -64,6 +64,14 @@ class ProductSeeder extends Seeder
                 if (! $storm->cutout && ($cut = $this->copy($docs.'/Storm/'.$p['cutout'], 'storm'))) {
                     $storm->update(['cutout' => $cut]);
                 }
+                // an existing Storm without colour photos (e.g. a first deploy before docs/Storm/colours existed) gets them
+                if (empty($storm->colors)) {
+                    $colors = $this->stormColours($stormColours, null);
+                    if ($colors) {
+                        $images = array_values(array_unique(array_merge($storm->images ?? [], array_column($colors, 'image'))));
+                        $storm->update(['colors' => $colors, 'images' => $images]);
+                    }
+                }
 
                 continue;
             }
@@ -76,15 +84,8 @@ class ProductSeeder extends Seeder
                 if ($hero = $this->copy($docs.'/Storm/storm_hero.webp', 'storm')) {
                     $images[] = $hero;
                 }
-                $colors = [];
-                foreach (self::STORM_SWATCHES as $cName => [$hex, $file]) {
-                    $rel = $this->copy($stormColours.'/'.$file, 'storm');
-                    if ($rel) {
-                        $images[] = $rel;
-                        $colors[] = array_filter(['name' => $cName, 'hex' => $hex, 'image' => $rel,
-                            'cut' => $cName === 'Orange' ? $cutout : null]);   // hero cut-out = the Orange photo
-                    }
-                }
+                $colors = $this->stormColours($stormColours, $cutout);
+                $images = array_merge($images, array_column($colors, 'image'));
             } else {
                 $images = [];
                 foreach ($p['files'] as $file) {
@@ -139,6 +140,20 @@ class ProductSeeder extends Seeder
     }
 
     /** Copy an absolute source file into storage/app/public/products/<slug>/, return the stored relative path. */
+    /** Storm's five colour photos copied into storage → [{name,hex,image[,cut]}]; the Orange one carries the hero cut-out. */
+    private function stormColours(string $dir, ?string $cutout): array
+    {
+        $colors = [];
+        foreach (self::STORM_SWATCHES as $cName => [$hex, $file]) {
+            if ($rel = $this->copy($dir.'/'.$file, 'storm')) {
+                $colors[] = array_filter(['name' => $cName, 'hex' => $hex, 'image' => $rel,
+                    'cut' => $cName === 'Orange' ? $cutout : null]);
+            }
+        }
+
+        return $colors;
+    }
+
     private function copy(string $abs, string $slug): ?string
     {
         if (! is_file($abs)) {
