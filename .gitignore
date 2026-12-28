@@ -2,3 +2,6 @@
 .idea/
 .vscode/
 *.log
+
+# Local-only notes with secrets (never commit)
+*.local.md

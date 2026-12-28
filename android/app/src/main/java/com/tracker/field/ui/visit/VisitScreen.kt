@@ -1,5 +1,20 @@
 package com.tracker.field.ui.visit
 
+import com.tracker.field.ui.theme.Orange
+import com.tracker.field.ui.theme.Flame
+import com.tracker.field.ui.PrimaryButton
+import com.tracker.field.ui.Banner
+import com.tracker.field.R
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.background
+import com.tracker.field.ui.SoftButton
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -33,7 +48,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
@@ -163,24 +177,41 @@ fun VisitScreen(uuid: String, onClose: () -> Unit) {
     val gallery = { pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = { Text(if (d.step < 3) "Visit · step ${d.step + 1} of 3" else "Review") },
-                navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.Filled.Close, "Close, keep as draft") } },
-            )
+            // .bar: round close (keeps the draft) + store name; .steps: 3 bars, done = ink, current = orange
+            Column(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 18.dp, end = 18.dp, top = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Box(
+                        Modifier.size(44.dp).clip(CircleShape).background(TrackerTheme.colors.soft)
+                            .clickable(onClickLabel = "Close, keep as draft", onClick = onClose),
+                        contentAlignment = Alignment.Center,
+                    ) { Icon(Icons.Filled.Close, "Close, keep as draft", Modifier.size(22.dp)) }
+                    Text(
+                        d.storeName.ifBlank { if (d.newStore != null) "New store" else "New visit" },
+                        Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 1,
+                    )
+                }
+                StepBars(d.step)
+            }
         },
         bottomBar = {
-            Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (d.step > 0) OutlinedButton(onClick = { update { it.copy(step = it.step - 1) } }, Modifier.weight(1f)) { Text("Back") }
-                if (d.step < 3) Button(onClick = ::next, Modifier.weight(1f)) { Text("Next") }
-                else Button(onClick = { submit() }, enabled = !busy, modifier = Modifier.weight(1f)) {
-                    Text(if (busy) "Getting location…" else "Submit report")
-                }
+            Row(
+                Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 18.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (d.step > 0) SoftButton(onClick = { update { it.copy(step = it.step - 1) } }, Modifier.heightIn(min = 68.dp)) { Text("Back", style = MaterialTheme.typography.labelLarge) }
+                val nextLabel = listOf("Next: deal", "Next: proof", "Next: review").getOrNull(d.step)
+                if (nextLabel != null) PrimaryButton(nextLabel, modifier = Modifier.weight(1f), sub = d.storeName.ifBlank { null }.takeIf { d.step == 0 }) { next() }
+                else PrimaryButton(
+                    if (serverError != null) "Send again" else "Submit report", busy, modifier = Modifier.weight(1f),
+                    sub = if (busy) "Getting location…" else "Saved on the phone first", icon = R.drawable.ic_cloud_upload,
+                ) { submit() }
             }
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { pad ->
-        Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             serverError?.let { NeedsFixBanner(it) }
             when (d.step) {
                 0 -> StoreStep(d, errors, options, update,
@@ -195,24 +226,35 @@ fun VisitScreen(uuid: String, onClose: () -> Unit) {
     }
 }
 
+/** Step progress (.steps): 1. Store · 2. Deal · 3. Proof; review = all done. */
 @Composable
-private fun NeedsFixBanner(message: String) {
+private fun StepBars(step: Int) {
     val cs = MaterialTheme.colorScheme
-    androidx.compose.material3.Surface(
-        color = cs.errorContainer, shape = RoundedCornerShape(Radius.md), modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Needs a fix", color = cs.onErrorContainer, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
-            Text(message, color = cs.onErrorContainer, style = MaterialTheme.typography.bodySmall)
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        listOf("1. Store", "2. Deal", "3. Proof").forEachIndexed { i, label ->
+            val color = when { i < step -> cs.secondary; i == step -> Orange; else -> cs.surfaceContainerHigh }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(Modifier.fillMaxWidth().height(5.dp).background(color, CircleShape))
+                Text(
+                    label, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 11.5.sp, letterSpacing = 0.sp),
+                    color = if (i <= step) cs.onSurface else TrackerTheme.colors.textTertiary,
+                )
+            }
         }
     }
+}
+
+@Composable
+private fun NeedsFixBanner(message: String) {
+    val colors = TrackerTheme.colors
+    Banner(R.drawable.ic_error, "Needs a fix", message, colors.alert.text, colors.alert.container)
 }
 
 // ── small shared pieces
 
 @Composable
 internal fun SectionLabel(text: String) =
-    Text(text, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = TrackerTheme.colors.textTertiary)
+    Text(text.uppercase(), style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = .06.em), color = TrackerTheme.colors.textTertiary)
 
 @Composable
 internal fun FieldError(error: String?) {
@@ -229,7 +271,7 @@ internal fun FormField(
 ) {
     val cs = MaterialTheme.colorScheme
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold), color = cs.onSurfaceVariant)
+        Text(label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, fontSize = 12.5.sp, letterSpacing = 0.sp), color = cs.onSurfaceVariant)
         OutlinedTextField(
             value, onValueChange, Modifier.fillMaxWidth(),
             singleLine = singleLine, isError = error != null, shape = RoundedCornerShape(Radius.md),
@@ -238,8 +280,8 @@ internal fun FormField(
             keyboardOptions = keyboardOptions,
             supportingText = error?.let { { Text(it, color = cs.error) } },
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = cs.surface, unfocusedContainerColor = cs.surface, errorContainerColor = cs.surface,
-                unfocusedBorderColor = cs.outlineVariant, focusedBorderColor = cs.primary,
+                focusedContainerColor = cs.surface, unfocusedContainerColor = TrackerTheme.colors.soft, errorContainerColor = cs.surface,
+                unfocusedBorderColor = Color.Transparent, focusedBorderColor = Orange, errorBorderColor = Flame, cursorColor = Orange,
             ),
         )
     }
@@ -276,7 +318,7 @@ internal fun StarRating(value: Int, onChange: (Int) -> Unit) {
             ) {
                 Icon(
                     Icons.Filled.Star, contentDescription = null, modifier = Modifier.size(36.dp),
-                    tint = if (i <= value) Color(0xFFD99A32) else MaterialTheme.colorScheme.outlineVariant,
+                    tint = if (i <= value) Orange else MaterialTheme.colorScheme.surfaceContainerHigh,
                 )
             }
         }

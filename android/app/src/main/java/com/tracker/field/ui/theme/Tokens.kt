@@ -19,42 +19,50 @@ import com.tracker.field.R
 
 // ---------- Colour schemes ----------
 
-// Same palette as html/admin (admin.css tokens): sage green brand, ink buttons, pastel gradients.
+// Hazra field-app palette = html/app/assets/app.css (:root + [data-theme="dark"]).
+// White paper screens, deep-ink cards/buttons, orange main action (dark text on orange), flame alerts.
+val Orange = Color(0xFFF7941D)
+val Flame = Color(0xFFF0532B)
+val Violet = Color(0xFF7B2FF7)
+val InkCard = Color(0xFF180F2C)       // --card-ink (light); dark theme uses #261d3d via TrackerColors.cardInk
+val OnInk = Color(0xFFFFFFFF)
+val OnInk2 = Color(0x9EFFFFFF)        // --on-ink-2 rgba(255,255,255,.62)
+
 val TrackerLightColors = lightColorScheme(
-    primary = Color(0xFF2F7A4D), onPrimary = Color(0xFFFFFFFF),                 // --brand
-    primaryContainer = Color(0xFFD5ECDC), onPrimaryContainer = Color(0xFF1F5C38), // --brand-soft / --brand-strong
-    secondary = Color(0xFF121614), onSecondary = Color(0xFFFFFFFF),             // --ink (dark pill buttons)
-    secondaryContainer = Color(0xFFE8F4EC), onSecondaryContainer = Color(0xFF1F5C38),
-    tertiary = Color(0xFF4A3F9A), tertiaryContainer = Color(0xFFE4E2F4),         // --lilac
-    background = Color(0xFFEEF1EE), onBackground = Color(0xFF121614),           // --bg / --text
-    surface = Color(0xFFFFFFFF), onSurface = Color(0xFF121614),
-    onSurfaceVariant = Color(0xFF4B5650),                                        // --text-2
+    primary = Orange, onPrimary = Color(0xFF180F2C),                            // --orange, text #180f2c
+    primaryContainer = Color(0xFFFFF1E0), onPrimaryContainer = Color(0xFF9A4F00), // --orange-soft / --orange-ink
+    secondary = Color(0xFF180F2C), onSecondary = Color(0xFFFFFFFF),             // --ink (.btn.ink)
+    secondaryContainer = Color(0xFFF5F3F8), onSecondaryContainer = Color(0xFF180F2C), // --soft (.btn.soft)
+    tertiary = Violet, onTertiary = Color.White, tertiaryContainer = Color(0xFFF1E9FE), onTertiaryContainer = Color(0xFF5A1FB8), // --violet-soft
+    background = Color(0xFFFFFFFF), onBackground = Color(0xFF180F2C),           // --paper / --ink
+    surface = Color(0xFFFFFFFF), onSurface = Color(0xFF180F2C),
+    onSurfaceVariant = Color(0xFF4A4360),                                        // --ink-2
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF3F5F3), surfaceContainer = Color(0xFFF3F5F3), // --surface-2
-    surfaceContainerHigh = Color(0xFFE8ECE9), surfaceContainerHighest = Color(0xFFE8ECE9), // --surface-3
-    inverseSurface = Color(0xFF121614), inverseOnSurface = Color(0xFFFFFFFF), inversePrimary = Color(0xFF5EC48A),
-    outline = Color(0xFFC9D1CB), outlineVariant = Color(0xFFE3E8E4),             // --line-strong / --line
-    error = Color(0xFFDC2626), onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFFDE8E8), onErrorContainer = Color(0xFFC81E1E),
-    scrim = Color(0xFF0A140F),
+    surfaceContainerLow = Color(0xFFF5F3F8), surfaceContainer = Color(0xFFF5F3F8), // --soft
+    surfaceContainerHigh = Color(0xFFECE8F2), surfaceContainerHighest = Color(0xFFECE8F2), // --soft-2
+    inverseSurface = Color(0xFF180F2C), inverseOnSurface = Color(0xFFFFFFFF), inversePrimary = Orange,
+    outline = Color(0xFFD9D3E2), outlineVariant = Color(0xFFEBE7F0),             // --line
+    error = Flame, onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFFDE9E3), onErrorContainer = Color(0xFFC2360F),   // --bad-c / --bad-t
+    scrim = Color(0xFF0B0812),
 )
 
 val TrackerDarkColors = darkColorScheme(
-    primary = Color(0xFF5EC48A), onPrimary = Color(0xFF0D1210),
-    primaryContainer = Color(0xFF1D3A2A), onPrimaryContainer = Color(0xFF86D9A8),
-    secondary = Color(0xFFE9EFEB), onSecondary = Color(0xFF0D1210),
-    secondaryContainer = Color(0xFF172A20), onSecondaryContainer = Color(0xFF86D9A8),
-    tertiary = Color(0xFFB9B1F5), tertiaryContainer = Color(0xFF26243A),
-    background = Color(0xFF0D1210), onBackground = Color(0xFFE9EFEB),
-    surface = Color(0xFF151B18), onSurface = Color(0xFFE9EFEB),
-    onSurfaceVariant = Color(0xFFB3BFB8),
-    surfaceContainerLowest = Color(0xFF0D1210),
-    surfaceContainerLow = Color(0xFF1C2420), surfaceContainer = Color(0xFF1C2420),
-    surfaceContainerHigh = Color(0xFF243029), surfaceContainerHighest = Color(0xFF243029),
-    inverseSurface = Color(0xFFE9EFEB), inverseOnSurface = Color(0xFF0D1210), inversePrimary = Color(0xFF2F7A4D),
-    outline = Color(0xFF34433A), outlineVariant = Color(0xFF24302A),
-    error = Color(0xFFF87171), onError = Color(0xFF0D1210),
-    errorContainer = Color(0xFF3B1A1A), onErrorContainer = Color(0xFFF87171),
+    primary = Orange, onPrimary = Color(0xFF180F2C),
+    primaryContainer = Color(0xFF3A2610), onPrimaryContainer = Color(0xFFFFB660),
+    secondary = Color(0xFFF6F3FB), onSecondary = Color(0xFF120E1C),
+    secondaryContainer = Color(0xFF1D1729), onSecondaryContainer = Color(0xFFF6F3FB),
+    tertiary = Color(0xFFB794FF), onTertiary = Color(0xFF120E1C), tertiaryContainer = Color(0xFF2A1F47), onTertiaryContainer = Color(0xFFD9C6FF),
+    background = Color(0xFF120E1C), onBackground = Color(0xFFF6F3FB),
+    surface = Color(0xFF120E1C), onSurface = Color(0xFFF6F3FB),
+    onSurfaceVariant = Color(0xFFC4BDD3),
+    surfaceContainerLowest = Color(0xFF120E1C),
+    surfaceContainerLow = Color(0xFF1D1729), surfaceContainer = Color(0xFF1D1729),
+    surfaceContainerHigh = Color(0xFF2A2339), surfaceContainerHighest = Color(0xFF2A2339),
+    inverseSurface = Color(0xFFF6F3FB), inverseOnSurface = Color(0xFF120E1C), inversePrimary = Orange,
+    outline = Color(0xFF3A3150), outlineVariant = Color(0xFF2A2339),
+    error = Color(0xFFFF8A6B), onError = Color(0xFF120E1C),
+    errorContainer = Color(0xFF3D1A12), onErrorContainer = Color(0xFFFF8A6B),
     scrim = Color(0xFF000000),
 )
 
@@ -65,76 +73,83 @@ data class StatusColors(val marker: Color, val glyph: Color, val text: Color, va
 
 @Immutable
 data class TrackerColors(
-    val moving: StatusColors,
-    val stopped: StatusColors,
-    val offline: StatusColors,
-    val alert: StatusColors,
-    val offDuty: StatusColors,
-    val textTertiary: Color,
+    val moving: StatusColors,     // --ok
+    val stopped: StatusColors,    // --warn
+    val offline: StatusColors,    // --off
+    val alert: StatusColors,      // --bad
+    val offDuty: StatusColors,    // --off
+    val textTertiary: Color,      // --ink-3
     val accentSoft: Color,
     val success: Color, val successContainer: Color,
     val warning: Color, val warningContainer: Color,
     val info: Color, val infoContainer: Color,
     val glassFill: Color, val glassBorder: Color,
     val routeCasing: Color, val routeGap: Color,
-    /** Pastel card gradients (admin --g-mint / --g-sage / on-break), top-left → bottom-right. */
-    val mint: List<Color> = listOf(Color(0xFFE6F3EA), Color(0xFFD3EBDC)),
-    val sage: List<Color> = listOf(Color(0xFFEEF6F0), Color(0xFFDCEFE3), Color(0xFFE2E3F4)),
-    val amber: List<Color> = listOf(Color(0xFFFBF1DF), Color(0xFFE6F3EA)),
+    /** Dark hero card (.dark): --card-ink. Text on it = [OnInk] / [OnInk2]. */
+    val cardInk: Color = InkCard,
+    /** Soft card / input fill (.card.soft, .input): --soft. */
+    val soft: Color = Color(0xFFF5F3F8),
+    /** Card shades kept for callers of [com.tracker.field.ui.GradientCard]: flat --soft / --orange-soft / --violet-soft. */
+    val mint: List<Color> = listOf(Color(0xFFF5F3F8), Color(0xFFF5F3F8)),
+    val sage: List<Color> = listOf(Color(0xFFF5F3F8), Color(0xFFF5F3F8)),
+    val amber: List<Color> = listOf(Color(0xFFFFF1E0), Color(0xFFFFF1E0)),
     val identity: List<Color> = IdentityColors,
 )
 
 val IdentityColors = listOf(
-    Color(0xFF2563EB), Color(0xFFDB2777), Color(0xFF0E7490),
-    Color(0xFF4338CA), Color(0xFFA21CAF), Color(0xFF78350F),
+    Violet, Color(0xFFA41FBF), Color(0xFF12A5E0),
+    Color(0xFF3A1A6B), Flame, Color(0xFF0F7A4F),
 )
 
 val TrackerLightExtended = TrackerColors(
     moving = StatusColors(Color(0xFF16A36A), Color.White, Color(0xFF0F7A4F), Color(0xFFE3F5EC)),
-    stopped = StatusColors(Color(0xFFD99A32), Color(0xFF3D2A06), Color(0xFF8A5A0F), Color(0xFFFBF1DF)),
-    offline = StatusColors(Color(0xFF718096), Color.White, Color(0xFF4A5568), Color(0xFFEDF0F4)),
-    alert = StatusColors(Color(0xFFDC2626), Color.White, Color(0xFFDC2626), Color(0xFFFDE8E8)),
-    offDuty = StatusColors(Color(0xFF9CA3AF), Color.White, Color(0xFF4B5563), Color(0xFFF1F3F6)),
-    textTertiary = Color(0xFF75807A),
-    accentSoft = Color(0xFFA9D3B6),
+    stopped = StatusColors(Orange, Color(0xFF180F2C), Color(0xFF9A4F00), Color(0xFFFFF1E0)),
+    offline = StatusColors(Color(0xFF8A849B), Color.White, Color(0xFF4A4360), Color(0xFFF1EFF5)),
+    alert = StatusColors(Flame, Color.White, Color(0xFFC2360F), Color(0xFFFDE9E3)),
+    offDuty = StatusColors(Color(0xFF8A849B), Color.White, Color(0xFF4A4360), Color(0xFFF1EFF5)),
+    textTertiary = Color(0xFF8A849B),
+    accentSoft = Color(0xFFFFF1E0),
     success = Color(0xFF0F7A4F), successContainer = Color(0xFFE3F5EC),
-    warning = Color(0xFFC2410C), warningContainer = Color(0xFFFFF1E6),
-    info = Color(0xFF2563EB), infoContainer = Color(0xFFE6EEFD),
+    warning = Color(0xFF9A4F00), warningContainer = Color(0xFFFFF1E0),
+    info = Color(0xFF0B6F99), infoContainer = Color(0xFFE3F4FB),
     glassFill = Color(0xDBFFFFFF), glassBorder = Color(0xB3FFFFFF),
-    routeCasing = Color.White, routeGap = Color(0xFF9CA3AF),
+    routeCasing = Color.White, routeGap = Color(0xFF8A849B),
 )
 
 val TrackerDarkExtended = TrackerColors(
-    moving = StatusColors(Color(0xFF34D399), Color(0xFF0F1115), Color(0xFF34D399), Color(0xFF12352A)),
-    stopped = StatusColors(Color(0xFFF2B95A), Color(0xFF0F1115), Color(0xFFF2B95A), Color(0xFF3A2C12)),
-    offline = StatusColors(Color(0xFFA0AEC0), Color(0xFF0F1115), Color(0xFFA0AEC0), Color(0xFF262B33)),
-    alert = StatusColors(Color(0xFFF87171), Color(0xFF0F1115), Color(0xFFF87171), Color(0xFF3B1A1A)),
-    offDuty = StatusColors(Color(0xFF6B7280), Color(0xFF0F1115), Color(0xFF9CA3AF), Color(0xFF20242C)),
-    textTertiary = Color(0xFF8B978F),
-    accentSoft = Color(0xFF2F5A41),
+    moving = StatusColors(Color(0xFF16A36A), Color(0xFF120E1C), Color(0xFF34D399), Color(0xFF12352A)),
+    stopped = StatusColors(Orange, Color(0xFF180F2C), Color(0xFFFFB660), Color(0xFF3A2610)),
+    offline = StatusColors(Color(0xFF8A849B), Color(0xFF120E1C), Color(0xFFC4BDD3), Color(0xFF241E31)),
+    alert = StatusColors(Flame, Color(0xFF120E1C), Color(0xFFFF8A6B), Color(0xFF3D1A12)),
+    offDuty = StatusColors(Color(0xFF8A849B), Color(0xFF120E1C), Color(0xFFC4BDD3), Color(0xFF241E31)),
+    textTertiary = Color(0xFF9A93AD),
+    accentSoft = Color(0xFF3A2610),
     success = Color(0xFF34D399), successContainer = Color(0xFF12352A),
-    warning = Color(0xFFFB923C), warningContainer = Color(0xFF3A2412),
-    info = Color(0xFF60A5FA), infoContainer = Color(0xFF172A46),
-    glassFill = Color(0xD6181B21), glassBorder = Color(0x1AFFFFFF),
-    routeCasing = Color(0xFF0F1115), routeGap = Color(0xFF6B7280),
-    mint = listOf(Color(0xFF18291F), Color(0xFF1C3326)),
-    sage = listOf(Color(0xFF18221D), Color(0xFF1B2E23), Color(0xFF201F33)),
-    amber = listOf(Color(0xFF3A2C12), Color(0xFF18291F)),
+    warning = Color(0xFFFFB660), warningContainer = Color(0xFF3A2610),
+    info = Color(0xFF6CC8EF), infoContainer = Color(0xFF10303F),
+    glassFill = Color(0xD61D1729), glassBorder = Color(0x1AFFFFFF),
+    routeCasing = Color(0xFF120E1C), routeGap = Color(0xFF8A849B),
+    cardInk = Color(0xFF261D3D),
+    soft = Color(0xFF1D1729),
+    mint = listOf(Color(0xFF1D1729), Color(0xFF1D1729)),
+    sage = listOf(Color(0xFF1D1729), Color(0xFF1D1729)),
+    amber = listOf(Color(0xFF3A2610), Color(0xFF3A2610)),
 )
 
 val LocalTrackerColors = staticCompositionLocalOf { TrackerLightExtended }
 
 // ---------- Typography ----------
 
-// Google Fonts ships Manrope / Inter as variable TTFs (res/font): one file, weight picked per Font().
+// Google Fonts ships Montserrat / Inter as variable TTFs (res/font): one file, weight picked per Font().
 @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
 private fun variable(res: Int, weight: FontWeight) =
     Font(res, weight, variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)))
 
-val Manrope = FontFamily(
-    variable(R.font.manrope, FontWeight.SemiBold),
-    variable(R.font.manrope, FontWeight.Bold),
-    variable(R.font.manrope, FontWeight.ExtraBold),
+/** Headings + big numbers (--font-head). */
+val Montserrat = FontFamily(
+    variable(R.font.montserrat, FontWeight.SemiBold),
+    variable(R.font.montserrat, FontWeight.Bold),
+    variable(R.font.montserrat, FontWeight.ExtraBold),
 )
 val Inter = FontFamily(
     variable(R.font.inter, FontWeight.Normal),
@@ -150,10 +165,11 @@ private fun style(family: FontFamily, weight: FontWeight, size: Int, line: Int, 
     )
 
 val TrackerTypography = Typography(
-    displaySmall = style(Manrope, FontWeight.Bold, 32, 40, -0.01),
-    headlineMedium = style(Manrope, FontWeight.ExtraBold, 26, 32, -0.01),
-    headlineSmall = style(Manrope, FontWeight.SemiBold, 20, 28, 0.0),
-    titleLarge = style(Manrope, FontWeight.Bold, 18, 24, -0.01),
+    displayMedium = style(Montserrat, FontWeight.ExtraBold, 38, 39, -0.035),   // .hello
+    displaySmall = style(Montserrat, FontWeight.ExtraBold, 32, 34, -0.03),     // .title
+    headlineMedium = style(Montserrat, FontWeight.ExtraBold, 26, 28, -0.03),   // .mid
+    headlineSmall = style(Montserrat, FontWeight.ExtraBold, 22, 28, -0.02),
+    titleLarge = style(Montserrat, FontWeight.Bold, 17, 22, -0.01),            // .h3
     titleMedium = style(Inter, FontWeight.SemiBold, 16, 24, 0.005),
     titleSmall = style(Inter, FontWeight.Medium, 14, 20, 0.007),
     bodyLarge = style(Inter, FontWeight.Normal, 16, 24, 0.0),
@@ -165,9 +181,9 @@ val TrackerTypography = Typography(
 )
 
 object StatType {
-    /** Hero number (time on duty): Manrope 800, like .big-time in the design. */
-    val hero = style(Manrope, FontWeight.ExtraBold, 44, 48, -0.03, tnum = true)
-    val tile = style(Manrope, FontWeight.ExtraBold, 19, 24, 0.0, tnum = true)
+    /** Hero number (time on duty): Montserrat 800, like .big in the design. */
+    val hero = style(Montserrat, FontWeight.ExtraBold, 46, 48, -0.04, tnum = true)
+    val tile = style(Montserrat, FontWeight.ExtraBold, 24, 28, -0.03, tnum = true)     // .stats .v
     val large = style(Inter, FontWeight.SemiBold, 28, 34, -0.01, tnum = true)
     val medium = style(Inter, FontWeight.SemiBold, 20, 26, 0.0, tnum = true)
     val small = style(Inter, FontWeight.Medium, 14, 20, 0.0, tnum = true)
@@ -180,9 +196,9 @@ object Space {
     val s6 = 20.dp; val s7 = 24.dp; val s8 = 32.dp; val s9 = 40.dp; val s10 = 48.dp
 }
 
-/** Admin radii (--r-xs … --r-xl). */
+/** App radii (app.css --r-sm … --r-xl). */
 object Radius {
-    val xs = 8.dp; val sm = 12.dp; val md = 16.dp; val lg = 22.dp; val xl = 26.dp
+    val xs = 12.dp; val sm = 14.dp; val md = 18.dp; val lg = 24.dp; val xl = 28.dp
 }
 
 object Motion {

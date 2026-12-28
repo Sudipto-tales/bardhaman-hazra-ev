@@ -147,7 +147,7 @@ class EmployeeController extends Controller
     public function signOut(Employee $employee): RedirectResponse
     {
         $this->authorize('update', $employee);
-        $employee->tokens()->delete();
+        $employee->revokeTokens('admin');
 
         return back()->with('toast', __('Signed out on the phone'))->with('toast_icon', 'logout');
     }

@@ -9,6 +9,7 @@ import androidx.room.Room
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import com.tracker.field.data.AppDb
+import com.tracker.field.data.NotificationItem
 import com.tracker.field.data.Catalog
 import com.tracker.field.data.Profile
 import com.tracker.field.data.Session
@@ -29,7 +30,28 @@ class AppContainer(private val context: Context) {
     // Set by the HTTP interceptor (9.5); MainActivity shows a blocking screen (9.15)
     val updateApkUrl = MutableStateFlow<String?>(null)   // non-null after 426 / min_app_version
     val mustChangePassword = MutableStateFlow(false)     // 403 password_change_required
-    val api = createApi(session, timeKeeper, updateApkUrl, mustChangePassword)
+    // Why the phone was signed out (401 code=signed_out) → "You were signed out" screen; survives process death
+    private val signOutPrefs = context.getSharedPreferences("signed_out", Context.MODE_PRIVATE)
+    val signedOutReason = MutableStateFlow(signOutPrefs.getString("reason", null))
+    fun setSignedOutReason(reason: String?) {
+        signedOutReason.value = reason
+        signOutPrefs.edit { if (reason == null) remove("reason") else putString("reason", reason) }
+    }
+    val api = createApi(session, timeKeeper, updateApkUrl, mustChangePassword, onSignedOut = ::setSignedOutReason)
+
+    // Bell (2026-12-27): server list, refreshed with the profile; read state = newest item seen, on the phone
+    val notifications = MutableStateFlow<List<NotificationItem>>(emptyList())
+    private val bellPrefs = context.getSharedPreferences("bell", Context.MODE_PRIVATE)
+    val bellSeenAt = MutableStateFlow(bellPrefs.getLong("seen_at", 0))
+    fun markBellSeen(at: Long) {
+        if (at <= bellSeenAt.value) return
+        bellSeenAt.value = at
+        bellPrefs.edit { putLong("seen_at", at) }
+    }
+    suspend fun refreshNotifications() {
+        if (session.token == null) return
+        runCatching { api.notifications() }.getOrNull()?.takeIf { it.isSuccessful }?.body()?.let { notifications.value = it.items }
+    }
     val catalog = Catalog(context, api, db)              // store copy + product cache (Step 10)
 
     // Last activity survives process death (OS restart, app update) so the interval is right from the first fix
@@ -61,6 +83,7 @@ class AppContainer(private val context: Context) {
     suspend fun refreshAll() {
         refreshProfile()
         if (session.token == null) return
+        refreshNotifications()
         catalog.syncStores()
         catalog.refreshProducts()
     }

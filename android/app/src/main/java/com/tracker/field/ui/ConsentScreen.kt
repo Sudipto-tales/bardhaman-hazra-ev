@@ -1,5 +1,10 @@
 package com.tracker.field.ui
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.tracker.field.ui.theme.Orange
 import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -58,24 +63,26 @@ fun ConsentScreen() {
     val readToEnd = !scroll.canScrollForward   // must scroll to the end before agreeing (design 05)
     Page(scroll = scroll, bottom = {
         ErrorText(error)
-        PrimaryButton(if (readToEnd) "I agree" else "Scroll to read all", loading, enabled = readToEnd) { agree() }
+        InkButton(if (readToEnd) "I agree" else "Scroll to read all", loading = loading, enabled = readToEnd) { agree() }
         GhostButton("Sign out") { scope.launch { error = signOut(context) } }
     }) {
-        Heading("Location tracking", "during duty hours", leading = {
-            IconCircle(R.drawable.ic_shield_person, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
-        })
-        AppCard {
+        Spacer(Modifier.height(12.dp))
+        BigTitle("Before\nyou start")
+        DarkCard(glow = true) {
+            SectionTag("Location tracking", Orange)
+            Text("Only while you are on duty", style = MaterialTheme.typography.titleLarge)
             Column {
-                KvRow("When", "Duty hours only · $hours")
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                KvRow("What", "GPS position, speed, battery")
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                KvRow("Why", "Route, distance, visits")
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                KvRow("Who sees it", "Your company's managers")
+                val line = Color.White.copy(alpha = .12f)
+                KvRow("When", "Duty hours · $hours", onDark = true)
+                HorizontalDivider(color = line)
+                KvRow("What", "GPS, speed, battery", onDark = true)
+                HorizontalDivider(color = line)
+                KvRow("Why", "Route, distance, visits", onDark = true)
+                HorizontalDivider(color = line)
+                KvRow("Who sees it", "Your managers", onDark = true)
             }
         }
-        AppCard {
+        AppCard(border = true) {
             Text(
                 buildAnnotatedString {
                     append("Tracker collects your ")
@@ -101,7 +108,7 @@ fun ConsentScreen() {
                 "Read the full privacy policy", Modifier.clickable {
                     context.startActivity(Intent(Intent.ACTION_VIEW, (BuildConfig.WEB_URL + "privacy").toUri()))
                 }.padding(vertical = Space.s2),
-                color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelLarge,
             )
         }
     }

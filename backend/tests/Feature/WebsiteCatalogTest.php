@@ -37,7 +37,7 @@ class WebsiteCatalogTest extends TestCase
     {
         $models = collect($this->catalog('ev-details'))->keyBy('id');
 
-        $this->assertCount(17, $models);
+        $this->assertCount(14, $models);
         $storm = $models['storm'];
         $this->assertSame('Storm', $storm['name']);
         $this->assertSame('Flagship', $storm['cat']);
@@ -54,6 +54,7 @@ class WebsiteCatalogTest extends TestCase
         // no invented figures
         $this->assertArrayNotHasKey('from', $storm);
         $this->assertArrayNotHasKey('top', $storm);
+        $this->assertSame(82000, $storm['price']);                            // dealer list "from" price
 
         $this->assertArrayNotHasKey('sw', $models['x1']);                     // colours only as text
         $this->assertNotEmpty($models['x1']['specs']['Available colours']);
@@ -62,7 +63,7 @@ class WebsiteCatalogTest extends TestCase
     public function test_pages_with_model_pickers_get_the_catalogue(): void
     {
         foreach (['test-ride', 'service-support', 'warranty-registration', 'extended-warranty', 'become-a-dealer', 'our-story'] as $page) {
-            $this->assertCount(17, $this->catalog($page) ?? [], $page);
+            $this->assertCount(14, $this->catalog($page) ?? [], $page);
         }
     }
 
@@ -72,7 +73,21 @@ class WebsiteCatalogTest extends TestCase
 
         $ids = array_column($this->catalog('test-ride'), 'id');
         $this->assertNotContains('x1', $ids);
-        $this->assertCount(16, $ids);
+        $this->assertCount(13, $ids);
+    }
+
+    public function test_home_cards_carry_the_shown_price(): void
+    {
+        $html = $this->get('http://'.config('app.web_domain').'/')->assertOk()->getContent();
+        preg_match('~<script id="home-data"[^>]*>(.*?)</script>~s', $html, $m);
+        $models = collect(json_decode($m[1] ?? '{}', true)['models'] ?? [])->keyBy('id');
+
+        $this->assertSame(82000, $models['storm']['p']);
+
+        \App\Models\Product::where('slug', 'storm')->update(['show_price' => false]);   // admin switch off → hidden
+        $html = $this->get('http://'.config('app.web_domain').'/')->getContent();
+        preg_match('~<script id="home-data"[^>]*>(.*?)</script>~s', $html, $m);
+        $this->assertArrayNotHasKey('p', collect(json_decode($m[1], true)['models'])->keyBy('id')['storm']);
     }
 
     public function test_home_and_scooters_pages_use_their_own_data(): void

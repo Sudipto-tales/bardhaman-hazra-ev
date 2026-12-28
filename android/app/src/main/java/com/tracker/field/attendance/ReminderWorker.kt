@@ -76,6 +76,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             NotificationCompat.Builder(applicationContext, App.CHANNEL_DUTY)
                 .setSmallIcon(R.drawable.ic_stat_tracking)
                 .setContentTitle(title)
+                .setColor(com.tracker.field.tracking.NotifyColor.NEEDS_YOU)   // reminders = it needs you
                 .setContentText(text)
                 .setAutoCancel(true)
                 .setContentIntent(PendingIntent.getActivity(applicationContext, 0,

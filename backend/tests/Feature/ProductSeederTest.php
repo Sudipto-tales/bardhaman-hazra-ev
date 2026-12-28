@@ -13,7 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
-/** Dynamo scooter catalogue seed: 17 models, Storm colour picker, truthful colours, Storm preserved. */
+/** Dynamo scooter catalogue seed: 14 models (RX4/RX1/3XL Loader dropped), Storm colour picker, truthful colours, Storm preserved. */
 class ProductSeederTest extends TestCase
 {
     use RefreshDatabase;
@@ -28,20 +28,25 @@ class ProductSeederTest extends TestCase
     {
         $this->seed(ProductSeeder::class);
 
-        $this->assertSame(17, Product::count());
-        $this->assertSame(13, ProductCategory::count());
+        $this->assertSame(14, Product::count());
+        $this->assertSame(11, ProductCategory::count());
         $this->assertDatabaseMissing('products', ['name' => 'Sample Product']);
 
         $this->assertEqualsCanonicalizing(
-            ['Storm', 'Lima', 'Neon'],
+            ['Storm', 'Thunder', 'Lima', 'Neon'],
             Product::where('is_featured', true)->pluck('name')->all(),
         );
 
-        // No official prices, no SKUs (MD disclaimer).
-        $this->assertSame(0, Product::whereNotNull('price')->count());
-        $this->assertSame(0, Product::where('show_price', true)->count());
+        // Dealer price list (2026-12-28): every model priced, shown on the site. No SKUs.
+        $this->assertSame(0, Product::whereNull('price')->count());
+        $this->assertSame(14, Product::where('show_price', true)->count());
+        $this->assertEquals(82000, Product::where('slug', 'storm')->value('price'));
+        $this->assertEquals(78000, Product::where('slug', 'thunder')->value('price'));
+        $this->assertDatabaseMissing('products', ['slug' => '3xl-loader']);
+        $this->assertDatabaseMissing('products', ['slug' => 'rx4']);
+        $this->assertDatabaseMissing('products', ['slug' => 'rx1']);
         $this->assertSame(0, Product::whereNotNull('sku')->count());
-        $this->assertSame(17, Product::where('is_active', true)->count());
+        $this->assertSame(14, Product::where('is_active', true)->count());
     }
 
     public function test_storm_has_colour_variants_with_images(): void
@@ -64,7 +69,8 @@ class ProductSeederTest extends TestCase
         $this->seed(ProductSeeder::class);
 
         $thunder = Product::where('slug', 'thunder')->firstOrFail();
-        $this->assertNull($thunder->colors);                                // no misleading swatches
+        $this->assertCount(1, $thunder->colors);                            // featured: one hero accent on its own photo
+        $this->assertSame($thunder->images[0], $thunder->colors[0]['image']);
         $this->assertSame('Grey, Sage Green, White Green, Beige, Silver', $thunder->specs['Available colours']);
         $this->assertNotEmpty($thunder->images);
     }
@@ -83,7 +89,8 @@ class ProductSeederTest extends TestCase
         $this->assertSame($existing->id, $storm->id);
         $this->assertSame('My Custom Storm', $storm->name);
         $this->assertSame(['products/storm/mine.webp'], $storm->images);
-        $this->assertSame(17, Product::count());
+        $this->assertEquals(82000, $storm->price);                          // only the price list applies
+        $this->assertSame(14, Product::count());
     }
 
     public function test_is_idempotent(): void
@@ -91,8 +98,8 @@ class ProductSeederTest extends TestCase
         $this->seed(ProductSeeder::class);
         $this->seed(ProductSeeder::class);
 
-        $this->assertSame(17, Product::count());
-        $this->assertSame(13, ProductCategory::count());
+        $this->assertSame(14, Product::count());
+        $this->assertSame(11, ProductCategory::count());
     }
 
     public function test_deactivates_leftover_product_used_in_a_visit(): void

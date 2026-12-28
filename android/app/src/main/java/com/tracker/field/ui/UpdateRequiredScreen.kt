@@ -1,5 +1,11 @@
 package com.tracker.field.ui
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.tracker.field.ui.theme.InkCard
+import com.tracker.field.ui.theme.OnInk2
+import com.tracker.field.ui.theme.Orange
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +20,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.tracker.field.BuildConfig
 import com.tracker.field.R
-import com.tracker.field.ui.theme.Space
 import com.tracker.field.ui.theme.TrackerTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,7 +32,7 @@ fun UpdateRequiredScreen(apkUrl: String) {
     val context = LocalContext.current
     BackHandler {} // no way around it
     Page(bottom = {
-        if (apkUrl.isNotBlank()) PrimaryButton("Download update", icon = R.drawable.ic_download) {
+        if (apkUrl.isNotBlank()) PrimaryButton("Download update", icon = R.drawable.ic_download, sub = "Opens the installer") {
             context.startActivity(Intent(Intent.ACTION_VIEW, apkUrl.toUri()))
         }
         Text(
@@ -35,20 +40,21 @@ fun UpdateRequiredScreen(apkUrl: String) {
             style = MaterialTheme.typography.bodySmall, color = TrackerTheme.colors.textTertiary, textAlign = TextAlign.Center,
         )
     }) {
-        Spacer(Modifier.height(48.dp))
-        GradientCard(TrackerTheme.colors.sage, padding = 30.dp, horizontalAlignment = Alignment.CenterHorizontally) {
-            IconCircle(R.drawable.ic_system_update, MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.onSecondary, size = 64.dp, iconSize = 30.dp)
-            Text("Update required", Modifier.padding(top = Space.s3), style = MaterialTheme.typography.headlineMedium)
-            Text("A new version of Tracker is required.", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-        }
-        AppCard(border = true, padding = 14.dp) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Ms(R.drawable.ic_verified_user, tint = TrackerTheme.colors.moving.marker)
-                Text(
-                    "Your saved data stays on the phone and uploads from the new version.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+        Spacer(Modifier.height(40.dp))
+        BigTitle("Update\nneeded")
+        Text("This version of Hazra Tracker is too old. Install the new one to keep working.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        DarkCard(glow = true) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                IconCircle(R.drawable.ic_system_update, Orange, InkCard, size = 44.dp)
+                Column {
+                    Text("New version", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
+                    Text("You have ${BuildConfig.VERSION_NAME}", color = OnInk2, style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp))
+                }
             }
+            Text(
+                "Your saved visits and locations stay on the phone and upload from the new version.",
+                Modifier.padding(top = 4.dp), color = OnInk2, style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp),
+            )
         }
     }
 }

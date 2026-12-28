@@ -32,7 +32,7 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['phone' => 'Account disabled. Contact admin.']);
         }
 
-        $employee->tokens()->delete(); // one device per employee
+        $employee->revokeTokens('other_phone'); // one device per employee: the old phone is told why
 
         if (! empty($data['fcm_token'])) {
             $employee->update(['fcm_token' => $data['fcm_token']]);
@@ -106,6 +106,7 @@ class AuthController extends Controller
             'attendance_today' => $employee->attendanceToday(),
             'privacy_version' => config('tracker.privacy_version'),
             'min_app_version' => (int) config('tracker.min_app_version'),
+            'latest_app_version' => (int) config('tracker.latest_app_version'),   // optional update (2026-12-27)
             'apk_url' => config('tracker.apk_url'),
             'company' => config('company'),   // Step 18e: name + support phone
         ];

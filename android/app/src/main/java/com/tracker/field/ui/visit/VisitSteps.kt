@@ -1,5 +1,9 @@
 package com.tracker.field.ui.visit
 
+import androidx.compose.foundation.layout.FlowRow
+import com.tracker.field.ui.PillChip
+import com.tracker.field.ui.LinkButton
+import com.tracker.field.ui.SoftButton
 import android.app.DatePickerDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,13 +26,10 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -81,7 +82,7 @@ internal fun StoreStep(d: VisitDraft, errors: Map<String, String>, options: Visi
                         Text(d.storeName, style = MaterialTheme.typography.titleMedium)
                         Text("Selected store", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                     }
-                    TextButton(onClick = { update { it.copy(storeId = null, storeName = "", contactId = null, contact = ContactInput()) } }) { Text("Change") }
+                    LinkButton(onClick = { update { it.copy(storeId = null, storeName = "", contactId = null, contact = ContactInput()) } }) { Text("Change") }
                 }
             }
         }
@@ -139,7 +140,7 @@ private fun StorePicker(d: VisitDraft, errors: Map<String, String>, update: Upda
             Modifier.padding(8.dp), style = MaterialTheme.typography.bodySmall, color = TrackerTheme.colors.textTertiary,
         )
     }
-    OutlinedButton({ update { it.copy(newStore = NewStore(), storeId = null, storeName = "") } }, Modifier.fillMaxWidth()) {
+    SoftButton({ update { it.copy(newStore = NewStore(), storeId = null, storeName = "") } }, Modifier.fillMaxWidth()) {
         Icon(Icons.Filled.Add, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("New store")
     }
 }
@@ -174,7 +175,7 @@ private fun NewStoreForm(d: VisitDraft, errors: Map<String, String>, options: Vi
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("New store", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-        TextButton({ update { it.copy(newStore = null) } }) { Text("Back to search") }
+        LinkButton({ update { it.copy(newStore = null) } }) { Text("Back to search") }
     }
 
     dup?.let { store ->
@@ -200,7 +201,7 @@ private fun NewStoreForm(d: VisitDraft, errors: Map<String, String>, options: Vi
     ChipDropdown("Store type", options.storeTypes, s.storeType) { set { st -> st.copy(storeType = it) } }
 
     val hasStorefront = d.photos.any { it.storefront }
-    OutlinedButton(onStorefrontPhoto, Modifier.fillMaxWidth()) {
+    SoftButton(onStorefrontPhoto, Modifier.fillMaxWidth()) {
         com.tracker.field.ui.Ms(com.tracker.field.R.drawable.ic_storefront, size = 18.dp)
         Spacer(Modifier.width(6.dp)); Text(if (hasStorefront) "Retake storefront photo" else "Storefront photo (optional)")
     }
@@ -214,9 +215,9 @@ internal fun DealStep(d: VisitDraft, errors: Map<String, String>, options: Visit
     var pickerOpen by remember { mutableStateOf(false) }
 
     SectionLabel("OUTCOME")
-    AppCard(border = true, padding = 8.dp) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {   // .pills
         options.outcomes.forEach { (key, label) ->
-            ChoiceRow(selected = d.outcome == key, title = label) { update { it.copy(outcome = key) } }
+            PillChip(d.outcome == key, { update { it.copy(outcome = key) } }, label)
         }
     }
     FieldError(errors["outcome"])
@@ -226,9 +227,9 @@ internal fun DealStep(d: VisitDraft, errors: Map<String, String>, options: Visit
             ProductLines(d, errors, order = true, update, onAdd = { pickerOpen = true })
             if (d.lines.sumOf { it.paid.amountOrZero() } > 0) {
                 SectionLabel("PAYMENT")
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     options.paymentModes.forEach { (key, label) ->
-                        FilterChip(selected = d.paymentMode == key, onClick = { update { it.copy(paymentMode = key) } }, label = { Text(label) })
+                        PillChip(d.paymentMode == key, { update { it.copy(paymentMode = key) } }, label)
                     }
                 }
                 FieldError(errors["paymentMode"])
@@ -287,7 +288,7 @@ private fun ProductLines(d: VisitDraft, errors: Map<String, String>, order: Bool
         }
     }
     FieldError(errors["lines"])
-    OutlinedButton(onAdd, Modifier.fillMaxWidth()) { Icon(Icons.Filled.Add, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Add product") }
+    SoftButton(onAdd, Modifier.fillMaxWidth()) { Icon(Icons.Filled.Add, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Add product") }
 
     if (order && d.lines.isNotEmpty()) {
         val total = d.lines.sumOf { it.deal.amountOrZero() }
@@ -303,7 +304,7 @@ private inline fun List<Line>.set(i: Int, f: (Line) -> Line): List<Line> =
 private fun FollowUpDate(d: VisitDraft, errors: Map<String, String>, update: Update) {
     val context = LocalContext.current
     SectionLabel("FOLLOW-UP DATE")
-    OutlinedButton({
+    SoftButton({
         val today = LocalDate.now()
         DatePickerDialog(context, { _, y, m, day ->
             update { it.copy(followUpOn = "%04d-%02d-%02d".format(y, m + 1, day)) }
@@ -387,7 +388,7 @@ internal fun ProofStep(d: VisitDraft, errors: Map<String, String>, options: Visi
         Button(onCamera, Modifier.weight(1f), enabled = !full) {
             com.tracker.field.ui.Ms(com.tracker.field.R.drawable.ic_photo_camera, size = 18.dp); Spacer(Modifier.width(6.dp)); Text("Camera")
         }
-        OutlinedButton(onGallery, Modifier.weight(1f), enabled = !full) {
+        SoftButton(onGallery, Modifier.weight(1f), enabled = !full) {
             com.tracker.field.ui.Ms(com.tracker.field.R.drawable.ic_photo_library, size = 18.dp); Spacer(Modifier.width(6.dp)); Text("Gallery")
         }
     }
@@ -441,7 +442,7 @@ private fun ReviewCard(title: String, onEdit: () -> Unit, content: @Composable (
     AppCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            TextButton(onEdit) { Icon(Icons.Filled.Edit, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("Edit") }
+            LinkButton(onEdit) { Icon(Icons.Filled.Edit, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("Edit") }
         }
         content()
     }
@@ -457,7 +458,7 @@ internal fun ChipDropdown(label: String, options: Map<String, String>, selected:
     SectionLabel(label.uppercase())
     androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEach { (key, text) ->
-            FilterChip(selected = selected == key, onClick = { onSelect(if (selected == key) null else key) }, label = { Text(text) })
+            PillChip(selected == key, { onSelect(if (selected == key) null else key) }, text)
         }
     }
 }

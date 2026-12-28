@@ -1293,20 +1293,20 @@ html{overflow-x:hidden}
   </div>
 </section>
 
-<!-- ══════════ BUILT FOR INDIAN ROADS — sticky image, scrolling text ══════════ -->
+<!-- ══════════ MADE FOR THE WAY INDIA MOVES — sticky image, scrolling text ══════════ -->
 <section class="roads" id="roads">
   <div class="wrap">
     <div class="head">
-      <div><div class="kicker scr"><b>05</b> Built for Indian roads</div>
-      <h2 class="h2" style="margin-top:14px" data-anim="rise">Potholes, <span class="it" style="color:var(--flame)">monsoon,</span> 45°.</h2></div>
-      <p class="lead" data-anim="up">We don't test on a track. We test on the roads you'll ride on: broken tarmac, flooded underpasses and a June afternoon.</p>
+      <div><div class="kicker scr"><b>05</b> Everyday rides · Thoughtful design · Electric freedom</div>
+      <h2 class="h2" style="margin-top:14px" data-anim="rise">Made for the way <span class="it" style="color:var(--flame)">India moves.</span></h2></div>
+      <p class="lead" data-anim="up">From daily office commutes to quick city errands, Dynamo electric scooters bring together distinctive styling, practical comfort and an effortless riding experience for everyday journeys.</p>
     </div>
     <div class="roads__grid">
       <div class="roads__sticky">
         <div class="roads__frame" id="roadsFrame">
-          <img src="assets/dynamo-storm.webp" alt="Hazra scooter body and frame" style="object-position:60% 70%">
-          <img src="assets/dynamo-lima-mint.webp" alt="Hazra scooter suspension" style="object-position:30% 70%" loading="lazy">
-          <img src="assets/dynamo-hero.webp" alt="Hazra scooter in wet weather" style="object-position:50% 50%" loading="lazy">
+          <img src="assets/dynamo-storm.webp" alt="Dynamo Storm electric scooter" style="object-position:60% 70%">
+          <img src="assets/dynamo-lima-mint.webp" alt="Dynamo Lima electric scooter" style="object-position:30% 70%" loading="lazy">
+          <img src="assets/dynamo-hero.webp" alt="The Dynamo electric scooter lineup" style="object-position:50% 50%" loading="lazy">
           <div class="cut cut--tl"><span class="tag" id="roadsTag">01 / 03</span></div>
           <div class="roads__read" id="roadsRead"></div>
         </div>
@@ -1719,11 +1719,11 @@ const emi=p=>'₹'+(Math.round(+p.replace(/\D/g,'')*1.1/24/10)*10).toLocaleStrin
 const priceHTML=(v,only)=>`${v[0]}<small>${only?'Li‑ion · ':''}ex-showroom · EMI ${emi(v[0])}/mo</small>`;
 
 const roads=[
- {k:'Durability',t:'Body pressed in one piece',d:'A single-shell body on a tubular steel frame, with no panel seams to rattle loose on broken tarmac.',v:'165',u:'mm ground clearance',tags:['Steel frame','Rust-proofed','One-piece body']},
- {k:'Ride',t:'Suspension that eats potholes',d:'Hydraulic telescopic forks up front and twin shocks at the rear, tuned on the roads our riders actually use.',v:'2×',u:'hydraulic, front + rear',tags:['Telescopic fork','Twin rear shocks','12″ wheels']},
- {k:'Weather',t:'Sealed for the monsoon',d:'Motor, controller and pack are sealed against spray and standing water up to the hub, and heat-tested through a 45° summer.',v:'IP67',u:'pack + motor rating',tags:['Water-wading','Heat-tested','Sealed connectors']}];
+ {k:'Design',t:'Bold by design',d:'Meet a striking road presence with modern styling and a distinctive look.',v:'Storm',u:'Dynamo Storm',tags:['Modern styling','Distinctive look','Dynamo Storm']},
+ {k:'Comfort',t:'Comfort in every ride',d:'A thoughtfully styled scooter for everyday travel around your city.',v:'Lima',u:'Dynamo Lima',tags:['Everyday travel','City rides','Dynamo Lima']},
+ {k:'Lineup',t:'More ways to go electric',d:'Explore a growing range of electric scooters designed around different riding preferences.',v:'17',u:'Dynamo models',tags:['Growing range','Every kind of rider','Dynamo lineup']}];
 
-const packFaces={front:['Front · cell label','72V / 45Ah lithium-ion. One pack powers every highway-speed model, from Storm to RX4.'],
+const packFaces={front:['Front · cell label','72V / 45Ah lithium-ion. One pack powers every highway-speed model, from Storm to Thunder.'],
  right:['Right · cooling fins','Aluminium ribs draw heat out of the cells on long summer climbs.'],
  back:['Back · spec plate','Serial, chemistry and charge rating. These are the numbers your dealer scans at service.'],
  left:['Left · BMS window','The battery-management system balances 20 cell groups and cuts power before anything overheats.']};
@@ -1860,7 +1860,7 @@ $('#collTrack').innerHTML=family.map(m=>`
     <div class="cut cut--tl"><span class="tag">${m.tag}</span></div></div>
   <h3>${m.n}</h3>
   <div class="pcard__specs"><div>${m.km||'—'}<small>km range</small></div><div>${m.chg||'4–5 hrs'}<small>charge</small></div><div>${m.warr||'—'}<small>warranty</small></div></div>
-  <div class="pcard__row"><div class="pcard__price">Price on request<small>Contact your dealer</small></div>
+  <div class="pcard__row"><div class="pcard__price">${m.p?`From ₹${(+m.p).toLocaleString('en-IN')}<small>Ex-showroom</small>`:'Price on request<small>Contact your dealer</small>'}</div>
    <div class="sw">${(m.sw||[]).map((s,k)=>{const a=Array.isArray(s),im=a?s[2]||'':'';return `<button class="${(im?im===m.img:!k)?'on':''}" style="--c:${a?s[0]:s}" data-img="${im}" title="${a?s[1]||'':''}" aria-label="${a&&s[1]?s[1]:'Colour '+(k+1)}"></button>`}).join('')}</div></div>
   <div class="pcard__foot"><a class="btn btn--ink" style="padding:14px 20px" href="#ride">Test ride</a></div>
   <div class="cut cut--br" style="--r:20px"><a class="rbtn" href="models.html" aria-label="Explore ${m.n}"><i data-lucide="arrow-up-right"></i></a></div>
@@ -1906,7 +1906,7 @@ function renderQuiz(){
   if(qi===3&&homeData&&homeData.models&&homeData.models.length){const m=pickLive();html+=`<div class="q"><div class="res">
      ${m.img?`<img src="${m.img}" alt="${m.n}" style="object-fit:contain;padding:6%;background:var(--paper-2)">`:''}
      <div><div class="kicker"><b>●</b> Your match</div><h4 style="margin:12px 0">${m.n}</h4>
-     <p style="color:var(--ink-2)">${[m.km&&`Up to ${m.km} km range`,m.chg&&`${m.chg} charge`,m.warr&&`${m.warr} warranty`].filter(Boolean).join(' · ')} · Price on request</p>
+     <p style="color:var(--ink-2)">${[m.km&&`Up to ${m.km} km range`,m.chg&&`${m.chg} charge`,m.warr&&`${m.warr} warranty`].filter(Boolean).join(' · ')} · ${m.p?`From ₹${(+m.p).toLocaleString('en-IN')}`:'Price on request'}</p>
      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:18px"><a class="btn btn--flame" href="#ride" data-model="${m.n}">Test ride it <i data-lucide="arrow-right"></i></a>
      <a class="back" style="margin:0" href="ev-details.html?model=${m.id}">Full specs</a>
      <button class="back" style="margin:0" data-restart><i data-lucide="rotate-ccw"></i>Start over</button></div></div></div></div>`}

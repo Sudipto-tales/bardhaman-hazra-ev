@@ -37,7 +37,7 @@ class DatabaseSchemaTest extends TestCase
 
         $this->assertSame(5, Employee::count());
         $this->assertSame(1, Customer::count());
-        $this->assertSame(17, Product::count()); // Dynamo scooter catalogue (ProductSeeder)
+        $this->assertSame(14, Product::count()); // Dynamo scooter catalogue (ProductSeeder)
         $this->assertSame('Up to 180 km', Product::where('slug', 'storm')->firstOrFail()->specs['Range']);
     }
 

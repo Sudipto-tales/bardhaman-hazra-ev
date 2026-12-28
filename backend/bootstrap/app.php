@@ -43,6 +43,15 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->getHost() === config('app.api_domain') || $request->expectsJson(),
         );
 
+        // App: a token we revoked → say why (app "Signed out" screen, 2026-12-27)
+        $exceptions->render(function (\Illuminate\Auth\AuthenticationException $e, Request $request) {
+            if ($request->getHost() === config('app.api_domain')) {
+                $reason = \App\Models\Employee::signOutReason($request->bearerToken());
+
+                return response()->json(['message' => 'Unauthenticated.'] + ($reason ? ['code' => 'signed_out', 'reason' => $reason] : []), 401);
+            }
+        });
+
         // Admin: "no access" card from the demo (403) inside the panel shell
         $exceptions->render(function (HttpException $e, Request $request) {
             if ($e->getStatusCode() === 403 && $request->getHost() === config('app.admin_domain')

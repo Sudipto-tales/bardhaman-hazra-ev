@@ -1,15 +1,10 @@
 package com.tracker.field.ui
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import android.os.Build
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import com.tracker.field.R
-import com.tracker.field.ui.theme.Space
 import com.tracker.field.ui.theme.TrackerTheme
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
@@ -49,7 +44,7 @@ fun LoginScreen() {
             val res = c.api.login(LoginRequest(phone.trim(), password, "${Build.MANUFACTURER} ${Build.MODEL}"))
             when {
                 res.isSuccessful -> {
-                    res.body()!!.let { c.session.signIn(it.token, it.employee); c.applyProfile(it.employee); restoreCheckInState(c, it.employee) }
+                    res.body()!!.let { c.session.signIn(it.token, it.employee); c.setSignedOutReason(null); c.applyProfile(it.employee); restoreCheckInState(c, it.employee) }
                     null
                 }
                 res.code() == 429 -> "Too many attempts. Try again in a minute."
@@ -61,16 +56,13 @@ fun LoginScreen() {
     }
 
     Page(bottom = {
-        PrimaryButton("Sign in", loading, enabled = phone.isNotBlank() && password.isNotEmpty()) { submit() }
-        Text("Needs internet to sign in", style = MaterialTheme.typography.bodySmall, color = TrackerTheme.colors.textTertiary)
+        PrimaryButton("Sign in", loading, enabled = phone.isNotBlank() && password.isNotEmpty(), sub = "Needs internet") { submit() }
+        Text("Forgot it? Ask your manager to reset it.", style = MaterialTheme.typography.bodySmall, color = TrackerTheme.colors.textTertiary)
     }) {
-        GradientCard(TrackerTheme.colors.sage, Modifier.padding(top = Space.s2), padding = 22.dp) {
-            Box(Modifier.size(52.dp).background(MaterialTheme.colorScheme.secondary, RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
-                Ms(R.drawable.ic_location_on, tint = MaterialTheme.colorScheme.onSecondary, size = 28.dp)
-            }
-            Text("Sign in", Modifier.padding(top = Space.s3), style = MaterialTheme.typography.headlineMedium)
-            Text("Use the phone number and password from your manager.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        Spacer(Modifier.height(22.dp))
+        BrandLogo()
+        BigTitle("Welcome\nback")
+        Text("Sign in with the phone number and password from your manager.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         Field(
             "Phone", phone, { phone = it }, R.drawable.ic_call,
             Modifier.semantics { contentType = ContentType.Username }, placeholder = "10-digit mobile",

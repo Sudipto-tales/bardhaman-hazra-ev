@@ -91,7 +91,7 @@ class AppServiceProvider extends ServiceProvider
         // lineup (#lrows, all models) read #home-data; the inline script falls back to its own
         // prototype array when the script is absent (keeps html/website/ standalone + parity). (Step 19.2)
         View::composer('site.index', function ($view) {
-            // Lower rank = shown first. Picks Storm, Lima, Thunder, Neon, Xplore 2.0, RX4 as the family.
+            // Lower rank = shown first. Picks Storm, Lima, Thunder, Neon, Xplore 2.0, X1 as the family.
             $tier = [
                 'Flagship' => 1, 'Ultra Premium' => 2, 'Exclusive' => 3,
                 'Premium' => 4, 'High-speed' => 5, 'Premium Entry' => 6,
@@ -349,6 +349,7 @@ class AppServiceProvider extends ServiceProvider
             'warr' => isset($wy[1]) ? (int) $wy[1] : null,          // vehicle warranty, years
             'load' => $specs['Max Load'] ?? null,
             'volt' => isset($volt[1]) ? trim($volt[1]) : null,
+            'price' => ($p->show_price && $p->price !== null) ? (int) $p->price : null,   // one ex-showroom "from" price per model
             'packs' => array_values(array_filter([
                 str_contains($batt, 'lith') ? 'li' : null,
                 str_contains($batt, 'graphene') ? 'gr' : null,
@@ -432,6 +433,7 @@ class AppServiceProvider extends ServiceProvider
             'chg' => $specs['Charging'] ?? null,
             'warr' => $warr ?: null,
             'load' => $specs['Max Load'] ?? null,            // lineup "Max load" column
+            'p' => ($p->show_price && $p->price !== null) ? (int) $p->price : null,   // null → "Price on request"
             'sw' => $sw ?: null,
         ], fn ($x) => $x !== null);
     }

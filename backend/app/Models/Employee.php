@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Support\Facades\DB;
 use App\Support\DisplayTime;
 use App\Tracking\AlertNotifier;
 use App\Tracking\AttendanceDay;
@@ -34,11 +35,36 @@ class Employee extends Authenticatable
 
         // Password changed or account disabled by admin → phone is logged out on next request.
         static::updated(function (Employee $employee) {
-            if ($employee->wasChanged('password')
-                || ($employee->wasChanged('is_active') && ! $employee->is_active)) {
-                $employee->tokens()->delete();
+            if ($employee->wasChanged('is_active') && ! $employee->is_active) {
+                $employee->revokeTokens('account_off');
+            } elseif ($employee->wasChanged('password')) {
+                $employee->revokeTokens($employee->must_change_password ? 'password_reset' : 'password_changed');
             }
         });
+    }
+
+    /**
+     * Sign this employee's phone out, keeping why (app "Signed out" screen): the 401 for an old token
+     * says account_off | password_reset | password_changed | admin | other_phone.
+     */
+    public function revokeTokens(string $reason): void
+    {
+        $ids = $this->tokens()->pluck('id');
+        if ($ids->isNotEmpty()) {
+            DB::table('employee_signouts')->where('created_at', '<', now()->subDays(30))->delete();
+            DB::table('employee_signouts')->insertOrIgnore($ids->map(fn ($id) => [
+                'token_id' => $id, 'employee_id' => $this->id, 'reason' => $reason, 'created_at' => now(),
+            ])->all());
+        }
+        $this->tokens()->delete();
+    }
+
+    /** Reason a token id was revoked (null = never signed out by us, e.g. a made-up token). */
+    public static function signOutReason(?string $bearer): ?string
+    {
+        $id = $bearer && str_contains($bearer, '|') ? (int) strtok($bearer, '|') : 0;
+
+        return $id > 0 ? DB::table('employee_signouts')->where('token_id', $id)->value('reason') : null;
     }
 
     protected function casts(): array
@@ -274,24 +300,50 @@ class Employee extends Authenticatable
             ->groupBy(fn (Attendance $a) => $a->employee_id.'|'.$a->at->copy()->tz($tz)->toDateString());
 
         return static::where('is_active', true)->orWhere('deactivated_at', '>=', $start->copy()->utc())->orderBy('name')->get()
-            ->mapWithKeys(function (Employee $e) use ($start, $end, $tz, $now, $today, $holidays, $records) {
-                $joined = $e->created_at->copy()->tz($tz)->toDateString();
-                $left = $e->is_active ? null : $e->deactivated_at?->copy()->tz($tz)->toDateString();
-                $days = [];
-                for ($d = $start->copy(); $d->lt($end); $d->addDay()) {
-                    $date = $d->toDateString();
-                    if ($date > $today || $date < $joined || ($left && $date > $left)) {
-                        $days[$date] = null;
+            ->mapWithKeys(fn (Employee $e) => [$e->id => ['employee' => $e, 'days' => $e->daysBetween($start, $end, $holidays, $records)]]);
+    }
 
-                        continue;
-                    }
-                    $rule = WorkCalendar::offRule($d, $holidays, $e->id);
-                    $days[$date] = AttendanceDay::summarize($e->duty_start, $e->duty_end, $records->get("{$e->id}|$date", []),
-                        $date, $tz, $now, config('attendance'), $rule?->reason, WorkCalendar::isLeave($rule));
-                }
+    /**
+     * This employee's AttendanceDay summaries for local dates $from … $to (Y-m-d): same rules as
+     * attendanceDays() (null before joining, after leaving, and in the future). App Attendance tab.
+     *
+     * @return array<string, ?array>
+     */
+    public function attendanceDaysFor(string $from, string $to): array
+    {
+        $tz = config('app.display_timezone');
+        $start = Carbon::parse($from, $tz)->startOfDay();
+        $end = Carbon::parse($to, $tz)->addDay()->startOfDay();
+        $holidays = Holiday::whereNull('employee_id')->orWhere('employee_id', $this->id)->get();   // company rules (annual = any year) + own leave
+        $records = $this->attendances()->where('at', '>=', $start->copy()->utc())->where('at', '<', $end->copy()->utc())
+            ->orderBy('at')->orderBy('id')->get()
+            ->groupBy(fn (Attendance $a) => $a->employee_id.'|'.$a->at->copy()->tz($tz)->toDateString());
 
-                return [$e->id => ['employee' => $e, 'days' => $days]];
-            });
+        return $this->daysBetween($start, $end, $holidays, $records);
+    }
+
+    /** One AttendanceDay per local day in [$start, $end); $records grouped by "employee_id|Y-m-d". */
+    private function daysBetween(Carbon $start, Carbon $end, Collection $holidays, Collection $records): array
+    {
+        $tz = config('app.display_timezone');
+        $now = now();
+        $today = $now->copy()->tz($tz)->toDateString();
+        $joined = $this->created_at->copy()->tz($tz)->toDateString();
+        $left = $this->is_active ? null : $this->deactivated_at?->copy()->tz($tz)->toDateString();
+        $days = [];
+        for ($d = $start->copy(); $d->lt($end); $d->addDay()) {
+            $date = $d->toDateString();
+            if ($date > $today || $date < $joined || ($left && $date > $left)) {
+                $days[$date] = null;
+
+                continue;
+            }
+            $rule = WorkCalendar::offRule($d, $holidays, $this->id);
+            $days[$date] = AttendanceDay::summarize($this->duty_start ?? '09:00', $this->duty_end ?? '19:00', $records->get("{$this->id}|$date", []),   // fresh model: DB defaults not loaded
+                $date, $tz, $now, config('attendance'), $rule?->reason, WorkCalendar::isLeave($rule));
+        }
+
+        return $days;
     }
 
     public function visits()

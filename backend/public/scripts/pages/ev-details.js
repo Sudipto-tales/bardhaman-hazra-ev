@@ -3,7 +3,8 @@
    M.bro (server only) = published brochures → hero download buttons; the html/website prototype has none.
    Only published catalogue facts are shown: range, charging, battery options, load, warranty, brakes,
    suspension, wheels, dimensions, features, colours. There are no prices, top speeds or kWh figures,
-   so the riding-mode gauge and the running-cost calculator are removed and prices read "On request".
+   so the riding-mode gauge and the running-cost calculator are removed. Price = one ex-showroom
+   "from" price per model (M.price, dealer list), else "Price on request".
    (html/website/scripts/pages/ev-details.js keeps the design prototype built on HZ.MODEL_DETAIL.)
    Motion: hero reveal + scroll zoom, count-up figures, colour crossfade, drag slider, reading progress. */
 (() => {
@@ -209,13 +210,16 @@ $('#specs p.mono').textContent = 'Figures as published by Dynamo. Real-world ran
 $('#careWarranty').textContent = [warrTxt && `${warrTxt} vehicle warranty${S['Vehicle Warranty'] && /\(/.test(S['Vehicle Warranty']) ? ' (' + S['Vehicle Warranty'].replace(/^[^(]*\(|\)$/g, '') + ')' : ''}.`,
   S['Battery Warranty'] && `Battery: ${S['Battery Warranty']}.`, 'Register on the day of purchase to activate it.'].filter(Boolean).join(' ');
 
-/* ── battery choice + summary (no published prices → "On request") ── */
-$('#price .lead').textContent = 'Prices depend on the battery, your city and current offers. Ask the showroom for a written on-road quote.';
+/* ── battery choice + summary (one "from" price per model, not per battery) ── */
+const priceTxt = M.price ? 'From ₹' + Number(M.price).toLocaleString('en-IN') : 'Price on request';
+$('#price .lead').textContent = M.price
+  ? 'Ex-showroom starting price. The final price depends on the battery, your city, insurance and registration. Ask the showroom for a written on-road quote.'
+  : 'Prices depend on the battery, your city and current offers. Ask the showroom for a written on-road quote.';
 $('#sumEmi')?.closest('p')?.remove();
 function renderVariants() {
   $('#varList').innerHTML = packs.map(k => `<label class="pd-var__it"><input type="radio" name="pack" value="${k}" ${k === pk ? 'checked' : ''}>
     <span class="pd-var__card"><span class="pd-var__top"><b>${PACK[k].name}</b>${M.volt ? `<span class="tag">${esc(M.volt)}</span>` : ''}</span>
-    <span class="pd-var__px">Price on request</span>
+    <span class="pd-var__px">${priceTxt}</span>
     <span class="pd-var__facts">${[M.range != null && `<span><b>${M.range}</b> km range</span>`, M.chg && `<span><b>${esc(M.chg)}</b> charge</span>`, battW(k) && `<span><b>${esc(battW(k))}</b> battery warranty</span>`].filter(Boolean).join('')}</span>
     <span class="pd-var__note">${PACK[k].note}</span></span></label>`).join('');
   $('#enqVar').innerHTML = packs.map(k => `<option value="${k}" ${k === pk ? 'selected' : ''}>${PACK[k].name}${M.volt ? ' · ' + esc(M.volt) : ''}</option>`).join('') + '<option value="">Not sure yet</option>';
@@ -224,7 +228,7 @@ $('#varList').addEventListener('change', e => setPack(e.target.value));
 function summary() {
   $('#sumName').textContent = `${M.name} · ${PACK[pk].name}`;
   $('#sumSub').textContent = [M.volt, M.cat].filter(Boolean).join(' · ');
-  $('#sumPrice').textContent = 'Price on request';
+  $('#sumPrice').textContent = priceTxt;
   $('#sumTicks').innerHTML = [M.range != null && `Up to ${M.range} km claimed range`, M.chg && `${M.chg} full charge`, warrTxt && `${warrTxt} vehicle warranty`, battW(pk) && `${battW(pk)} battery warranty`, 'Registration help at the showroom']
     .filter(Boolean).slice(0, 4).map(t => `<li>${esc(t)}</li>`).join('');
 }

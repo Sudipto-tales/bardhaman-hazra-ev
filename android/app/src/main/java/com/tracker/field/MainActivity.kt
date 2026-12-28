@@ -17,7 +17,9 @@ import com.tracker.field.tracking.Heartbeat
 import com.tracker.field.tracking.TrackingService
 import com.tracker.field.ui.ChangePasswordScreen
 import com.tracker.field.ui.ConsentScreen
-import com.tracker.field.ui.HomeScreen
+import com.tracker.field.ui.MainTabs
+import com.tracker.field.ui.SignedOutScreen
+import com.tracker.field.ui.Tab
 import com.tracker.field.ui.LoginScreen
 import com.tracker.field.ui.PermissionsScreen
 import com.tracker.field.ui.UpdateRequiredScreen
@@ -46,18 +48,21 @@ class MainActivity : ComponentActivity() {
                 val profile by session.profile.collectAsState(initial = null)
                 val consentOk by session.consentOkFlow.collectAsState(initial = session.consentOk)
                 val permissionsOk = rememberPermissionsOk()
+                val signedOut by c.signedOutReason.collectAsState()
                 var openVisit by rememberSaveable { mutableStateOf<String?>(null) }
+                var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
 
                 LaunchedEffect(loggedIn) { if (loggedIn) c.refreshAll() }   // login + app open + 401 handling (10.7)
 
                 when {
                     updateUrl != null -> UpdateRequiredScreen(updateUrl!!)   // 426: blocks everything
+                    !loggedIn && signedOut != null -> SignedOutScreen(signedOut!!) { c.setSignedOutReason(null) }
                     !loggedIn -> LoginScreen()
                     profile?.mustChangePassword == true || mustChange -> ChangePasswordScreen()
                     !consentOk -> ConsentScreen()                             // 9.14; tracking blocked until agreed
                     !permissionsOk -> PermissionsScreen()
                     openVisit != null -> VisitScreen(openVisit!!, onClose = { openVisit = null })
-                    else -> HomeScreen(onOpenVisit = { openVisit = it })
+                    else -> MainTabs(tab, { tab = it }, onOpenVisit = { openVisit = it })   // bottom bar: Home · Visits · + · Attendance · Me
                 }
             }
         }

@@ -45,6 +45,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
+/** Notification accent (design "Notification shade"): orange while tracking, flame when it needs you, grey when done. */
+object NotifyColor {
+    const val TRACKING = 0xFFF7941D.toInt()
+    const val NEEDS_YOU = 0xFFF0532B.toInt()
+    const val DONE = 0xFF8A849B.toInt()
+}
+
 class TrackingService : Service() {
     private val c by lazy { container }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -214,6 +221,7 @@ class TrackingService : Service() {
         NotificationCompat.Builder(this, App.CHANNEL_TRACKING)
             .setSmallIcon(R.drawable.ic_stat_tracking)
             .setContentTitle("On duty")
+            .setColor(NotifyColor.TRACKING)
             .setContentText("Your location is shared with your company until duty ends.")
             .setOngoing(true)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
@@ -227,6 +235,7 @@ class TrackingService : Service() {
             NotificationCompat.Builder(this, App.CHANNEL_DUTY)
                 .setSmallIcon(R.drawable.ic_stat_tracking)
                 .setContentTitle("Duty time is over")
+                .setColor(NotifyColor.NEEDS_YOU)
                 .setContentText("Check out in the app when you finish work.")
                 .setAutoCancel(true)
                 .setContentIntent(openAppIntent())
@@ -241,6 +250,7 @@ class TrackingService : Service() {
             NotificationCompat.Builder(this, App.CHANNEL_DUTY)
                 .setSmallIcon(R.drawable.ic_stat_tracking)
                 .setContentTitle("Day ended — checked out automatically")
+                .setColor(NotifyColor.DONE)
                 .setContentText("You didn't check out, so the day was closed at 12 midnight and tracking stopped.")
                 .setAutoCancel(true)
                 .setContentIntent(openAppIntent())
@@ -255,6 +265,7 @@ class TrackingService : Service() {
             NotificationCompat.Builder(this, App.CHANNEL_DUTY)
                 .setSmallIcon(R.drawable.ic_stat_tracking)
                 .setContentTitle("Location is off")
+                .setColor(NotifyColor.NEEDS_YOU)
                 .setContentText("You're on duty. Turn location on so your route is recorded.")
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)

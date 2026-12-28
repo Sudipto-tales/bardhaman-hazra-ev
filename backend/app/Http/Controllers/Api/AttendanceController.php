@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Alert;
 use App\Models\Attendance;
+use App\Models\DailySummary;
 use App\Models\Holiday;
 use App\Tracking\DayAnalyzer;
 use App\Tracking\WorkCalendar;
@@ -105,5 +106,81 @@ class AttendanceController extends Controller
         }
 
         return response()->json(['id' => $attendance->id], 201);
+    }
+
+    /**
+     * App Attendance tab (2026-12-27): one month of this employee's days, the same summaries the admin
+     * Daily page uses (AttendanceDay), plus km (daily_summaries) and visit count per day.
+     * `month` = Y-m (company time zone), default this month. Times are epoch ms.
+     */
+    public function history(Request $request)
+    {
+        $tz = config('app.display_timezone');
+        $request->validate(['month' => ['nullable', 'date_format:Y-m']]);
+        $first = Carbon::createFromFormat('Y-m-d', ($request->input('month') ?? now($tz)->format('Y-m')).'-01', $tz)->startOfDay();
+        $from = $first->toDateString();
+        $to = $first->copy()->endOfMonth()->toDateString();
+        $employee = $request->user();
+
+        $km = DailySummary::where('employee_id', $employee->id)->whereBetween('date', [$from, $to])
+            ->pluck('distance_m', 'date')->mapWithKeys(fn ($m, $d) => [substr((string) $d, 0, 10) => round($m / 1000, 1)]);
+        $visits = $employee->visits()
+            ->where('started_at', '>=', $first->copy()->utc())->where('started_at', '<', $first->copy()->addMonth()->utc())
+            ->get(['started_at', 'outcome', 'total_amount'])
+            ->groupBy(fn ($v) => $v->started_at->copy()->tz($tz)->toDateString());
+
+        $ms = fn ($t) => $t ? Carbon::instance($t)->getTimestampMs() : null;
+        $counts = ['present' => 0, 'late' => 0, 'absent' => 0, 'half_day' => 0, 'off' => 0, 'leave' => 0];
+        $days = [];
+        foreach ($employee->attendanceDaysFor($from, $to) as $date => $day) {
+            if ($day === null) {
+                $days[] = ['date' => $date, 'status' => null];
+
+                continue;
+            }
+            $status = $day['status'];
+            match ($status) {
+                'present', 'working', 'on_break', 'auto_checkout' => $counts['present']++,
+                'half_day' => $counts['half_day']++,
+                'absent' => $counts['absent']++,
+                'off' => $counts['off']++,
+                'leave' => $counts['leave']++,
+                default => null,   // not_yet
+            };
+            if ($day['late_min'] !== null) {
+                $counts['late']++;
+            }
+            $dayVisits = $visits->get($date, collect());
+            $days[] = [
+                'date' => $date,
+                'status' => $status,
+                'off_reason' => $day['off_reason'],
+                'extra_day' => $day['off_reason'] !== null && $day['in'] !== null,   // worked on an off day
+                'in' => $ms($day['in']),
+                'out' => $ms($day['out']),
+                'worked_min' => $day['worked_min'],
+                'late_min' => $day['late_min'],
+                'early_min' => $day['early_min'],
+                'break_min' => $day['break_min'],
+                'breaks' => array_map(fn ($b) => [
+                    'type' => $b['type'], 'start' => $ms($b['start']), 'end' => $ms($b['end']), 'min' => $b['min'],
+                ], $day['breaks']),
+                'sessions' => array_map(fn ($x) => [
+                    'no' => $x['no'], 'in' => $ms($x['in']), 'out' => $ms($x['out']), 'worked_min' => $x['worked_min'],
+                ], $day['sessions']),
+                'km' => $km[$date] ?? null,
+                'visits' => $dayVisits->count(),
+                'orders' => (float) $dayVisits->where('outcome', 'order')->sum('total_amount'),
+            ];
+        }
+
+        return response()->json([
+            'month' => $first->format('Y-m'),
+            'today' => now($tz)->toDateString(),
+            'duty_start' => substr((string) ($employee->duty_start ?? '09:00'), 0, 5),
+            'duty_end' => substr((string) ($employee->duty_end ?? '19:00'), 0, 5),
+            'counts' => $counts,
+            'days' => $days,
+        ]);
     }
 }

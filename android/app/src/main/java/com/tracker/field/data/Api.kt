@@ -59,6 +59,7 @@ data class Profile(
     val attendanceToday: AttendanceToday = AttendanceToday(),
     val visitOptions: VisitOptions = VisitOptions(),   // Step 8 config/visits.php; map order = display order
     val minAppVersion: Int = 0,             // forced update (9.15)
+    val latestAppVersion: Int = 0,          // newest APK; above the phone's → optional "Update available" (2026-12-27)
     val apkUrl: String? = null,
     val consentVersion: String? = null,     // privacy version this employee agreed to (null = never)
     val privacyVersion: String? = null,     // current privacy notice version, e.g. "2026-12-05"
@@ -71,7 +72,10 @@ data class Profile(
 @Serializable data class ChangePasswordRequest(val currentPassword: String, val password: String, val passwordConfirmation: String)
 @Serializable data class TokenResponse(val token: String)
 /** Error bodies the app acts on: 426 {message, min_version, apk_url}, 403 {message, code}. */
-@Serializable data class ErrorBody(val message: String = "", val code: String? = null, val minVersion: Int? = null, val apkUrl: String? = null)
+@Serializable data class ErrorBody(
+    val message: String = "", val code: String? = null, val minVersion: Int? = null, val apkUrl: String? = null,
+    val reason: String? = null,             // 401 code=signed_out: account_off | password_reset | password_changed | admin | other_phone
+)
 
 @Serializable
 data class PointDto(
@@ -218,7 +222,59 @@ interface Api {
     @POST("attendance/requests") suspend fun requestCheckin(@Body body: CheckinRequestBody): Response<CheckinRequestResult>
 
     @POST("heartbeat") suspend fun heartbeat(@Body body: HeartbeatDto): Response<Unit>
+
+    /** App bell: follow-ups due, long breaks, check-in answers, update (built by the server, newest first). */
+    @GET("notifications") suspend fun notifications(): Response<NotificationsResponse>
+
+    /** App Attendance tab: one month (Y-m, company time zone; null = this month). */
+    @GET("attendance/history") suspend fun attendanceHistory(@Query("month") month: String?): Response<AttendanceHistory>
 }
+
+// ── Bell (2026-12-27): kind = follow_up | long_break | request | update (+ needs_fix added on the phone)
+@Serializable data class NotificationItem(val id: String, val kind: String, val at: Long, val title: String, val text: String = "")
+@Serializable data class NotificationsResponse(val items: List<NotificationItem> = emptyList())
+
+// ── Attendance tab (2026-12-27): GET /attendance/history, same day summaries as the admin Daily page
+
+@Serializable
+data class AttendanceHistory(
+    val month: String,                    // "2026-12"
+    val today: String,                    // company's local date
+    val dutyStart: String = "09:00",
+    val dutyEnd: String = "19:00",
+    val counts: AttendanceCounts = AttendanceCounts(),
+    val days: List<HistoryDay> = emptyList(),
+)
+
+@Serializable
+data class AttendanceCounts(
+    val present: Int = 0, val late: Int = 0, val absent: Int = 0,
+    val halfDay: Int = 0, val off: Int = 0, val leave: Int = 0,
+)
+
+@Serializable
+data class HistoryDay(
+    val date: String,                     // "2026-12-08"
+    /** working | on_break | present | half_day | auto_checkout | absent | not_yet | off | leave; null = before joining / future */
+    val status: String? = null,
+    val offReason: String? = null,
+    val extraDay: Boolean = false,        // checked in on an off day
+    val `in`: Long? = null,               // first check-in, epoch ms
+    val out: Long? = null,                // last check-out
+    val workedMin: Int? = null,
+    val lateMin: Int? = null,
+    val earlyMin: Int? = null,
+    val breakMin: Int = 0,
+    val breaks: List<HistoryBreak> = emptyList(),
+    val sessions: List<HistorySession> = emptyList(),
+    val km: Double? = null,
+    val visits: Int = 0,
+    val orders: Double = 0.0,
+)
+
+@Serializable data class HistoryBreak(val type: String? = null, val start: Long, val end: Long? = null, val min: Int = 0)
+
+@Serializable data class HistorySession(val no: Int, val `in`: Long, val out: Long? = null, val workedMin: Int? = null)
 
 /** Auth + app version on every call. Reads server time, 426 (update required) and 403 password_change_required. */
 fun apiInterceptor(
@@ -226,6 +282,7 @@ fun apiInterceptor(
     onServerTime: (Long) -> Unit,
     updateApkUrl: MutableStateFlow<String?>,
     mustChangePassword: MutableStateFlow<Boolean>,
+    onSignedOut: (String) -> Unit = {},
 ) = Interceptor { chain ->
     val request = chain.request().newBuilder()
         .header("Accept", "application/json")
@@ -234,6 +291,10 @@ fun apiInterceptor(
         .build()
     chain.proceed(request).also { response ->
         response.headers.getDate("Date")?.let { onServerTime(it.time) }
+        if (response.code == 401 && token() != null) {   // our token was revoked: keep why for the Signed out screen
+            runCatching { AppJson.decodeFromString(ErrorBody.serializer(), response.peekBody(65_536).string()) }.getOrNull()
+                ?.takeIf { it.code == "signed_out" }?.reason?.let(onSignedOut)
+        }
         if (response.code == 426 || response.code == 403) {
             val err = runCatching { AppJson.decodeFromString(ErrorBody.serializer(), response.peekBody(65_536).string()) }.getOrNull()
             when {
@@ -249,9 +310,10 @@ fun createApi(
     timeKeeper: TimeKeeper,
     updateApkUrl: MutableStateFlow<String?>,
     mustChangePassword: MutableStateFlow<Boolean>,
+    onSignedOut: (String) -> Unit = {},
 ): Api {
     val client = OkHttpClient.Builder()
-        .addInterceptor(apiInterceptor({ session.token }, timeKeeper::onServerTime, updateApkUrl, mustChangePassword))
+        .addInterceptor(apiInterceptor({ session.token }, timeKeeper::onServerTime, updateApkUrl, mustChangePassword, onSignedOut))
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .writeTimeout(60, TimeUnit.SECONDS)   // photo uploads on slow networks

@@ -135,7 +135,7 @@ document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
               @if ($range)<span>{{ $range }}</span>@endif
               @if ($load)<span>{{ $load }} load</span>@endif
             </div>
-            <span class="frc__price">Price on request</span>
+            <span class="frc__price">@if ($p->show_price && $p->price !== null)From ₹{{ number_format((float) $p->price) }} <small style="font-weight:400;opacity:.7">ex-showroom</small>@else Price on request @endif</span>
           </div>
         </a>
       @endforeach

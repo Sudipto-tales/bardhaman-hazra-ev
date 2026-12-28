@@ -1,5 +1,23 @@
 package com.tracker.field.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.sp
+import com.tracker.field.ui.theme.InkCard
+import com.tracker.field.ui.theme.OnInk2
+import com.tracker.field.ui.theme.Orange
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -35,7 +53,6 @@ import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.tracker.field.container
-import com.tracker.field.ui.theme.Space
 import com.tracker.field.ui.theme.TrackerTheme
 import kotlinx.coroutines.launch
 
@@ -128,8 +145,16 @@ fun PermissionsScreen() {
         )
         PrimaryButton("Continue", enabled = state.required) { scope.launch { c.session.setOnboarded() } }
     }) {
-        Heading("Before you start", "$doneCount of ${steps.size} done · location is required")
-        ProgressBar(doneCount / steps.size.toFloat())
+        Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            BigTitle("Allow\naccess", Modifier.weight(1f))
+            Text(
+                buildAnnotatedString {
+                    append("$doneCount")
+                    withStyle(SpanStyle(color = TrackerTheme.colors.textTertiary, fontSize = 16.sp)) { append("/${steps.size}") }
+                },
+                color = Orange, style = MaterialTheme.typography.headlineMedium,
+            )
+        }
 
         step(
             "Location", state.location, R.drawable.ic_my_location,
@@ -169,10 +194,10 @@ fun PermissionsScreen() {
         }
 
         manufacturerHint()?.let { (text, brand) ->
-            AppCard(border = true) {
+            GradientCard(TrackerTheme.colors.sage) {
                 Text("${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} phones", style = MaterialTheme.typography.titleMedium)
                 Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                SmallButton("Step-by-step guide", ink = false) {
+                SmallButton("Step-by-step guide", ink = true) {
                     context.startActivity(Intent(Intent.ACTION_VIEW, "https://dontkillmyapp.com/$brand".toUri()))
                 }
             }
@@ -180,29 +205,42 @@ fun PermissionsScreen() {
     }
 }
 
+/** One permission (.rw row); the next one to do is the dark card with the orange action (design "Permissions"). */
 @Composable
 private fun Step(
     title: String, done: Boolean, icon: Int, text: String, action: String,
     required: Boolean, highlight: Boolean, onClick: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
-    AppCard(highlight = highlight, padding = 14.dp) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (done || highlight) IconCircle(icon, cs.primaryContainer, cs.onPrimaryContainer)
-            else IconCircle(icon, cs.surfaceContainer, cs.onSurfaceVariant)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    if (highlight) DarkCard {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            IconCircle(icon, Color.White.copy(alpha = .1f), Color.White, size = 44.dp)
+            Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
-                    if (required && !done) Badge("Required", TrackerTheme.colors.alert)
+                    Text(title, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
+                    if (required) Badge("Required", TrackerTheme.colors.alert, onDark = true)
                 }
-                Text(text, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
-                Row(Modifier.padding(top = Space.s3), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    if (done) {
-                        Ms(R.drawable.ic_check_circle, tint = TrackerTheme.colors.moving.text, size = 18.dp)
-                        Text("Done", color = TrackerTheme.colors.moving.text, style = MaterialTheme.typography.labelLarge)
-                    } else SmallButton(action, ink = highlight, onClick = onClick)
-                }
+                Text(text, color = OnInk2, style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp))
             }
+        }
+        Button(
+            onClick, Modifier.padding(top = 4.dp).fillMaxWidth().height(42.dp), shape = CircleShape,
+            colors = ButtonDefaults.buttonColors(containerColor = Orange, contentColor = InkCard),
+        ) { Text(action, style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.5.sp)) }
+    } else AppCard(padding = 0.dp) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 58.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(Modifier.size(38.dp).background(TrackerTheme.colors.soft, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+                Ms(icon, size = 20.dp)
+            }
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
+                Text(if (done) (if (required) "Required" else "Allowed") else text, style = MaterialTheme.typography.bodySmall, color = TrackerTheme.colors.textTertiary)
+            }
+            if (done) Badge("Done", TrackerTheme.colors.moving, R.drawable.ic_check_circle)
+            else SmallButton(action, ink = false, onClick = onClick)
         }
     }
 }

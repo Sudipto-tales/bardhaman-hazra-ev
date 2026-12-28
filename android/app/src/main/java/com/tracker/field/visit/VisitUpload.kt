@@ -102,6 +102,7 @@ private fun notifyNeedsFix(context: Context, storeName: String) {
         NotificationCompat.Builder(context, App.CHANNEL_DUTY)
             .setSmallIcon(R.drawable.ic_stat_tracking)
             .setContentTitle("Visit report needs a fix")
+            .setColor(com.tracker.field.tracking.NotifyColor.NEEDS_YOU)
             .setContentText("$storeName — open the app to correct and resend it.")
             .setAutoCancel(true)
             .setContentIntent(PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))

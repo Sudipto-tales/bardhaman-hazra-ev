@@ -12,17 +12,17 @@ use Illuminate\Support\Str;
  * Dynamo electric-scooter catalogue (docs/dynamo_scooters/Dynamo_Electric_Scooters_Data.md).
  *
  * Re-runnable. Removes every existing product whose slug is not in this set — except a
- * product already slugged "storm", which is left fully untouched (its admin-set images/
- * colours are preserved). A leftover referenced by a visit item is deactivated, not deleted.
+ * product already slugged "storm", which keeps its admin-set images/
+ * colours (only its price is updated). A leftover referenced by a visit item is deactivated, not deleted.
  *
- * No official prices exist (see the MD disclaimer): price stays null and show_price false
- * ("Price on request"). SKUs/brochures are not in the source → null. Only Storm has real
+ * Prices = Hazra EV dealer price list (handwritten note, 2026-12-28), shown on the website RX4, RX1 + 3XL Loader dropped from the range. SKUs/brochures are not in
+ * the source → null. Thunder joins Storm/Lima/Neon as featured. Only Storm has real
  * per-colour photos, so only Storm gets a `colors` picker; every other model lists its
  * colours as a text spec and shows its single catalogue photo.
  */
 class ProductSeeder extends Seeder
 {
-    /** Swatch hex for Storm's five colour photos (names match html/website/assets/scooters/storm/*.webp). */
+    /** Swatch hex for Storm's five colour photos (names match docs/dynamo_scooters/Storm/colours/*.webp). */
     private const STORM_SWATCHES = [
         'Orange' => ['#F97316', 'orange.webp'],
         'Blue' => ['#2563EB', 'blue.webp'],
@@ -35,7 +35,7 @@ class ProductSeeder extends Seeder
     {
         $root = dirname(base_path());               // project root (backend/ is the Laravel app)
         $docs = $root.'/docs/dynamo_scooters';
-        $stormColours = $root.'/html/website/assets/scooters/storm';
+        $stormColours = $docs.'/Storm/colours';   // deployed with docs/ (html/ is not)
 
         $data = $this->catalogue();
 
@@ -57,7 +57,15 @@ class ProductSeeder extends Seeder
 
         foreach (array_values($data) as $i => $p) {
             if ($p['slug'] === 'storm' && $stormExists) {
-                continue; // preserve an existing Storm exactly as it is
+                // preserve an existing Storm (images/colours/text) — only the dealer price list applies
+                Product::where('slug', 'storm')->update(['price' => $p['price'], 'show_price' => true]);
+                // Scooters-page hero/cards: give it the orange cut-out (matches its first swatch) only if it has none
+                $storm = Product::where('slug', 'storm')->first();
+                if (! $storm->cutout && ($cut = $this->copy($docs.'/Storm/'.$p['cutout'], 'storm'))) {
+                    $storm->update(['cutout' => $cut]);
+                }
+
+                continue;
             }
 
             $colors = null;
@@ -73,7 +81,8 @@ class ProductSeeder extends Seeder
                     $rel = $this->copy($stormColours.'/'.$file, 'storm');
                     if ($rel) {
                         $images[] = $rel;
-                        $colors[] = ['name' => $cName, 'hex' => $hex, 'image' => $rel];
+                        $colors[] = array_filter(['name' => $cName, 'hex' => $hex, 'image' => $rel,
+                            'cut' => $cName === 'Orange' ? $cutout : null]);   // hero cut-out = the Orange photo
                     }
                 }
             } else {
@@ -102,8 +111,8 @@ class ProductSeeder extends Seeder
                     'images' => $images,
                     'cutout' => $cutout,
                     'colors' => $colors,
-                    'price' => null,
-                    'show_price' => false,
+                    'price' => $p['price'] ?? null,
+                    'show_price' => isset($p['price']),   // a model without a price → "Price on request"
                     'is_featured' => $p['featured'] ?? false,
                     'is_active' => true,
                     'sort_order' => $i + 1,
@@ -152,13 +161,14 @@ class ProductSeeder extends Seeder
             ."Battery options: {$s['Battery']}.";
     }
 
-    /** The 17 models, in display order. specs are ordered label→value, taken verbatim from the MD. */
+    /** The 14 models, in display order. specs are ordered label→value, taken verbatim from the MD. */
     private function catalogue(): array
     {
         return [
             [
-                'slug' => 'storm', 'name' => 'Storm', 'category' => 'Flagship', 'featured' => true,
+                'slug' => 'storm', 'price' => 82000, 'name' => 'Storm', 'category' => 'Flagship', 'featured' => true,
                 'dir' => 'Storm', 'files' => [],
+                'cutout' => 'storm_orange-cut.webp',   // Orange photo on the standard hero frame (Scooters page only)
                 'specs' => [
                     'Range' => 'Up to 180 km', 'Charging' => '4–5 hrs', 'Vehicle Warranty' => '3 years (motor, controller & chassis)',
                     'Max Load' => '200 kg', 'Battery' => 'Lithium-ion · Lead-Graphene (60V / 72V)',
@@ -171,8 +181,10 @@ class ProductSeeder extends Seeder
                 ],
             ],
             [
-                'slug' => 'thunder', 'name' => 'Thunder', 'category' => 'Exclusive', 'featured' => false,
+                'slug' => 'thunder', 'price' => 78000, 'name' => 'Thunder', 'category' => 'Exclusive', 'featured' => true,
                 'dir' => 'Thunder', 'files' => ['thunder_main.jpg', 'thunder_gallery.jpg'],
+                'cutout' => 'thunder_studio-cut.webp',   // studio photo (transparent), standard hero frame
+                'hero_color' => ['Grey & Orange', '#E2702E'],   // hero circle = its orange stripes
                 'specs' => [
                     'Range' => 'Up to 180 km', 'Charging' => '4–5 hrs', 'Vehicle Warranty' => '3 years', 'Max Load' => '200 kg',
                     'Battery' => 'Lithium-ion · Lead-Graphene (60V / 72V)', 'Brakes' => 'Dual disc with regenerative braking',
@@ -182,10 +194,10 @@ class ProductSeeder extends Seeder
                 ],
             ],
             [
-                'slug' => 'lima', 'name' => 'Lima', 'category' => 'Ultra Premium', 'featured' => true,
+                'slug' => 'lima', 'price' => 72000, 'name' => 'Lima', 'category' => 'Ultra Premium', 'featured' => true,
                 'dir' => 'Lima', 'files' => ['lima_main.jpg', 'lima_gallery1.jpg', 'lima_gallery2.jpg'],
                 'cutout' => 'lima_main-cut.webp',   // background-free cover, Scooters page only
-                'hero_color' => ['Lime', '#80CA21'],
+                'hero_color' => ['Cream & Orange', '#D98C4E'],   // hero circle = its orange trim
                 'specs' => [
                     'Range' => 'Up to 120 km', 'Charging' => '4–5 hrs', 'Vehicle Warranty' => '3 years', 'Max Load' => '185 kg',
                     'Battery' => 'Lithium-ion · Lead-Graphene (48V / 60V)', 'Brakes' => 'Front disc, rear drum with regenerative braking',
@@ -197,9 +209,10 @@ class ProductSeeder extends Seeder
                 ],
             ],
             [
-                'slug' => 'neon', 'name' => 'Neon', 'category' => 'Premium', 'featured' => true,
+                'slug' => 'neon', 'price' => 72000, 'name' => 'Neon', 'category' => 'Premium', 'featured' => true,
                 'dir' => 'Neon', 'files' => ['neon_main.png'],
-                'hero_color' => ['Amber', '#CA5921'],
+                'cutout' => 'neon_main-cut.webp',   // same photo on the standard hero frame (bike was small)
+                'hero_color' => ['Silver & Green', '#5F8F86'],   // hero circle = its green stripe
                 'specs' => [
                     'Range' => 'Up to 180 km', 'Charging' => '4–5 hrs', 'Vehicle Warranty' => '2 years', 'Max Load' => '200 kg',
                     'Battery' => 'Lithium-ion · Lead-Graphene (60V / 72V)', 'Brakes' => 'Dual disc',
@@ -209,7 +222,7 @@ class ProductSeeder extends Seeder
                 ],
             ],
             [
-                'slug' => 'xplore-2', 'name' => 'Xplore 2.0', 'category' => 'Premium', 'featured' => false,
+                'slug' => 'xplore-2', 'price' => 72000, 'name' => 'Xplore 2.0', 'category' => 'Premium', 'featured' => false,
                 'dir' => 'Xplore_2.0', 'files' => ['xplore2o_main.png'],
                 'specs' => [
                     'Range' => 'Up to 180 km', 'Charging' => '4–5 hrs', 'Vehicle Warranty' => '2 years', 'Max Load' => '200 kg',
@@ -221,31 +234,7 @@ class ProductSeeder extends Seeder
                 ],
             ],
             [
-                'slug' => 'rx4', 'name' => 'RX4', 'category' => 'High-speed', 'featured' => false,
-                'dir' => 'RX4', 'files' => ['rx4_main.jpg'],
-                'specs' => [
-                    'Range' => 'Up to 180 km', 'Charging' => '4–5 hrs', 'Vehicle Warranty' => '2 years', 'Max Load' => '200 kg',
-                    'Battery' => 'Lithium-ion 38Ah only (72V)', 'Brakes' => 'Dual disc',
-                    'Suspension' => 'Telescopic front · hydraulic rear', 'Wheels' => '12″ front & rear',
-                    'Dimensions' => '1950 × 730 × 1165 mm', 'Seat height' => '790 mm', 'Ground clearance' => '180 mm', 'Kerb weight' => '70.7 kg',
-                    'Key Features' => 'Cruise control, Keyless entry, USB, Remote central lock, Anti-theft, Reverse',
-                    'Available colours' => 'Silver, White, Sea Green, Cherry, Black, Brown, Blue',
-                ],
-            ],
-            [
-                'slug' => 'rx1', 'name' => 'RX1', 'category' => 'High-speed', 'featured' => false,
-                'dir' => 'RX1', 'files' => ['rx1_main.png'],
-                'specs' => [
-                    'Range' => 'Up to 120 km', 'Charging' => '4–5 hrs', 'Vehicle Warranty' => '2 years', 'Max Load' => '185 kg',
-                    'Battery' => 'Lithium-ion 38Ah (60V / 72V)', 'Brakes' => 'Dual disc',
-                    'Suspension' => 'Telescopic front · hydraulic rear', 'Wheels' => '12″ front · 10″ rear',
-                    'Dimensions' => '1900 × 720 × 1130 mm', 'Seat height' => '800 mm', 'Ground clearance' => '180 mm', 'Kerb weight' => '65.3 kg',
-                    'Key Features' => 'Cruise control, Keyless entry, USB, Remote central lock, Anti-theft, Reverse',
-                    'Available colours' => 'Grey, White, Sea Green, Red, Black, Matte Black, Grass, Army Green',
-                ],
-            ],
-            [
-                'slug' => 'x1', 'name' => 'X1', 'category' => 'Premium Entry', 'featured' => false,
+                'slug' => 'x1', 'price' => 55000, 'name' => 'X1', 'category' => 'Premium Entry', 'featured' => false,
                 'dir' => 'X1', 'files' => ['x1_main.png'],
                 'specs' => [
                     'Range' => 'Up to 180 km', 'Charging' => '4–5 hrs', 'Vehicle Warranty' => '2 years', 'Max Load' => '185 kg',
@@ -257,7 +246,7 @@ class ProductSeeder extends Seeder
                 ],
             ],
             [
-                'slug' => 'dual', 'name' => 'Dual', 'category' => 'Utility Premium', 'featured' => false,
+                'slug' => 'dual', 'price' => 57000, 'name' => 'Dual', 'category' => 'Utility Premium', 'featured' => false,
                 'dir' => 'Dual', 'files' => ['dual_main.png'],
                 'specs' => [
                     'Range' => 'Up to 180 km', 'Charging' => '4–5 hrs', 'Vehicle Warranty' => '2 years', 'Max Load' => '185 kg',
@@ -269,7 +258,7 @@ class ProductSeeder extends Seeder
                 ],
             ],
             [
-                'slug' => 'x2', 'name' => 'X2', 'category' => '12″ Entry', 'featured' => false,
+                'slug' => 'x2', 'price' => 70000, 'name' => 'X2', 'category' => '12″ Entry', 'featured' => false,
                 'dir' => 'X2', 'files' => ['x2_main.png'],
                 'specs' => [
                     'Range' => 'Up to 180 km', 'Charging' => '4–5 hrs', 'Vehicle Warranty' => '2 years', 'Max Load' => '200 kg',
@@ -280,7 +269,7 @@ class ProductSeeder extends Seeder
                 ],
             ],
             [
-                'slug' => 'x3-t', 'name' => 'X3-T', 'category' => 'Practical', 'featured' => false,
+                'slug' => 'x3-t', 'price' => 70000, 'name' => 'X3-T', 'category' => 'Practical', 'featured' => false,
                 'dir' => 'X3-T', 'files' => ['x3t_main.png'],
                 'specs' => [
                     'Range' => 'Up to 180 km', 'Charging' => '4–5 hrs', 'Vehicle Warranty' => '2 years', 'Max Load' => '200 kg',
@@ -292,7 +281,7 @@ class ProductSeeder extends Seeder
                 ],
             ],
             [
-                'slug' => 'xplore', 'name' => 'Xplore', 'category' => '12″ Entry', 'featured' => false,
+                'slug' => 'xplore', 'price' => 66000, 'name' => 'Xplore', 'category' => '12″ Entry', 'featured' => false,
                 'dir' => 'Xplore', 'files' => ['xplore_main.png'],
                 'specs' => [
                     'Range' => 'Up to 180 km', 'Charging' => '4–5 hrs', 'Vehicle Warranty' => '2 years', 'Max Load' => '200 kg',
@@ -304,7 +293,7 @@ class ProductSeeder extends Seeder
                 ],
             ],
             [
-                'slug' => 'infinity-plus', 'name' => 'Infinity+', 'category' => '12″ Entry', 'featured' => false,
+                'slug' => 'infinity-plus', 'price' => 64000, 'name' => 'Infinity+', 'category' => '12″ Entry', 'featured' => false,
                 'dir' => 'Infinity_Plus', 'files' => ['infinity_plus_main.png'],
                 'specs' => [
                     'Range' => 'Up to 180 km', 'Charging' => '4–5 hrs', 'Vehicle Warranty' => '2 years', 'Max Load' => '200 kg',
@@ -316,7 +305,7 @@ class ProductSeeder extends Seeder
                 ],
             ],
             [
-                'slug' => 'eway-sl', 'name' => 'eWay (SL)', 'category' => 'Entry Level', 'featured' => false,
+                'slug' => 'eway-sl', 'price' => 42000, 'name' => 'eWay (SL)', 'category' => 'Entry Level', 'featured' => false,
                 'dir' => 'eWay_SL', 'files' => ['eway_sl_main.png'],
                 'specs' => [
                     'Range' => 'Up to 120 km', 'Charging' => '4–5 hrs', 'Vehicle Warranty' => '1 year', 'Max Load' => '185 kg',
@@ -328,7 +317,7 @@ class ProductSeeder extends Seeder
                 ],
             ],
             [
-                'slug' => 'xl', 'name' => 'XL', 'category' => 'Commercial', 'featured' => false,
+                'slug' => 'xl', 'price' => 80000, 'name' => 'XL', 'category' => 'Commercial', 'featured' => false,
                 'dir' => 'XL', 'files' => ['xl_main.png', 'xl_gallery.jpg'],
                 'specs' => [
                     'Range' => 'Up to 180 km', 'Charging' => '4–5 hrs', 'Vehicle Warranty' => '2 years', 'Max Load' => '300 kg',
@@ -340,18 +329,7 @@ class ProductSeeder extends Seeder
                 ],
             ],
             [
-                'slug' => '3xl-loader', 'name' => '3XL Loader', 'category' => 'Cargo 3-Wheeler', 'featured' => false,
-                'dir' => '3XL_Loader', 'files' => ['3xl_main.png'],
-                'specs' => [
-                    'Range' => 'Up to 200 km', 'Charging' => '4–5 hrs', 'Vehicle Warranty' => '2 years', 'Max Load' => '500 kg',
-                    'Battery' => 'Lithium-ion · Lead-Graphene (60V / 72V)', 'Motor' => 'BLDC mid-mounted', 'Brakes' => 'Triple disc',
-                    'Suspension' => 'Heavy-duty telescopic front · heavy-duty hydraulic rear', 'Wheels' => '12″',
-                    'Key Features' => '500 kg loading capacity, Adjustable loading bay, Triple disc brakes, Complete metal body, Remote central lock, Reverse',
-                    'Available colours' => 'Black',
-                ],
-            ],
-            [
-                'slug' => '3x1', 'name' => '3X1', 'category' => 'Specially-abled', 'featured' => false,
+                'slug' => '3x1', 'price' => 80000, 'name' => '3X1', 'category' => 'Specially-abled', 'featured' => false,
                 'dir' => '3X1', 'files' => ['3x1_main.png', '3x1_gallery.jpg'],
                 'specs' => [
                     'Range' => 'Up to 180 km', 'Charging' => '4–5 hrs', 'Vehicle Warranty' => '2 years', 'Max Load' => '185 kg',

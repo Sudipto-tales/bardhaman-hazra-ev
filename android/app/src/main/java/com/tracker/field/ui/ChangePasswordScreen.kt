@@ -1,5 +1,10 @@
 package com.tracker.field.ui
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Alignment
@@ -27,9 +32,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.io.IOException
 
-/** First login / admin reset / 403 password_change_required (9.15). Tracking can't start until done. */
+/**
+ * First login / admin reset / 403 password_change_required (9.15). Tracking can't start until done.
+ * [onDone] set = opened from Me (by choice): back / close returns, success returns too.
+ */
 @Composable
-fun ChangePasswordScreen() {
+fun ChangePasswordScreen(onDone: (() -> Unit)? = null) {
     val c = LocalContext.current.container
     val scope = rememberCoroutineScope()
     var current by remember { mutableStateOf("") }
@@ -61,22 +69,26 @@ fun ChangePasswordScreen() {
             }
         } catch (e: IOException) { "No internet connection." }
         loading = false
+        if (error == null) onDone?.invoke()
     }
+    if (onDone != null) BackHandler(onBack = onDone)
 
     Page(bottom = {
-        PrimaryButton("Save password", loading, enabled = current.isNotEmpty() && password.length >= 8 && password == confirm) { submit() }
+        InkButton("Save password", loading = loading, enabled = current.isNotEmpty() && password.length >= 8 && password == confirm) { submit() }
     }) {
-        Heading("Set your password", "Replace the temporary password from your manager.")
-        Field("Current (temporary) password", current, { current = it }, R.drawable.ic_key,
+        if (onDone != null) RoundIconButton(R.drawable.ic_close, onClick = onDone) else Spacer(Modifier.height(22.dp))
+        BigTitle(if (onDone != null) "Change\npassword" else "Set your\npassword")
+        Text("Replace the temporary password from your manager.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Field("Temporary password", current, { current = it }, R.drawable.ic_key,
             Modifier.semantics { contentType = ContentType.Password }, password = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
         Field("New password", password, { password = it }, R.drawable.ic_lock,
             Modifier.semantics { contentType = ContentType.NewPassword }, password = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
-        Field("Confirm new password", confirm, { confirm = it }, R.drawable.ic_lock,
-            Modifier.semantics { contentType = ContentType.NewPassword }, password = true, placeholder = "Type it again",
+        Field("Type it again", confirm, { confirm = it }, R.drawable.ic_lock,
+            Modifier.semantics { contentType = ContentType.NewPassword }, password = true, placeholder = "Same password",
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
-        AppCard(border = true, padding = 12.dp) {
+        GradientCard(TrackerTheme.colors.sage, padding = 13.dp) {
             Rule("At least 8 characters", password.length >= 8)
             Rule("Both passwords match", password.isNotEmpty() && password == confirm)
         }
@@ -90,6 +102,6 @@ private fun Rule(text: String, ok: Boolean) {
     val color = if (ok) TrackerTheme.colors.moving.text else TrackerTheme.colors.textTertiary
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Ms(if (ok) R.drawable.ic_check_circle else R.drawable.ic_radio_button_unchecked, tint = color, size = 16.dp)
-        Text(text, color = color, style = MaterialTheme.typography.bodySmall)
+        Text(text, color = color, style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold))
     }
 }

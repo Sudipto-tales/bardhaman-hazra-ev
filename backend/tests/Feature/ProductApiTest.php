@@ -33,7 +33,7 @@ class ProductApiTest extends TestCase
     {
         $products = $this->products();
 
-        $this->assertCount(17, $products);
+        $this->assertCount(14, $products);
         foreach ($products as $p) {
             $this->assertArrayNotHasKey('price', $p);      // price intentionally not exposed to the app
             $this->assertArrayHasKey('colors', $p);
@@ -56,9 +56,11 @@ class ProductApiTest extends TestCase
 
     public function test_models_without_colour_photos_have_empty_colours(): void
     {
-        // Storm has photo swatches; Lima/Neon carry a single hero accent; the rest have none.
-        $thunder = collect($this->products())->firstWhere('name', 'Thunder');
+        // Storm has photo swatches; Thunder/Lima/Neon carry a single hero accent; the rest have none.
+        $xplore = collect($this->products())->firstWhere('name', 'Xplore 2.0');
+        $this->assertSame([], $xplore['colors']);
 
-        $this->assertSame([], $thunder['colors']);
+        $thunder = collect($this->products())->firstWhere('name', 'Thunder');
+        $this->assertSame('Grey & Orange', $thunder['colors'][0]['name']);     // app's ColorDto needs a name
     }
 }

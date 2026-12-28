@@ -150,6 +150,10 @@ interface VisitDao {
     @Query("SELECT * FROM visits WHERE employeeId = :employeeId AND status != 'draft' ORDER BY startedAt DESC LIMIT 30")
     fun recent(employeeId: Long): Flow<List<VisitEntity>>
 
+    /** Visits tab: everything on the phone, newest first (uploaded ones are pruned after 30 days). */
+    @Query("SELECT * FROM visits WHERE employeeId = :employeeId ORDER BY startedAt DESC LIMIT 300")
+    fun all(employeeId: Long): Flow<List<VisitEntity>>
+
     @Query("SELECT COUNT(*) FROM visits WHERE employeeId = :employeeId AND status = 'pending'")
     fun pendingCount(employeeId: Long): Flow<Int>
 

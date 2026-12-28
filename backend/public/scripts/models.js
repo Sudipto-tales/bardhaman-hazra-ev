@@ -8,7 +8,6 @@ const clamp = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b);
 const root = document.documentElement;
 const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
 const kfmt = n => n >= 100000 ? '₹' + (n / 100000).toFixed(n % 100000 ? 2 : 0) + 'L' : '₹' + Math.round(n / 1000) + 'k';
-const emi = p => inr(Math.round(p * 1.1 / 24 / 10) * 10);
 
 /* ───────── DATA (prototype content — confirm before launch) ─────────
    Each model has one or two battery variants: gr = graphene, li = lithium-ion.
@@ -261,7 +260,7 @@ function updateCard(r, rank, sort, active) {
   const { m, k, ks } = r, el = cardOf[m.id], v = m.v[k];
   const price = el.querySelector('.mc__price');
   const html = v.p != null
-    ? `${inr(v.p)}<small>${V[k].lbl} · ex-showroom · EMI ${emi(v.p)}/mo</small>`
+    ? `From ${inr(v.p)}<small>ex-showroom · on-road price at the showroom</small>`
     : `Price on request<small>${V[k].lbl} · contact a dealer</small>`;
   if (price.dataset.k !== k + v.p) {
     if (price.dataset.k && !reduce) { price.classList.add('swap'); setTimeout(() => { price.innerHTML = html; price.classList.remove('swap'); }, 220); }
@@ -579,7 +578,7 @@ $('#tick').innerHTML = (() => {
 $('#fCount').textContent = MODELS.length;
 $('#fFrom').textContent = MINFROM != null ? kfmt(MINFROM) : 'On request';
 
-// Hero turntable shows the featured scooters (Storm/Lima/Neon); if none are flagged, fall back to the full lineup.
+// Hero turntable shows the featured scooters (Storm/Thunder/Lima/Neon); if none are flagged, fall back to the full lineup.
 const FEAT = MODELS.filter(m => m.f);
 const HERO = (FEAT.length ? FEAT : MODELS).slice().sort((a, b) => a.i - b.i);
 HERO.forEach(m => { if (m.img) { const im = new Image(); im.src = m.img; } });   // preload hero photos, no flash on switch

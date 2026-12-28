@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\HeartbeatController;
 use App\Http\Controllers\Api\LocationController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\VisitController;
 use App\Http\Middleware\TouchLastContact;
@@ -34,6 +35,8 @@ Route::domain(config('app.api_domain'))->middleware('api.app-version')->group(fu
             Route::post('/visits', [VisitController::class, 'store'])->middleware('throttle:30,1');
             Route::post('/attendance', [AttendanceController::class, 'store'])->middleware('throttle:20,1');
             Route::post('/attendance/requests', [CheckinRequestController::class, 'store'])->middleware('throttle:10,1');
+            Route::get('/attendance/history', [AttendanceController::class, 'history']);   // app Attendance tab
+            Route::get('/notifications', [NotificationController::class, 'index']);         // app bell
             Route::post('/heartbeat', [HeartbeatController::class, 'store'])->middleware('throttle:30,1');
         });
     });

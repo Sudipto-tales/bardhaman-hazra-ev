@@ -30,6 +30,7 @@ class BootReceiver : BroadcastReceiver() {
                 NotificationCompat.Builder(context, App.CHANNEL_DUTY)
                     .setSmallIcon(R.drawable.ic_stat_tracking)
                     .setContentTitle("Tracking paused")
+                    .setColor(com.tracker.field.tracking.NotifyColor.NEEDS_YOU)
                     .setContentText("Tap to resume tracking.")
                     .setAutoCancel(true)
                     .setContentIntent(PendingIntent.getActivity(

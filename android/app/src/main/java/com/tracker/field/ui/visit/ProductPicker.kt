@@ -1,5 +1,7 @@
 package com.tracker.field.ui.visit
 
+import com.tracker.field.ui.PillChip
+import com.tracker.field.ui.SoftButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,7 +26,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -84,7 +85,7 @@ internal fun ProductPickerSheet(onDismiss: () -> Unit, onPick: (ProductDto) -> U
                     val categories = list.mapNotNull { it.category }.distinct()
                     if (categories.isNotEmpty()) androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         categories.forEach { cat ->
-                            FilterChip(selected = category == cat, onClick = { category = if (category == cat) null else cat }, label = { Text(cat) })
+                            PillChip(category == cat, { category = if (category == cat) null else cat }, cat)
                         }
                     }
                     val filtered = list.filter {
@@ -187,7 +188,7 @@ private fun ProductDetailSheet(p: ProductDto, onDismiss: () -> Unit, onAdd: () -
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 p.brochureUrl?.let { url ->
-                    androidx.compose.material3.OutlinedButton({ scope.launch { error = openBrochure(context, url) } }, Modifier.weight(1f)) { Text("Brochure") }
+                    SoftButton({ scope.launch { error = openBrochure(context, url) } }, Modifier.weight(1f)) { Text("Brochure") }
                 }
                 Button(onAdd, Modifier.weight(1f)) { Text("Add") }
             }
