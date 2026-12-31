@@ -20,6 +20,18 @@ class WebsiteTest extends TestCase
         $this->assertCount(21, config('site.pages'));
     }
 
+    public function test_app_download_button_links_the_apk_when_it_is_published(): void
+    {
+        config(['tracker.apk_url' => null]);
+        $this->get('http://tracker.test/app-download-page')->assertOk()
+            ->assertSee('href="#" data-soon="apk">', false)->assertSee('the link your office shares');
+
+        config(['tracker.apk_url' => 'https://hazraelectricalbike.com/storage/app/tracker.apk']);
+        $this->get('http://tracker.test/app-download-page')->assertOk()
+            ->assertSee('href="https://hazraelectricalbike.com/storage/app/tracker.apk" data-soon="apk" data-href="live" download', false)
+            ->assertSee('Download it here')->assertDontSee('the link your office shares');
+    }
+
     public function test_pages_only_on_web_domain(): void
     {
         $this->get('http://'.config('app.api_domain').'/models')->assertNotFound();

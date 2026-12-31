@@ -10,7 +10,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Hazra Electrical Bike">
 <meta property="og:title" content="Blog | Hazra Electrical Bike">
 <meta property="og:description" content="Guides and stories from the Hazra journal.">
-<meta property="og:image" content="https://hazraelectricalbike.com/assets/dark_scutie.webp">
+<meta property="og:image" content="https://hazraelectricalbike.com/assets/dynamo-hero-night.webp">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{{ asset('assets/hazraev.png') }}" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

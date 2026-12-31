@@ -10,7 +10,7 @@ return [
     'groups' => ['Home', 'Brand', 'Showrooms', 'Contest'],
 
     'slots' => [
-        'dynamo-hero.webp' => ['group' => 'Home', 'label' => 'Hero (day)', 'hint' => 'Homepage hero + gallery tiles. Wide, 2400×1350 or larger.'],
+        'dynamo-hero.webp' => ['group' => 'Home', 'label' => 'Hero (day)', 'hint' => 'Homepage hero, also used across the site (dealer, warranty, showroom, scooter pages). Wide, 2400×1350 or larger.'],
         'dynamo-hero-night.webp' => ['group' => 'Home', 'label' => 'Hero (night / dark theme)', 'hint' => 'Same framing as the day hero.'],
         'dynamo-storm.webp' => ['group' => 'Home', 'label' => 'Feature tile · body & frame', 'hint' => 'Homepage "built for" gallery.'],
         'dynamo-lima-mint.webp' => ['group' => 'Home', 'label' => 'Feature tile · suspension', 'hint' => 'Homepage "built for" gallery.'],

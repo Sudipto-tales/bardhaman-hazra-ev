@@ -139,6 +139,6 @@ class ShowroomTestRideTest extends TestCase
         $this->assertSame(17, Showroom::count());
         $ghz = Showroom::where('code', 'ghz')->sole();
         $this->assertSame(['11:00', '18:00'], $ghz->schedule['0']);
-        $this->assertSame('https://maps.app.goo.gl/c5sXVm5k3UXsruF26', Showroom::where('code', 'hq')->value('maps_url'));
+        $this->assertSame('https://maps.app.goo.gl/aJhPtyoZv4mcpLZKA', Showroom::where('code', 'hq')->value('maps_url'));
     }
 }

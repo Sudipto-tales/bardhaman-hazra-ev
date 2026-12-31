@@ -10,7 +10,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Hazra Electrical Bike">
 <meta property="og:title" content="Warranty Registration | Hazra Electrical Bike">
 <meta property="og:description" content="Register your Hazra electric scooter for free warranty on the day of purchase and unlock a free extended year on chassis, motor and controller.">
-<meta property="og:image" content="https://hazraelectricalbike.com/assets/scutie_light.webp">
+<meta property="og:image" content="https://hazraelectricalbike.com/assets/dynamo-hero.webp">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{{ asset('assets/hazraev.png') }}" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,7 +41,7 @@
       </div>
     </div>
     <div class="phero__plate" data-anim="rise" style="--pos:50% 60%">
-      <img src="{{ asset('assets/scutie_light.webp') }}" alt="Hazra electric scooter" data-par="6">
+      <img src="{{ site_image('dynamo-hero.webp') }}" alt="Hazra electric scooter" data-par="6">
       <div class="cut cut--tl"><span class="tag tag--flame"><i data-lucide="badge-check"></i>Free · no charge</span></div>
       <div class="phero__stats"><div><b>5 MIN</b><span>To register</span></div><div><b>+1 YR</b><span>Free extended*</span></div><div><b>DAY 0</b><span>Register on purchase day</span></div></div>
     </div>

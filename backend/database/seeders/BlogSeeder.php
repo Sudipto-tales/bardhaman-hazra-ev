@@ -61,7 +61,7 @@ class BlogSeeder extends Seeder
             [
                 'slug' => 'battery-last-five-years', 'title' => 'How to make your EV battery last five years or more',
                 'category' => 'Battery & Charging', 'date' => '2026-11-18', 'read' => 6, 'author' => 'editorial',
-                'img' => 'assets/dark_scutie.webp', 'pos' => '30% 70%', 'featured' => true,
+                'img' => 'assets/dynamo-hero-night.webp', 'pos' => '50% 48%', 'featured' => true,
                 'excerpt' => 'Charging habits, heat and storage decide how long a pack lasts. Here is what actually helps.',
                 'body' => '<p>A battery pack is the most valuable part of an electric scooter. How you charge, park and store it decides how much capacity it keeps over the years.</p>'
                     .'<h2 id="charge">Charge in the middle</h2><p>Lithium-ion cells are least stressed between roughly 20% and 80%. Daily top-ups inside that band are kinder than running to empty and charging to full every time. Charge to 100% when you need the range for a long day.</p>'
@@ -73,7 +73,7 @@ class BlogSeeder extends Seeder
             [
                 'slug' => 'graphene-vs-lithium', 'title' => 'Graphene vs lithium‑ion: which pack is right for your commute?',
                 'category' => 'Buying Guides', 'date' => '2026-11-04', 'read' => 8, 'author' => 'editorial',
-                'img' => 'assets/scutie_light.webp', 'pos' => '62% 70%',
+                'img' => 'assets/dynamo-hero.webp', 'pos' => '50% 48%',
                 'excerpt' => 'Price, weight, charge time and warranty compared, so you can pick for the riding you actually do.',
                 'body' => '<p>Several Hazra models come with a choice of graphene or lithium-ion packs. Both get you to work; they differ in price, weight, charging time and cover.</p>'
                     .'<h2 id="price">Price</h2><p>Graphene variants cost less up front. On models offered with both, the graphene version is the lower-priced option — compare them on the <a href="models.html">models page</a>.</p>'
@@ -94,7 +94,7 @@ class BlogSeeder extends Seeder
             [
                 'slug' => 'licence-free-scooters', 'title' => 'Licence‑free scooters: what the rules actually say',
                 'category' => 'Buying Guides', 'date' => '2026-10-09', 'read' => 4, 'author' => 'editorial',
-                'img' => 'assets/scutie_light.webp', 'pos' => '45% 80%',
+                'img' => 'assets/dynamo-hero.webp', 'pos' => '50% 48%',
                 'excerpt' => 'Low-speed electric scooters are exempt from registration and a licence. Here is where the line is.',
                 'body' => "<p>Under India's motor vehicle rules, low-speed electric two-wheelers — a top speed of up to 25 km/h and a motor of up to 250 W — are not treated as motor vehicles. They need no registration and no driving licence.</p>"
                     .'<h2 id="who">Who they suit</h2><p>Students, short neighbourhood trips and riders without a licence. Several Hazra models are in this class — filter by top speed on the <a href="models.html">models page</a>.</p>'
@@ -125,14 +125,14 @@ class BlogSeeder extends Seeder
             [
                 'slug' => 'monsoon-riding-tips', 'title' => 'Five monsoon riding tips from our service team',
                 'category' => 'Ownership', 'date' => '2026-08-30', 'read' => 5, 'author' => 'editorial',
-                'img' => 'assets/scutie_light.webp', 'pos' => '20% 50%',
+                'img' => 'assets/dynamo-hero.webp', 'pos' => '50% 48%',
                 'excerpt' => 'Puddles, braking and parking — simple habits that keep you and your scooter safe in the rain.',
                 'body' => '<h2 id="water">1. Respect deep water</h2><p>Avoid riding through water deep enough to reach the floorboard or the motor hub. If you are unsure of the depth, go around.</p><h2 id="brakes">2. Brake early</h2><p>Wet roads double stopping distances. Brake gently and earlier, and avoid painted lines and metal covers.</p><h2 id="tyres">3. Check tyres</h2><p>Keep tyres at the recommended pressure and replace them when the tread is worn.</p><h2 id="charge">4. Dry before you charge</h2><p>Never charge with a wet charging port or wet hands. Let the scooter dry first.</p><h2 id="park">5. Park high</h2><p>Park on raised ground where water cannot pool around the scooter overnight, and book a <a href="service-support.html#request">pre-monsoon check-up</a>.</p>',
             ],
             [
                 'slug' => 'delivery-rider-log', 'title' => "1,000 km in a week: a Kolkata delivery rider's log",
                 'category' => 'Ownership', 'date' => '2026-09-28', 'read' => 7, 'author' => 'editorial',
-                'img' => 'assets/dark_scutie.webp', 'pos' => '40% 60%',
+                'img' => 'assets/dynamo-hero-night.webp', 'pos' => '50% 48%',
                 'excerpt' => 'A week on the road with a working rider, told in their own words.', 'body' => '',
                 'pending' => 'Rider interview, photos and verified ride data',
             ],

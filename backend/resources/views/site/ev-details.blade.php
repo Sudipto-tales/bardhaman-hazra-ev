@@ -34,7 +34,7 @@
 
 <!-- 01 · HERO -->
 <section class="shero pd-hero" id="shero" data-label="Overview">
-  <div class="shero__media"><img id="heroImg" src="{{ asset('assets/scutie_light.webp') }}" alt=""></div>
+  <div class="shero__media"><img id="heroImg" src="{{ site_image('dynamo-hero.webp') }}" alt=""></div>
   <div class="wrap shero__in">
     <nav class="phero__crumb pd-crumb" aria-label="Breadcrumb"><a href="{{ route('site.index') }}">Home</a><span>/</span><a href="{{ route('site.models') }}">Scooters</a><span>/</span><span data-m="name">Scooter</span></nav>
     <div class="kicker"><span class="tag tag--flame" data-m="tag">New</span><span data-m="line"></span></div>
@@ -92,7 +92,7 @@
       <p class="lead">Every line has a job: protect the rider, carry the shopping, cut through traffic and still look good parked outside.</p></div>
     <div class="chap">
       <div class="chap__media" aria-hidden="true">
-        <img class="on" src="{{ asset('assets/scutie_light.webp') }}" alt="" style="object-position:62% 70%"><img src="{{ asset('assets/dark_scutie.webp') }}" alt="" style="object-position:62% 70%"><img src="{{ asset('assets/storm.webp') }}" alt=""><img src="{{ site_image('showroom/area-05.webp') }}" alt="">
+        <img class="on" src="{{ site_image('dynamo-hero.webp') }}" alt="" style="object-position:50% 48%"><img src="{{ site_image('dynamo-hero-night.webp') }}" alt="" style="object-position:50% 48%"><img src="{{ asset('assets/storm.webp') }}" alt=""><img src="{{ site_image('showroom/area-05.webp') }}" alt="">
       </div>
       <div class="chap__list">
         <div class="chap__it on"><span class="chap__yr">01</span><span class="mono">Body &amp; frame</span><h3>Nothing to rattle</h3><p>A steel frame with pressed body panels and crash guards at the corners. Bumps on broken roads stay in the suspension, not in the bodywork.</p></div>
@@ -133,7 +133,7 @@
 <section class="sec--l" id="battery" data-label="Battery">
   <div class="wrap">
     <div class="split" style="align-items:center">
-      <div class="story-img" data-anim="clip" style="aspect-ratio:1"><img src="{{ asset('assets/dark_scutie.webp') }}" alt="Battery bay under the seat" data-par="8" style="object-position:40% 70%"><div class="cut cut--br"><span class="tag tag--ink">Smart BMS</span></div></div>
+      <div class="story-img" data-anim="clip" style="aspect-ratio:1"><img src="{{ site_image('dynamo-hero-night.webp') }}" alt="Battery bay under the seat" data-par="8" style="object-position:50% 48%"><div class="cut cut--br"><span class="tag tag--ink">Smart BMS</span></div></div>
       <div>
         <div class="kicker"><b>05</b> Battery &amp; charging</div>
         <h2 class="h2" style="margin:14px 0 22px">Charge at <span class="it">home.</span></h2>
@@ -160,9 +160,9 @@
   <div class="hgal__pin">
     <div class="wrap"><div class="kicker"><b>06</b> Everyday rides</div><h2 class="h2" style="margin-top:14px">Made for <span class="it">your day.</span></h2></div>
     <div class="hgal__track">
-      <figure class="hgal__item"><img src="{{ asset('assets/scutie_light.webp') }}" alt="Scooter parked in morning light" loading="lazy" style="object-position:62% 70%"><figcaption>Morning commute</figcaption></figure>
+      <figure class="hgal__item"><img src="{{ site_image('dynamo-hero.webp') }}" alt="Scooter parked in morning light" loading="lazy" style="object-position:50% 48%"><figcaption>Morning commute</figcaption></figure>
       <figure class="hgal__item"><img src="{{ site_image('showroom/area-02.webp') }}" alt="Scooters on display" loading="lazy"><figcaption>College run</figcaption></figure>
-      <figure class="hgal__item"><img src="{{ asset('assets/dark_scutie.webp') }}" alt="Scooter in dark finish at dusk" loading="lazy" style="object-position:62% 70%"><figcaption>Evening return</figcaption></figure>
+      <figure class="hgal__item"><img src="{{ site_image('dynamo-hero-night.webp') }}" alt="Scooter in dark finish at dusk" loading="lazy" style="object-position:50% 48%"><figcaption>Evening return</figcaption></figure>
       <figure class="hgal__item"><img src="{{ site_image('showroom/area-07.webp') }}" alt="Showroom floor" loading="lazy"><figcaption>Weekend errands</figcaption></figure>
       <figure class="hgal__item"><img src="{{ asset('assets/storm.webp') }}" alt="Scooter on the road" loading="lazy"><figcaption>Monsoon ready</figcaption></figure>
       <figure class="hgal__item"><img src="{{ site_image('showroom/area-03.webp') }}" alt="Showroom detail" loading="lazy"><figcaption>Family rides</figcaption></figure>

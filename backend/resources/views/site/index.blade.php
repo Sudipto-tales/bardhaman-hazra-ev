@@ -17,7 +17,7 @@ document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
 <meta property="og:title" content="Hazra Electrical Bike — Follow Elegant">
 <meta property="og:description" content="Hazra Electrical Bike — electric scooters built for everyday Indian riding. Book a test drive or find a dealership near you.">
 <meta property="og:url" content="https://hazraelectricalbike.com/">
-<meta property="og:image" content="https://hazraelectricalbike.com/assets/scutie_light.webp">
+<meta property="og:image" content="https://hazraelectricalbike.com/assets/dynamo-hero.webp">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://hazraelectricalbike.com/">
 <link rel="apple-touch-icon" href="{{ asset('assets/hazraev.png') }}">
@@ -1071,7 +1071,7 @@ html{overflow-x:hidden}
   <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter>
   <defs><path id="sealp" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/></defs>
 </svg>
-<div class="bfloat" id="bfloat"><img alt="" id="bfloatImg" src="{{ asset('assets/scutie_light.webp') }}"></div>
+<div class="bfloat" id="bfloat"><img alt="" id="bfloatImg" src="{{ site_image('dynamo-hero.webp') }}"></div>
 
 <!-- ══════════ NAV ══════════ -->
 <!-- SITE:NAV -->
@@ -1669,11 +1669,11 @@ const root=document.documentElement;
 
 /* ───────── DATA (prototype content — confirm before launch) ───────── */
 const models=[
- {n:'Matic S1',c:'#7b2ff7',r:4.8,rv:212,spd:55,tag:'Bestseller',img:'scutie_light',pos:'62% 70%',sw:['#7b2ff7','#12a5e0','#f0532b'],v:{gr:['₹61,062',110],li:['₹72,679',120]}},
- {n:'Matic Pro',c:'#3a1a6b',r:4.9,rv:388,spd:65,tag:'Top range',img:'dark_scutie',pos:'62% 70%',sw:['#3a1a6b','#f7941d','#a41fbf'],v:{gr:null,li:['₹79,400',200]}},
- {n:'Matic Eco',c:'#f0532b',r:4.7,rv:156,spd:50,tag:'Value',img:'scutie_light',pos:'85% 60%',sw:['#f0532b','#efeaf8','#12a5e0'],v:{gr:['₹54,900',100],li:['₹66,300',110]}},
- {n:'Matic City',c:'#a41fbf',r:4.6,rv:94,spd:45,tag:'Commuter',img:'dark_scutie',pos:'85% 60%',sw:['#a41fbf','#3a1a6b','#7b2ff7'],v:{gr:['₹49,750',90],li:['₹58,900',95]}},
- {n:'Matic Lite',c:'#f7941d',r:4.5,rv:61,spd:25,tag:'No licence',img:'scutie_light',pos:'45% 80%',sw:['#f7941d','#efeaf8','#f0532b'],v:{gr:['₹42,400',80],li:['₹51,100',85]}},
+ {n:'Matic S1',c:'#7b2ff7',r:4.8,rv:212,spd:55,tag:'Bestseller',img:'dynamo-hero',pos:'50% 48%',sw:['#7b2ff7','#12a5e0','#f0532b'],v:{gr:['₹61,062',110],li:['₹72,679',120]}},
+ {n:'Matic Pro',c:'#3a1a6b',r:4.9,rv:388,spd:65,tag:'Top range',img:'dynamo-hero-night',pos:'50% 48%',sw:['#3a1a6b','#f7941d','#a41fbf'],v:{gr:null,li:['₹79,400',200]}},
+ {n:'Matic Eco',c:'#f0532b',r:4.7,rv:156,spd:50,tag:'Value',img:'dynamo-hero',pos:'50% 48%',sw:['#f0532b','#efeaf8','#12a5e0'],v:{gr:['₹54,900',100],li:['₹66,300',110]}},
+ {n:'Matic City',c:'#a41fbf',r:4.6,rv:94,spd:45,tag:'Commuter',img:'dynamo-hero-night',pos:'50% 48%',sw:['#a41fbf','#3a1a6b','#7b2ff7'],v:{gr:['₹49,750',90],li:['₹58,900',95]}},
+ {n:'Matic Lite',c:'#f7941d',r:4.5,rv:61,spd:25,tag:'No licence',img:'dynamo-hero',pos:'50% 48%',sw:['#f7941d','#efeaf8','#f0532b'],v:{gr:['₹42,400',80],li:['₹51,100',85]}},
  {n:'Matic X',c:'#12a5e0',r:5.0,rv:28,spd:70,tag:'Flagship',img:'storm',pos:'50% 50%',sw:['#efeaf8','#3a1a6b','#12a5e0'],v:{gr:null,li:['₹1,04,900',180]}}];
 const CHG={gr:'6–8h',li:'4–5h'};
 const CATS={'Matic S1':['City smart','Family'],'Matic Pro':['Everyday','Family'],'Matic Eco':['Everyday'],'Matic City':['City smart'],'Matic Lite':['No licence'],'Matic X':['High-speed']};
@@ -1738,18 +1738,18 @@ const reviews=[
 
 const news=[
  {d:'Nov 2026',k:'Launch',t:'NJA ~ 7 arrives with a 72V platform',p:'Our quickest scooter yet, with a new controller and projector lighting.',img:'storm',pos:'50% 50%',tint:'#7b2ff7',href:'nja-7.html'},
- {d:'Oct 2026',k:'Network',t:'400 dealerships and counting',p:'New showrooms across Bihar, Odisha and Madhya Pradesh this quarter.',img:'scutie_light',pos:'75% 60%',tint:'#f0532b',href:'news-single.html'},
- {d:'Sep 2026',k:'Battery',t:'A second life for old packs',p:'Trade in a used battery and get credit toward a new Li‑ion pack.',img:'dark_scutie',pos:'30% 70%',tint:'#12a5e0',href:'news-single.html'},
- {d:'Aug 2026',k:'Community',t:'Reels contest winners announced',p:'Fifty riders, fifty cities — the best rides of the monsoon.',img:'scutie_light',pos:'20% 30%',tint:'#a41fbf',href:'contest.html'}];
+ {d:'Oct 2026',k:'Network',t:'400 dealerships and counting',p:'New showrooms across Bihar, Odisha and Madhya Pradesh this quarter.',img:'dynamo-hero',pos:'50% 48%',tint:'#f0532b',href:'news-single.html'},
+ {d:'Sep 2026',k:'Battery',t:'A second life for old packs',p:'Trade in a used battery and get credit toward a new Li‑ion pack.',img:'dynamo-hero-night',pos:'50% 48%',tint:'#12a5e0',href:'news-single.html'},
+ {d:'Aug 2026',k:'Community',t:'Reels contest winners announced',p:'Fifty riders, fifty cities — the best rides of the monsoon.',img:'dynamo-hero',pos:'50% 48%',tint:'#a41fbf',href:'contest.html'}];
 
 const posts=[
- {c:'Battery',t:'How to make your EV battery last five years or more',d:'Nov 18, 2026',r:6,img:'dark_scutie'},
- {c:'Ownership',t:'Graphene vs lithium‑ion: which pack is right for your commute?',d:'Nov 04, 2026',r:8,img:'scutie_light'},
+ {c:'Battery',t:'How to make your EV battery last five years or more',d:'Nov 18, 2026',r:6,img:'dynamo-hero-night'},
+ {c:'Ownership',t:'Graphene vs lithium‑ion: which pack is right for your commute?',d:'Nov 04, 2026',r:8,img:'dynamo-hero'},
  {c:'Battery',t:'Charging at home: wiring, safety and what it really costs',d:'Oct 22, 2026',r:5,img:'storm'},
- {c:'Ownership',t:'Licence‑free scooters: what the rules actually say',d:'Oct 09, 2026',r:4,img:'scutie_light'},
- {c:'Stories',t:'1,000 km in a week: a Kolkata delivery rider\'s log',d:'Sep 28, 2026',r:7,img:'dark_scutie'},
+ {c:'Ownership',t:'Licence‑free scooters: what the rules actually say',d:'Oct 09, 2026',r:4,img:'dynamo-hero'},
+ {c:'Stories',t:'1,000 km in a week: a Kolkata delivery rider\'s log',d:'Sep 28, 2026',r:7,img:'dynamo-hero-night'},
  {c:'EV Future',t:'Why India\'s two‑wheelers will go electric first',d:'Sep 12, 2026',r:9,img:'storm'},
- {c:'Stories',t:'Five monsoon riding tips from our service team',d:'Aug 30, 2026',r:5,img:'scutie_light'}];
+ {c:'Stories',t:'Five monsoon riding tips from our service team',d:'Aug 30, 2026',r:5,img:'dynamo-hero'}];
 
 const faqs=[
  ['Which scooter suits daily city commuting?','Matic S1 and Matic Pro are the steady city picks. The right one comes down to daily distance, where you charge, rider load and how much comfort you want on broken roads.'],

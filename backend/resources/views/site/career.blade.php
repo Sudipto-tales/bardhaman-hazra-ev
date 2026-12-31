@@ -10,7 +10,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Hazra Electrical Bike">
 <meta property="og:title" content="Careers | Hazra Electrical Bike">
 <meta property="og:description" content="Careers at Hazra Electrical Bike — culture, benefits, open roles in sales, service, engineering and marketing, and the job application form.">
-<meta property="og:image" content="https://hazraelectricalbike.com/assets/dark_scutie.webp">
+<meta property="og:image" content="https://hazraelectricalbike.com/assets/dynamo-hero-night.webp">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{{ asset('assets/hazraev.png') }}" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

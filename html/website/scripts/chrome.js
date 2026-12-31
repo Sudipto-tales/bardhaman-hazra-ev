@@ -163,7 +163,7 @@
       <button class="lead__x" type="button" aria-label="Close" data-x>${ico('x')}</button>
       <div class="lead__art" aria-hidden="true"><div><div class="lead__k">Team online now</div>
         <div class="lead__t">Ride <em>electric.</em><br>Pay less.</div></div>
-        <img src="assets/dark_scutie.webp" alt="">
+        <div class="lead__pic"><img class="light" src="assets/dynamo-hero.webp" alt=""><img class="dark" src="assets/dynamo-hero-night.webp" alt=""></div>
         <ul class="lead__perks"><li>Free test ride</li><li>Easy EMI</li><li>City-wise price</li></ul></div>
       <form class="lead__f" novalidate>
         <h2 id="leadT">Get the best on-road price</h2>

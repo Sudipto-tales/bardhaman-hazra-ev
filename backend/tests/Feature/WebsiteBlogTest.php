@@ -77,7 +77,7 @@ class WebsiteBlogTest extends TestCase
         ]);
 
         $items = collect($this->listingData('blog')['items']);
-        $this->assertSame('assets/dark_scutie.webp', $items->firstWhere('slug', 'battery-last-five-years')['img']);
+        $this->assertSame('assets/dynamo-hero-night.webp', $items->firstWhere('slug', 'battery-last-five-years')['img']);
         $this->assertStringContainsString('/storage/posts/cover.webp', $items->firstWhere('slug', 'uploaded')['img']);
     }
 }

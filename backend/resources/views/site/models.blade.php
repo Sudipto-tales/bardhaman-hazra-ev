@@ -14,7 +14,7 @@ document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
 <link rel="icon" href="{{ asset('assets/hazraev.png') }}" type="image/png">
 <link rel="canonical" href="https://hazraelectricalbike.com/models.html">
 <meta property="og:title" content="Models — Hazra Electrical Bike">
-<meta property="og:image" content="https://hazraelectricalbike.com/assets/scutie_light.webp">
+<meta property="og:image" content="https://hazraelectricalbike.com/assets/dynamo-hero.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">

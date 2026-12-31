@@ -15,7 +15,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Hazra Electrical Bike">
 <meta property="og:title" content="Contact Us | Hazra Electrical Bike">
 <meta property="og:description" content="Contact Hazra Electrical Bike — sales, service, dealership and general enquiries. Phone, WhatsApp, email, head office map and directions.">
-<meta property="og:image" content="https://hazraelectricalbike.com/assets/dark_scutie.webp">
+<meta property="og:image" content="https://hazraelectricalbike.com/assets/dynamo-hero-night.webp">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{{ asset('assets/hazraev.png') }}" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,7 +65,7 @@
       <ul class="foot__contact" style="list-style:none;display:grid;gap:18px;font-size:var(--fs-body)">
         <li><i data-lucide="phone"></i><div><span class="mono">Call</span><br><a href="tel:+{{ $coDigits }}" style="font-weight:600">{{ $coPhone }}</a></div></li>
         <li><i data-lucide="mail"></i><div><span class="mono">Email</span><br><a href="mailto:{{ $coEmail }}" style="font-weight:600">{{ $coEmail }}</a></div></li>
-        <li><i data-lucide="map-pin"></i><div><span class="mono">Head office &amp; showroom</span><br>Ghordourchati More, Below LIC Division Office, Bardhaman, West Bengal 713103</div></li>
+        <li><i data-lucide="map-pin"></i><div><span class="mono">Head office &amp; showroom</span><br>Gopalnagar Ave, Ichlabad, Bardhaman, Gopalnagar P, West Bengal 713103</div></li>
         <li><i data-lucide="store"></i><div><span class="mono">Flagship showroom</span><br>Sahibabad Industrial Area, Ghaziabad, Uttar Pradesh 201010</div></li>
       </ul>
       <a class="card card--hov" href="https://wa.me/{{ $coDigits }}?text=Hi%20Hazra%2C%20" target="_blank" rel="noopener" style="display:flex;gap:16px;align-items:center;margin-top:28px;--c:#25d366" data-anim="up">
@@ -97,9 +97,9 @@
     <div class="split split--map">
       <div class="map" data-anim="scale">
         <iframe id="mapFrame" title="Map: Hazra head office, Bardhaman" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen
-          src="https://www.google.com/maps?q=Ghordourchati+More,+Below+LIC+Division+Office,+Bardhaman,+West+Bengal+713103&z=16&output=embed"></iframe>
+          src="https://www.google.com/maps?q=Gopalnagar+Ave,+Ichlabad,+Bardhaman,+Gopalnagar+P,+West+Bengal+713103&z=16&output=embed"></iframe>
         <div class="cut cut--tl"><span class="tag tag--ink" id="mapTag"><i data-lucide="map-pin"></i>Head office</span></div>
-        <div class="cut cut--br"><a class="rbtn" id="mapDir" href="https://maps.app.goo.gl/c5sXVm5k3UXsruF26" target="_blank" rel="noopener" aria-label="Get directions (opens Google Maps)"><i data-lucide="navigation"></i></a></div>
+        <div class="cut cut--br"><a class="rbtn" id="mapDir" href="https://maps.app.goo.gl/aJhPtyoZv4mcpLZKA" target="_blank" rel="noopener" aria-label="Get directions (opens Google Maps)"><i data-lucide="navigation"></i></a></div>
       </div>
       <div class="card" style="display:grid;gap:18px;align-content:start" data-anim="up">
         <div><div class="mono">Address</div><p id="locAddr" style="color:var(--ink);font-size:var(--fs-body);margin-top:6px"></p></div>

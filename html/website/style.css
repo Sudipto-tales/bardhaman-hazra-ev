@@ -1,6 +1,6 @@
 /* ════════════════════════════════════════════════
    Hazra Electrical Bike — hero
-   Product shot: assets/scutie_light.webp (light) / assets/dark_scutie.webp (dark)
+   Product shot: assets/dynamo-hero.webp (light) / assets/dynamo-hero-night.webp (dark)
 
    SCROLL ZOOM
    ───────────
@@ -28,7 +28,7 @@
   --px:0;  --py:0;   /* mouse parallax offsets, in px */
 
   /* the hero swaps its own art per theme */
-  --bg-img:       url('assets/scutie_light.webp');
+  --bg-img:       url('assets/dynamo-hero.webp');
   --bg-fallback:  radial-gradient(120% 90% at 20% 10%, #cdbfe6 0%, #7d5fa8 45%, #2c1550 100%);
 
   /* geometry — the whole interlock is driven from here */
@@ -51,7 +51,7 @@
 html[data-theme="dark"]{
   /* only the hero's own background art flips here; every other
      dark token is in styles/tokens.css. */
-  --bg-img:       url('assets/dark_scutie.webp');
+  --bg-img:       url('assets/dynamo-hero-night.webp');
   --bg-fallback:  radial-gradient(120% 90% at 25% 8%, #45276e 0%, #221340 48%, #0a0614 100%);
 }
 

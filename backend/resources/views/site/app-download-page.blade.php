@@ -10,7 +10,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Hazra Electrical Bike">
 <meta property="og:title" content="Hazra Staff App | Hazra Electrical Bike">
 <meta property="og:description" content="The Hazra staff app for field employees: GPS check-in, visit reports, and route and distance logged on duty. Works offline. Android.">
-<meta property="og:image" content="https://hazraelectricalbike.com/assets/dark_scutie.webp">
+<meta property="og:image" content="https://hazraelectricalbike.com/assets/dynamo-hero-night.webp">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{{ asset('assets/hazraev.png') }}" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,7 +37,7 @@
       <h1 class="ap-hero__t" data-lines><span class="ln"><span>Your field day,</span></span><span class="ln"><span>in one <span class="it grad">app.</span></span></span></h1>
       <p class="lead" data-anim="up" style="margin:24px 0 30px">The Hazra staff app is for our field employees. Check in with one tap, record every dealer and store visit, and let the app log your route and distance while you are on duty. It still works when you have no signal.</p>
       <div class="ap-stores" data-anim="up" style="--d:.1s">
-        <a class="ap-store" href="#" data-soon="apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3ddc84" d="M17.6 9.48 19.44 6.3a.38.38 0 0 0-.66-.38l-1.87 3.23a11.43 11.43 0 0 0-9.82 0L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52ZM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Z"/></svg><span><small>Download for</small>Android (APK)</span></a>
+        @php $apk = config('tracker.apk_url'); @endphp<a class="ap-store" href="{{ $apk ?: '#' }}" data-soon="apk"@if ($apk) data-href="live" download="hazra-staff-app.apk" rel="nofollow"@endif><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3ddc84" d="M17.6 9.48 19.44 6.3a.38.38 0 0 0-.66-.38l-1.87 3.23a11.43 11.43 0 0 0-9.82 0L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52ZM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Z"/></svg><span><small>Download for</small>Android (APK)</span></a>
       </div>
       <ul class="ap-facts" data-anim="up" style="--d:.2s"><li><b>Staff</b>only login</li><li><b>Android</b>phones</li><li><b>Offline</b>first</li></ul>
     </div>
@@ -103,7 +103,7 @@
       <div class="ap-qr__txt">
         <div class="kicker"><b>03</b> Install</div>
         <h2 class="h2" style="margin:14px 0 18px">Install. <span class="it">Sign in.</span> Start duty.</h2>
-        <p class="lead">The app is not on Google Play. Install it from the link your office shares (an APK file), then:</p>
+        <p class="lead">{{ $apk ? 'The app is not on Google Play. Download it here (an APK file), then:' : 'The app is not on Google Play. Install it from the link your office shares (an APK file), then:' }}</p>
         <ul class="ticks" style="margin-top:16px">
           <li>Download the APK and allow your phone to install it.</li>
           <li>Sign in with the ID and password from your office, then set your own password.</li>

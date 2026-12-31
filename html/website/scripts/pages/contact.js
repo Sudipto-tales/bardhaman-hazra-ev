@@ -3,7 +3,7 @@
 const { $, $$, esc } = Site;
 const d = new URLSearchParams(location.search).get('dept'); if (d && $(`#dept option[value="${d}"]`)) $('#dept').value = d;
 const LOC = {
-  hq: { tag: 'Head office', title: 'Map: Hazra head office, Bardhaman', q: 'Ghordourchati More, Below LIC Division Office, Bardhaman, West Bengal 713103', dir: 'https://maps.app.goo.gl/c5sXVm5k3UXsruF26', id: 'hq' },
+  hq: { tag: 'Head office', title: 'Map: Hazra head office, Bardhaman', q: 'Gopalnagar Ave, Ichlabad, Bardhaman, Gopalnagar P, West Bengal 713103', dir: 'https://maps.app.goo.gl/aJhPtyoZv4mcpLZKA', id: 'hq' },
   ghz: { tag: 'Flagship showroom', title: 'Map: Hazra flagship showroom, Ghaziabad', q: '28.6731,77.3533', dir: 'https://www.google.com/maps/dir/?api=1&destination=28.6731,77.3533', id: 'ghz' }
 };
 function setLoc(k) {
