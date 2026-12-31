@@ -163,7 +163,7 @@ jobs:
           set -e
           ok=1
           sleep 3
-          curl -fsS "https://$API_DOMAIN/ping" | grep -q '"ok":true' || { echo "::error::api /ping failed"; ok=0; }
+          curl -fsS -H "X-App-Version: 99999999" "https://$API_DOMAIN/ping" | grep -q '"ok":true' || { echo "::error::api /ping failed"; ok=0; }
           curl -fsS -o /dev/null "https://$ADMIN_DOMAIN/login"        || { echo "::error::admin /login failed"; ok=0; }
           curl -fsS -o /dev/null "https://$WEB_DOMAIN/"                || { echo "::error::website / failed"; ok=0; }
           if [ $ok = 0 ]; then
